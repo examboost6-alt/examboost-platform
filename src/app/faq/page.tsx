@@ -16,7 +16,7 @@ export default function FAQPage() {
             questions: [
                 {
                     q: "What is ExamBoost?",
-                    a: "ExamBoost is India's leading EdTech platform offering comprehensive test series, video courses, and deep AI-driven analytics for various competitive exams like SSC, Banking, Railways, UPSC, and State PSCs."
+                    a: "ExamBoost is India's leading EdTech platform offering comprehensive mock test series, solved question banks, and deep AI-driven analytics for various competitive exams like JEE, NEET, SSC, Banking, Railways, and UPSC."
                 },
                 {
                     q: "How do I create an account?",
@@ -68,7 +68,7 @@ export default function FAQPage() {
                 },
                 {
                     q: "Do you offer refunds if I don't like a course?",
-                    a: "We have a strict 3-Day Money-Back Guarantee policy for our video courses. However, test series and digital PDF purchases are non-refundable once activated. Please refer to our Refund Policy page for more details."
+                    a: "Test series and digital PDF formula resources are non-refundable once activated. Please refer to our Refund Policy page for more details."
                 },
                 {
                     q: "Can I pay in EMIs?",
@@ -86,7 +86,7 @@ export default function FAQPage() {
                 },
                 {
                     q: "Is there an ExamBoost Mobile App?",
-                    a: "Yes, our mobile app is available for both Android (Google Play Store) and iOS (Apple App Store). You can download tests and videos on the app for offline access."
+                    a: "Yes, our web platform is fully responsive on all Android and iOS devices. You can practice tests and revise formula sheets seamlessly on any smartphone or tablet."
                 },
                 {
                     q: "The test is stuck / not loading. What should I do?",

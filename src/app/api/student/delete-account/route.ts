@@ -24,8 +24,9 @@ export async function POST(req: Request) {
 
     const userId = user.id;
 
-    if (user.email === 'harshbudhauliya892@gmail.com') {
-      return NextResponse.json({ success: false, error: 'Cannot delete the primary admin account for security reasons' }, { status: 403 });
+    const ADMIN_EMAILS = ['harshbudhauliya892@gmail.com', 'pokicrazyyz@gmail.com'];
+    if (user.email && ADMIN_EMAILS.includes(user.email.toLowerCase())) {
+      return NextResponse.json({ success: false, error: 'Cannot delete an admin account for security reasons' }, { status: 403 });
     }
 
     // Delete associated specific custom data first

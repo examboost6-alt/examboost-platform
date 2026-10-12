@@ -158,16 +158,16 @@ export default function Features() {
                             <div className="w-16 h-16 rounded-2xl bg-yellow-100 dark:bg-yellow-900/40 text-yellow-600 flex items-center justify-center mb-8 border border-yellow-200 dark:border-yellow-800/50">
                                 <MdLightbulbCircle className="w-8 h-8" />
                             </div>
-                            <h3 className="text-2xl font-serif font-black text-slate-900 dark:text-white mb-4">Detailed Video Solutions</h3>
+                            <h3 className="text-2xl font-serif font-black text-slate-900 dark:text-white mb-4">Detailed Step-by-Step Solutions</h3>
                             <p className="text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
-                                Don't just see the answer, understand the logic behind it. Get access to comprehensive step-by-step video solutions by top educators for tough questions.
+                                Don't just see the answer, understand the complete logic behind it. Get comprehensive step-by-step text solutions, formula derivations, and shortcut elimination tricks for every tough question.
                             </p>
                         </div>
                         
                         <div className="w-full md:w-1/2 bg-white dark:bg-slate-900 rounded-2xl aspect-video relative overflow-hidden flex items-center justify-center group cursor-pointer shadow-sm border border-slate-200 dark:border-slate-700">
-                            <Image src="https://images.unsplash.com/photo-1633534571960-93cb741984fb?q=80&w=800&auto=format&fit=crop" alt="Detailed Video Solutions" fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover transform scale-105 group-hover:scale-110 transition-transform duration-700 opacity-90 mix-blend-multiply dark:mix-blend-normal" />
-                            <div className="absolute bg-white/80 dark:bg-slate-900/80 backdrop-blur w-16 h-16 rounded-full flex items-center justify-center shadow-lg group-hover:bg-[#F97316] group-hover:text-white transition-colors duration-300">
-                                <div className="w-0 h-0 border-t-[6px] border-t-transparent border-l-[10px] border-l-current border-b-[6px] border-b-transparent ml-1"></div>
+                            <Image src="https://images.unsplash.com/photo-1633534571960-93cb741984fb?q=80&w=800&auto=format&fit=crop" alt="Detailed Step-by-Step Solutions" fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover transform scale-105 group-hover:scale-110 transition-transform duration-700 opacity-90 mix-blend-multiply dark:mix-blend-normal" />
+                            <div className="absolute bg-white/90 dark:bg-slate-900/90 backdrop-blur px-5 py-2.5 rounded-full flex items-center gap-2 shadow-lg group-hover:bg-[#F97316] group-hover:text-white transition-colors duration-300 font-bold text-xs text-slate-800 dark:text-white">
+                                <span>View Step-by-Step Solutions</span>
                             </div>
                         </div>
                     </motion.div>

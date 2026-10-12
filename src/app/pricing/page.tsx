@@ -19,7 +19,7 @@ export default function PricingPage() {
                         Simple, Transparent <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary dark:from-accent dark:to-primary">Pricing</span>
                     </h1>
                     <p className="text-lg md:text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
-                        Get access to thousands of mock tests, video solutions, and AI analytics. Select your exam below or view general platform passes.
+                        Get access to thousands of mock tests, detailed step-by-step solutions, and AI analytics. Select your exam below or view general platform passes.
                     </p>
                 </div>
             </div>

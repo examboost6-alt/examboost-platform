@@ -69,7 +69,7 @@ const MOCK_DB: Record<string, {
       '15 Full NEET Mock Tests (720 Marks, 200 Questions)',
       '5 Intensive High-Yield Tests on NCERT line-by-line',
       '10 Official Previous Year Papers included',
-      'Detailed video & text solutions for all questions'
+      'Detailed step-by-step text solutions for all questions'
     ],
     testCount: 20,
     imageUrl: '/shourya-neet.png',

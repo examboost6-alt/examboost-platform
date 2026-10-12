@@ -89,6 +89,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         return;
       }
 
+      const adminEmails = [
+        "harshbudhauliya892@gmail.com",
+        "pokicrazyyz@gmail.com",
+      ];
+      const isExplicitAdmin = Boolean(
+        session.user.email && adminEmails.includes(session.user.email.toLowerCase())
+      );
+
       const { data: profile, error } = await supabase
         .from("profiles")
         .select("role")
@@ -97,11 +105,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       const role = (profile as { role?: string } | null)?.role;
 
-      if (error || !role || role !== "admin") {
+      if (!isExplicitAdmin && (error || !role || role !== "admin")) {
         if (!cancelled) {
           router.replace("/dashboard");
         }
         return;
+      }
+
+      // Ensure profile role is admin if whitelisted
+      if (isExplicitAdmin && role !== "admin") {
+        supabase.from("profiles").update({ role: "admin" }).eq("id", session.user.id);
       }
 
       if (!cancelled) setAuthChecked(true);

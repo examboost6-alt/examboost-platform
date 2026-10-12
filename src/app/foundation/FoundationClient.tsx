@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Target, FileText, CheckCircle2, Trophy, PlaySquare, Award, Library, BarChart3, ChevronRight } from 'lucide-react';
+import { Target, FileText, CheckCircle2, Trophy, Award, Library, BarChart3, ChevronRight, FileCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export default function FoundationClient() {
@@ -116,9 +116,9 @@ export default function FoundationClient() {
                                 desc: "Unlimited chapter-level and full-syllabus mock tests simulating real patterns to build exam temperament."
                             },
                             {
-                                icon: <PlaySquare className="w-8 h-8"/>,
-                                title: "Pre-recorded Solutions",
-                                desc: "High-quality video solutions and concept explainers for difficult questions and core topics."
+                                icon: <FileCheck className="w-8 h-8"/>,
+                                title: "Step-by-Step Solutions",
+                                desc: "High-quality text explanations and concept walkthroughs for difficult questions and core topics."
                             },
                             {
                                 icon: <BarChart3 className="w-8 h-8"/>,
@@ -211,7 +211,7 @@ export default function FoundationClient() {
                                     'Strictly Board (CBSE/State) patterned Tests',
                                     'Class 10th Board PYQs & Analysis',
                                     'NTSE Stage 1 & 2 Mock Tests',
-                                    'Concept Explainer Video Library',
+                                    'High-Yield Formula & Concept Sheets',
                                     'Detailed step-by-step NCERT Solutions'
                                 ].map((item, i) => (
                                     <li key={i} className="flex items-start gap-4">

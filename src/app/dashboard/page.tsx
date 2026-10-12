@@ -3,92 +3,209 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import {
-  fetchStudentAttempts,
-  calculateStudentMetrics,
-  launchAiTest,
-  launchDailyChallenge,
-  StudentMetrics,
-} from "@/lib/studentAnalytics";
-import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  Tooltip as RechartsTooltip,
-  ResponsiveContainer,
-  CartesianGrid,
-} from "recharts";
-import {
-  LayoutDashboard,
-  FileText,
+  GraduationCap,
+  Home,
   BookOpen,
-  ListOrdered,
-  FileCheck,
-  Sparkles,
-  Calendar,
-  AlertCircle,
+  CheckSquare,
+  FileText,
   BarChart2,
-  Trophy,
-  Bookmark,
-  Target,
   Clock,
-  ArrowRight,
-  ChevronDown,
+  User,
   Bell,
-  CheckCircle2,
-  Atom,
-  FlaskConical,
-  Calculator,
   HelpCircle,
-  Star,
+  LogOut,
+  ArrowRight,
+  ChevronRight,
+  ChevronDown,
+  Play,
+  Calendar,
+  Headphones,
+  Briefcase,
   Menu,
   X,
-  TrendingUp,
-  User,
-  LogOut,
-  Zap,
-  Flame,
-  Check,
-  Award,
-  ChevronRight,
+  Mail,
+  Phone,
+  MessageSquare,
   ShieldCheck,
-  Compass,
 } from "lucide-react";
+
+interface TestItem {
+  id: string;
+  testNumber: number;
+  title: string;
+  category: "JEE Main" | "NEET UG" | "Diagnostic";
+  questions: number;
+  duration: number;
+  marks: number;
+  syllabus: string;
+  difficulty: "Standard" | "Rank Booster" | "Advanced";
+  badge: string;
+}
+
+const ALL_MOCK_TESTS: TestItem[] = [
+  {
+    id: "mock-eng-1-test-1",
+    testNumber: 1,
+    title: "JEE Main 2025 - Full Syllabus Mock Test",
+    category: "JEE Main",
+    questions: 75,
+    duration: 180,
+    marks: 300,
+    syllabus: "Full PCM Syllabus • Real NTA Computer Based Test Interface",
+    difficulty: "Standard",
+    badge: "Full Syllabus",
+  },
+  {
+    id: "mock-eng-1-test-2",
+    title: "JEE Main 2025 - Mathematics",
+    testNumber: 2,
+    category: "JEE Main",
+    questions: 25,
+    duration: 60,
+    marks: 100,
+    syllabus: "Calculus, Coordinate Geometry, Vectors & 3D, Algebra",
+    difficulty: "Rank Booster",
+    badge: "Subject Wise",
+  },
+  {
+    id: "mock-eng-1-test-3",
+    testNumber: 3,
+    title: "Physics Chapter Test - Current Electricity",
+    category: "JEE Main",
+    questions: 15,
+    duration: 45,
+    marks: 60,
+    syllabus: "Kirchhoff's Laws, Potentiometer, RC Circuits & Drift Velocity",
+    difficulty: "Standard",
+    badge: "Chapter Wise",
+  },
+  {
+    id: "mock-eng-1-test-4",
+    testNumber: 4,
+    title: "JEE Main 2024 (PYQ)",
+    category: "JEE Main",
+    questions: 30,
+    duration: 75,
+    marks: 120,
+    syllabus: "Past Year Official Questions with Step-by-Step Explanations",
+    difficulty: "Standard",
+    badge: "Previous Year",
+  },
+  {
+    id: "mock-eng-1-test-5",
+    testNumber: 5,
+    title: "Chemistry - Full Syllabus Mock Test",
+    category: "JEE Main",
+    questions: 45,
+    duration: 90,
+    marks: 180,
+    syllabus: "Physical, Organic & Inorganic Complete Units",
+    difficulty: "Standard",
+    badge: "Full Length",
+  },
+  {
+    id: "mock-med-1-test-1",
+    testNumber: 6,
+    title: "NEET UG 2025 - Full Syllabus Mock 1",
+    category: "NEET UG",
+    questions: 200,
+    duration: 200,
+    marks: 720,
+    syllabus: "Complete NCERT Biology, Physics & Chemistry",
+    difficulty: "Standard",
+    badge: "720 Marks",
+  },
+];
+
+interface RecentAttemptItem {
+  id: string;
+  name: string;
+  type: string;
+  date: string;
+  scoreEarned: number;
+  totalScore: number;
+  status: "Completed";
+  testId: string;
+}
+
+const SCREENSHOT_ATTEMPTS: RecentAttemptItem[] = [
+  {
+    id: "att-1",
+    name: "JEE Main 2025 - Mathematics",
+    type: "Subject Wise",
+    date: "10 Oct 2025",
+    scoreEarned: 68,
+    totalScore: 100,
+    status: "Completed",
+    testId: "mock-eng-1-test-2",
+  },
+  {
+    id: "att-2",
+    name: "Physics Chapter Test - Current Electricity",
+    type: "Chapter Wise",
+    date: "08 Oct 2025",
+    scoreEarned: 42,
+    totalScore: 60,
+    status: "Completed",
+    testId: "mock-eng-1-test-3",
+  },
+  {
+    id: "att-3",
+    name: "JEE Main 2024 (PYQ)",
+    type: "Previous Year",
+    date: "05 Oct 2025",
+    scoreEarned: 76,
+    totalScore: 120,
+    status: "Completed",
+    testId: "mock-eng-1-test-4",
+  },
+  {
+    id: "att-4",
+    name: "Chemistry - Full Syllabus Mock Test",
+    type: "Full Length",
+    date: "02 Oct 2025",
+    scoreEarned: 98,
+    totalScore: 180,
+    status: "Completed",
+    testId: "mock-eng-1-test-5",
+  },
+];
 
 export default function StudentDashboard() {
   const router = useRouter();
-  const [activeMenu, setActiveMenu] = useState("Dashboard");
+
+  // Tab State: "home" is default and mirrors the exact screenshot
+  const [activeTab, setActiveTab] = useState<
+    "home" | "series" | "mocks" | "pyq" | "performance" | "attempts"
+  >("home");
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [timeRange, setTimeRange] = useState<"10days" | "30days" | "all">("10days");
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
-  const [showAiModal, setShowAiModal] = useState(false);
-  const [showDailyModal, setShowDailyModal] = useState(false);
-  const [showLeaderboardModal, setShowLeaderboardModal] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [supportModalOpen, setSupportModalOpen] = useState(false);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
 
-  // AI Modal form state
-  const [aiSubject, setAiSubject] = useState("Full Mock (PCM Combined)");
-  const [aiQuestionCount, setAiQuestionCount] = useState(30);
-  const [aiDifficulty, setAiDifficulty] = useState("JEE Main Standard");
+  const [isAdmin, setIsAdmin] = useState(false);
 
-  // Dynamic Student Info state
+  // Student Info state
   const [studentInfo, setStudentInfo] = useState({
-    name: "Student",
-    email: "",
-    targetExam: "JEE Main & Advanced 2026",
+    name: "Harsh Budhauliya",
+    email: "harsh@examboost.in",
+    targetExam: "JEE Main & Advanced",
   });
 
-  // Dynamic student metrics calculated live from DB & localStorage
-  const [metrics, setMetrics] = useState<StudentMetrics>(() => calculateStudentMetrics([]));
-  const [loadingMetrics, setLoadingMetrics] = useState(true);
+  const [testFilter, setTestFilter] = useState<
+    "All" | "JEE Main" | "NEET UG"
+  >("All");
 
-  // Fetch student profile and live test attempts on mount
+  // Load auth session
   useEffect(() => {
     let isMounted = true;
 
     const loadData = async () => {
-      // 1. Fetch Auth Profile
       try {
         const supabase = getSupabaseClient();
         if (supabase) {
@@ -102,41 +219,31 @@ export default function StudentDashboard() {
               .maybeSingle();
 
             if (isMounted) {
-              if (profile) {
-                const fullName =
-                  profile.full_name || profile.name || user.email?.split("@")[0] || "Student";
-                setStudentInfo((prev) => ({
-                  ...prev,
-                  name: fullName,
-                  email: user.email || "",
-                  targetExam: profile.target_exam || prev.targetExam,
-                }));
-              } else if (user.email) {
-                const rawName = user.user_metadata?.full_name || user.email.split("@")[0];
-                setStudentInfo((prev) => ({
-                  ...prev,
-                  name: rawName ? rawName.charAt(0).toUpperCase() + rawName.slice(1) : "Student",
-                  email: user.email || "",
-                }));
-              }
+              const adminEmails = [
+                "harshbudhauliya892@gmail.com",
+                "pokicrazyyz@gmail.com",
+              ];
+              const isUserAdmin =
+                profile?.role === "admin" ||
+                Boolean(user.email && adminEmails.includes(user.email.toLowerCase()));
+              setIsAdmin(isUserAdmin);
+
+              const fullName =
+                profile?.full_name ||
+                profile?.name ||
+                user.user_metadata?.full_name ||
+                "Harsh Budhauliya";
+
+              setStudentInfo({
+                name: fullName,
+                email: user.email || "harsh@examboost.in",
+                targetExam: profile?.target_exam || "JEE Main & Advanced",
+              });
             }
           }
         }
       } catch (err) {
-        console.error("Session fetch error:", err);
-      }
-
-      // 2. Fetch live test attempts from Supabase & localStorage
-      try {
-        const attempts = await fetchStudentAttempts();
-        if (isMounted) {
-          const calculated = calculateStudentMetrics(attempts);
-          setMetrics(calculated);
-          setLoadingMetrics(false);
-        }
-      } catch (err) {
-        console.error("Error loading test metrics:", err);
-        if (isMounted) setLoadingMetrics(false);
+        console.error("Session load error:", err);
       }
     };
 
@@ -155,350 +262,325 @@ export default function StudentDashboard() {
     router.push("/login");
   };
 
-  const handleStartAiTest = () => {
-    setShowAiModal(false);
-    launchAiTest(router, {
-      subject: aiSubject,
-      questionCount: aiQuestionCount,
-      difficulty: aiDifficulty,
-    });
+  const startTest = (testId: string = "mock-eng-1-test-1") => {
+    router.push(`/test/${testId}/instructions`);
   };
 
-  const handleStartDailyChallenge = () => {
-    setShowDailyModal(false);
-    launchDailyChallenge(router);
-  };
-
-  const sidebarMenuItems = [
-    { name: "Mock Tests", icon: FileText, href: "/free-mock-tests", badge: "24 Tests" },
-    { name: "Subject Tests", icon: BookOpen, href: "/exams" },
-    { name: "Chapter Tests", icon: ListOrdered, href: "/exams" },
-    { name: "PYQ Practice", icon: FileCheck, href: "/exams", badge: "10 Yrs" },
-    { name: "AI Test Generator", icon: Sparkles, action: () => setShowAiModal(true), highlight: true },
-    { name: "Daily Challenge", icon: Calendar, action: () => setShowDailyModal(true), badge: "Live" },
-    { name: "My Mistakes", icon: AlertCircle, href: "#analytics" },
-    { name: "Performance", icon: BarChart2, href: "#analytics" },
-    { name: "Rankings", icon: Trophy, action: () => setShowLeaderboardModal(true) },
-    { name: "Bookmarks", icon: Bookmark, href: "#" },
+  // Primary navigation items
+  const primaryMenuItems = [
+    {
+      id: "home",
+      name: "Home",
+      icon: Home,
+      action: () => setActiveTab("home"),
+    },
+    {
+      id: "series",
+      name: "My Test Series",
+      icon: BookOpen,
+      action: () => setActiveTab("series"),
+    },
+    {
+      id: "mocks",
+      name: "Mock Tests",
+      icon: CheckSquare,
+      action: () => setActiveTab("mocks"),
+    },
+    {
+      id: "pyq",
+      name: "Previous Year Questions",
+      icon: FileText,
+      action: () => setActiveTab("pyq"),
+    },
+    {
+      id: "performance",
+      name: "Results & Performance",
+      icon: BarChart2,
+      action: () => setActiveTab("performance"),
+    },
+    {
+      id: "attempts",
+      name: "My Attempts",
+      icon: Clock,
+      action: () => setActiveTab("attempts"),
+    },
   ];
 
-  interface LeaderboardEntry {
-    rank: number;
-    name: string;
-    air: string;
-    score: string;
-    isUser?: boolean;
-  }
-
-  // Dynamic Leaderboard list inserting student based on real attempts
-  const baseLeaderboard: LeaderboardEntry[] = [
-    { rank: 1, name: "Aarav Sharma", air: "AIR 512", score: "99.6%" },
-    { rank: 2, name: "Priya Patel", air: "AIR 1,224", score: "98.9%" },
-    { rank: 3, name: "Rohan Verma", air: "AIR 3,760", score: "98.4%" },
+  // Secondary navigation items
+  const secondaryMenuItems = [
+    {
+      id: "profile",
+      name: "Profile",
+      icon: User,
+      action: () => setProfileModalOpen(true),
+    },
+    {
+      id: "notifications",
+      name: "Notifications",
+      icon: Bell,
+      action: () => setNotificationsOpen(true),
+    },
+    {
+      id: "help",
+      name: "Help & Support",
+      icon: HelpCircle,
+      action: () => setSupportModalOpen(true),
+    },
   ];
 
-  const userLeaderboardEntry: LeaderboardEntry = {
-    rank: 4,
-    name: `${studentInfo.name.split(" ")[0]} (You)`,
-    air: metrics.hasAttempts ? `AIR ${metrics.airRank}` : "Unranked",
-    score: metrics.hasAttempts ? `${metrics.percentile}%` : "--",
-    isUser: true,
-  };
-
-  const leaderboardData: LeaderboardEntry[] = [
-    ...baseLeaderboard,
-    userLeaderboardEntry,
-    { rank: 5, name: "Ananya Iyer", air: "AIR 5,300", score: "97.8%" },
-    { rank: 6, name: "Devansh Gupta", air: "AIR 6,110", score: "97.2%" },
-    { rank: 7, name: "Sneha Reddy", air: "AIR 7,420", score: "96.8%" },
-  ];
-
-  const currentChartData = metrics.accuracyTrend[timeRange] || [];
+  const filteredTests =
+    testFilter === "All"
+      ? ALL_MOCK_TESTS
+      : ALL_MOCK_TESTS.filter((t) => t.category === testFilter);
 
   return (
-    <div className="flex h-screen h-[100dvh] w-full bg-[#F1F5F9] font-sans text-slate-800 antialiased overflow-hidden selection:bg-blue-600 selection:text-white">
+    <div className="min-h-screen w-full bg-[#F4F7FC] font-sans text-slate-800 antialiased flex flex-col lg:flex-row selection:bg-[#1D68D8] selection:text-white">
       {/* ========================================================================= */}
-      {/* PROFESSIONAL EDTECH DARK NAVY SIDEBAR */}
+      {/* 1. SIDEBAR (Exact Proportions & Colors matching Reference Screenshot) */}
       {/* ========================================================================= */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col justify-between w-64 bg-[#0A1128] text-slate-200 transition-all duration-300 ease-in-out lg:static lg:translate-x-0 border-r border-[#162238] shrink-0 ${
-          mobileMenuOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
+        className={`fixed inset-y-0 left-0 z-40 flex flex-col justify-between w-[270px] bg-[#0A1C3E] text-slate-300 transition-transform duration-300 ease-in-out h-screen shrink-0 border-r border-[#07172F] ${
+          mobileMenuOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full lg:translate-x-0"
         }`}
       >
-        {/* Sidebar Header & Nav */}
-        <div className="px-5 pt-6 pb-24 overflow-y-auto custom-scrollbar flex-1">
-          {/* Brand Logo */}
-          <div className="flex items-center justify-between pb-5 border-b border-[#1E293B]">
-            <Link href="/" className="flex items-center gap-3 group">
-              <div className="w-10 h-10 rounded-xl bg-[#2563EB] flex items-center justify-center text-white shadow-xs">
-                <span className="font-extrabold italic text-2xl tracking-tighter">B</span>
-              </div>
-              <div className="flex flex-col">
-                <h1 className="font-bold text-[18px] leading-tight text-white tracking-tight">
-                  ExamBoost
-                </h1>
-                <p className="text-[11px] font-medium text-slate-400">
-                  JEE Aspirant Portal
-                </p>
-              </div>
-            </Link>
+        <div className="flex flex-col h-full justify-between overflow-y-auto">
+          <div>
+            {/* Brand Logo Header */}
+            <div className="h-20 px-6 flex items-center justify-between">
+              <Link
+                href="/dashboard"
+                onClick={() => setActiveTab("home")}
+                className="flex items-center group py-2"
+              >
+                <Image
+                  src="/white-logo.png"
+                  alt="ExamBoost Logo"
+                  width={160}
+                  height={42}
+                  className="h-9 sm:h-[38px] w-auto object-contain drop-shadow-sm"
+                  priority
+                />
+              </Link>
 
-            <button
-              onClick={() => setMobileMenuOpen(false)}
-              className="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 active:bg-white/20 transition-colors"
-              aria-label="Close menu"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
+              <button
+                onClick={() => setMobileMenuOpen(false)}
+                className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+                aria-label="Close menu"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
 
-          {/* Active Dashboard Button */}
-          <div className="mt-5">
-            <button
-              onClick={() => {
-                setActiveMenu("Dashboard");
-                setMobileMenuOpen(false);
-              }}
-              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
-                activeMenu === "Dashboard"
-                  ? "bg-[#2563EB] text-white shadow-sm"
-                  : "text-slate-300 hover:text-white hover:bg-white/5"
-              }`}
-            >
-              <LayoutDashboard className="w-[18px] h-[18px]" />
-              <span>Dashboard</span>
-            </button>
-          </div>
-
-          {/* Section: Practice & Analytics */}
-          <div className="mt-6">
-            <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
-              Practice & Analytics
-            </p>
-            <nav className="space-y-1">
-              {sidebarMenuItems.map((item) => {
-                const isSelected = activeMenu === item.name;
-                return (
-                  <button
-                    key={item.name}
-                    onClick={() => {
-                      setActiveMenu(item.name);
-                      if (item.action) {
+            {/* Navigation Links */}
+            <div className="px-4 py-2 space-y-7">
+              {/* Primary Menu */}
+              <nav className="space-y-1.5">
+                {primaryMenuItems.map((item) => {
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => {
                         item.action();
-                      } else if (item.href && item.href !== "#") {
-                        if (item.href.startsWith("#")) {
-                          const elem = document.querySelector(item.href);
-                          elem?.scrollIntoView({ behavior: "smooth" });
-                        } else {
-                          router.push(item.href);
-                        }
-                      }
-                      setMobileMenuOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13.5px] transition-colors group ${
-                      isSelected
-                        ? "bg-[#1E293B] text-white font-semibold border-l-2 border-[#2563EB]"
-                        : "text-slate-300 hover:text-white hover:bg-white/5 font-medium"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3 truncate">
+                        setMobileMenuOpen(false);
+                      }}
+                      className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-[13.5px] transition-all group whitespace-nowrap ${
+                        isActive
+                          ? "bg-[#1D68D8] text-white font-semibold shadow-md shadow-[#1D68D8]/20"
+                          : "text-slate-300 hover:text-white hover:bg-white/5 font-medium"
+                      }`}
+                    >
                       <item.icon
-                        className={`w-[17px] h-[17px] shrink-0 transition-colors ${
-                          isSelected
-                            ? "text-[#60A5FA]"
-                            : item.highlight
-                            ? "text-purple-400"
+                        className={`w-5 h-5 shrink-0 transition-colors ${
+                          isActive
+                            ? "text-white"
                             : "text-slate-400 group-hover:text-white"
                         }`}
                       />
                       <span className="truncate">{item.name}</span>
-                    </div>
+                    </button>
+                  );
+                })}
+              </nav>
 
-                    {item.badge && (
-                      <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-md shrink-0 ${
-                          item.badge === "Live"
-                            ? "bg-orange-500/20 text-orange-400 border border-orange-500/40"
-                            : "bg-[#1E293B] text-slate-300 border border-slate-700"
-                        }`}
-                      >
-                        {item.badge}
-                      </span>
-                    )}
+              {/* Secondary Menu */}
+              <nav className="space-y-1.5 pt-2">
+                {secondaryMenuItems.map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => {
+                      item.action();
+                      setMobileMenuOpen(false);
+                    }}
+                    className="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-[13.5px] text-slate-300 hover:text-white hover:bg-white/5 font-medium transition-all group whitespace-nowrap"
+                  >
+                    <item.icon className="w-5 h-5 text-slate-400 group-hover:text-white shrink-0 transition-colors" />
+                    <span className="truncate">{item.name}</span>
                   </button>
-                );
-              })}
-            </nav>
+                ))}
+              </nav>
+            </div>
           </div>
-        </div>
 
-        {/* Bottom Card: Real Streak & Target Card */}
-        <div className="p-4 border-t border-[#1E293B] shrink-0">
-          <div className="rounded-2xl bg-[#111C38] p-3.5 border border-[#1E2E52] flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl overflow-hidden bg-slate-900 shrink-0 border border-slate-700 flex items-center justify-center">
-              <img
-                src="/streak_flame_badge.jpg"
-                alt="Streak Master"
-                className="w-full h-full object-cover"
-              />
+          {/* Admin link if user is admin */}
+          {isAdmin && (
+            <div className="px-4 mb-2">
+              <Link
+                href="/admin"
+                className="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-[13.5px] bg-amber-500/10 border border-amber-500/30 text-amber-300 hover:bg-amber-500/20 font-semibold transition-all group"
+              >
+                <ShieldCheck className="w-5 h-5 text-amber-400 shrink-0" />
+                <span>Admin Panel</span>
+              </Link>
             </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-xs text-white truncate">
-                  {metrics.streakDays > 0 ? `${metrics.streakDays}-Day Streak` : "0-Day Streak"}
-                </span>
-                <span
-                  className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${
-                    metrics.streakDays > 0
-                      ? "text-amber-400 bg-amber-400/10 border-amber-400/30"
-                      : "text-slate-400 bg-slate-400/10 border-slate-400/30"
-                  }`}
-                >
-                  {metrics.streakDays > 0 ? "Active" : "Inactive"}
-                </span>
-              </div>
-              <p className="text-[10.5px] text-slate-300 mt-0.5 truncate">
-                Goal: {metrics.questionsAttempted}/50 MCQs
-              </p>
-              <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1.5">
-                <div
-                  className="h-full bg-blue-500 rounded-full transition-all duration-500"
-                  style={{
-                    width: `${Math.min(100, Math.round((metrics.questionsAttempted / 50) * 100))}%`,
-                  }}
-                />
-              </div>
-            </div>
+          )}
+
+          {/* Logout at bottom */}
+          <div className="p-4 mb-3">
+            <button
+              onClick={handleLogout}
+              className="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-[13.5px] text-slate-300 hover:text-red-400 hover:bg-white/5 font-medium transition-colors group"
+            >
+              <LogOut className="w-5 h-5 text-slate-400 group-hover:text-red-400 transition-colors" />
+              <span>Logout</span>
+            </button>
           </div>
         </div>
       </aside>
 
-      {/* Backdrop for mobile sidebar */}
+      {/* Mobile Drawer Backdrop */}
       {mobileMenuOpen && (
         <div
           onClick={() => setMobileMenuOpen(false)}
-          className="fixed inset-0 z-40 bg-black/60 lg:hidden transition-opacity backdrop-blur-xs"
+          className="fixed inset-0 z-40 bg-black/60 lg:hidden backdrop-blur-xs"
         />
       )}
 
       {/* ========================================================================= */}
-      {/* MAIN CONTENT AREA */}
+      {/* 2. MAIN WORKSPACE */}
       {/* ========================================================================= */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden min-w-0">
-        {/* TOP HEADER BAR */}
-        <header className="shrink-0 h-16 sm:h-18 bg-white border-b border-slate-200/90 px-3.5 sm:px-8 flex items-center justify-between z-20 shadow-xs">
-          <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-[270px]">
+        {/* TOP HEADER */}
+        <header className="px-6 lg:px-8 pt-7 pb-4 flex items-center justify-between z-20">
+          <div className="flex items-center gap-3 min-w-0">
+            {/* Mobile Menu Hamburger */}
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 -ml-1 text-slate-700 hover:text-slate-900 rounded-lg hover:bg-slate-100 active:bg-slate-200 transition-colors shrink-0"
-              aria-label="Open menu"
+              className="lg:hidden p-2 -ml-2 text-slate-700 hover:text-slate-900 rounded-lg hover:bg-white/80 transition-colors shrink-0"
+              aria-label="Open sidebar"
             >
               <Menu className="w-5 h-5" />
             </button>
 
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <h2 className="font-bold text-sm sm:text-lg text-slate-900 tracking-tight truncate">
-                  <span className="sm:hidden">Hi, {studentInfo.name.split(" ")[0]}</span>
-                  <span className="hidden sm:inline">Welcome back, {studentInfo.name.split(" ")[0]}</span>
-                </h2>
-                <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full shrink-0">
-                  <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
-                  {studentInfo.targetExam.includes("JEE") ? "JEE Main 2026" : "Exam Prep 2026"}
-                </span>
-              </div>
-              <p className="hidden sm:block text-xs text-slate-500 font-normal truncate">
-                Target IIT JEE Main & Advanced • {metrics.hasAttempts ? `AIR ${metrics.airRank} Active Aspirant` : "Take Mock 1 to benchmark your rank"}
+            <div>
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
+                <span>Hello, {studentInfo.name.split(" ")[0]}!</span>
+                <span className="text-xl sm:text-2xl">👋</span>
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-500 font-normal mt-0.5">
+                Keep going! Consistency brings results.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-6 shrink-0">
-            {/* Streak Counter - Dynamic */}
-            <div className="flex items-center gap-1 sm:gap-1.5 bg-amber-50 border border-amber-200/80 px-2 sm:px-3 py-1 rounded-full text-amber-800 text-[11px] sm:text-xs font-semibold shrink-0 whitespace-nowrap">
-              <Flame className="w-3.5 h-3.5 fill-amber-500 text-amber-500 shrink-0" />
-              <span className="hidden sm:inline">{metrics.streakDays} Days Streak</span>
-              <span className="sm:hidden">{metrics.streakDays}d</span>
-            </div>
-
-            {/* Overall Syllabus / Mock Completion Widget */}
-            <div className="hidden md:flex flex-col items-end">
-              <div className="flex items-center justify-between w-36 mb-1">
-                <span className="text-[11px] font-medium text-slate-500">Mocks Covered</span>
-                <span className="text-xs font-bold text-slate-900">{metrics.progress}%</span>
-              </div>
-              <div className="w-36 h-2 bg-slate-100 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-[#2563EB] rounded-full transition-all duration-500"
-                  style={{ width: `${Math.max(4, metrics.progress)}%` }}
-                />
-              </div>
-            </div>
-
-            {/* Notification Bell */}
+          {/* Header Right Profile & Notification Actions */}
+          <div className="flex items-center gap-4 shrink-0">
+            {/* Notification Bell with Red Dot Indicator */}
             <button
-              className="relative p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 active:bg-slate-200 rounded-lg sm:rounded-xl transition-colors shrink-0"
-              title="Notifications"
+              onClick={() => setNotificationsOpen(true)}
+              className="relative p-2.5 rounded-full text-slate-600 hover:text-slate-900 hover:bg-white transition-all bg-white shadow-xs border border-slate-100"
+              aria-label="Notifications"
             >
-              <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
-              {metrics.hasAttempts && (
-                <span className="absolute top-1 sm:top-1.5 right-1 sm:right-1.5 w-2 h-2 bg-blue-600 rounded-full ring-2 ring-white"></span>
-              )}
+              <Bell className="w-4 h-4 text-slate-600" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white" />
             </button>
 
-            {/* User Profile Avatar with dropdown */}
-            <div className="relative shrink-0">
+            {/* User Profile Pill */}
+            <div className="relative">
               <button
                 onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                className="flex items-center gap-1 sm:gap-2 p-1 rounded-xl hover:bg-slate-50 active:bg-slate-100 transition-colors"
+                className="flex items-center gap-2.5 p-1 sm:pr-2 rounded-full hover:bg-white/80 transition-all group"
               >
-                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#0A1128] text-white font-bold text-xs flex items-center justify-center border border-slate-700">
-                  {studentInfo.name ? studentInfo.name.charAt(0).toUpperCase() : "S"}
+                <div className="w-9 h-9 rounded-full bg-[#0A1C3E] text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-xs">
+                  {studentInfo.name.charAt(0).toUpperCase()}
                 </div>
-                <span className="hidden md:inline font-semibold text-xs text-slate-800">
-                  {studentInfo.name.split(" ")[0]}
-                </span>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                <div className="hidden sm:block text-left leading-tight">
+                  <p className="text-xs font-bold text-slate-900 group-hover:text-[#1D68D8] transition-colors">
+                    {studentInfo.name}
+                  </p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    {studentInfo.targetExam}
+                  </p>
+                </div>
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 transition-colors ml-0.5" />
               </button>
 
-              {/* Profile Dropdown Menu with backdrop */}
+              {/* Profile Dropdown Menu */}
               {profileDropdownOpen && (
                 <>
                   <div
-                    className="fixed inset-0 z-40"
+                    className="fixed inset-0 z-30"
                     onClick={() => setProfileDropdownOpen(false)}
                   />
-                  <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 animate-in fade-in duration-100">
+                  <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-40">
                     <div className="px-4 py-2 border-b border-slate-100">
-                      <p className="text-xs font-bold text-slate-900">{studentInfo.name}</p>
-                      <p className="text-[11px] text-slate-500 truncate">{studentInfo.targetExam}</p>
+                      <p className="text-xs font-bold text-slate-900">
+                        {studentInfo.name}
+                      </p>
+                      <p className="text-[11px] text-slate-500 truncate">
+                        {studentInfo.email}
+                      </p>
                     </div>
                     <button
                       onClick={() => {
                         setProfileDropdownOpen(false);
-                        router.push("/free-mock-tests");
+                        setProfileModalOpen(true);
                       }}
-                      className="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                      className="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5"
                     >
-                      <FileText className="w-4 h-4 text-slate-400" /> All Mock Tests
+                      <User className="w-4 h-4 text-slate-400" />
+                      <span>View Profile</span>
                     </button>
                     <button
                       onClick={() => {
                         setProfileDropdownOpen(false);
-                        router.push("/exams");
+                        setActiveTab("series");
                       }}
-                      className="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                      className="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5"
                     >
-                      <BookOpen className="w-4 h-4 text-slate-400" /> Explore Exam Library
+                      <BookOpen className="w-4 h-4 text-slate-400" />
+                      <span>My Test Series</span>
                     </button>
+                    <button
+                      onClick={() => {
+                        setProfileDropdownOpen(false);
+                        setActiveTab("attempts");
+                      }}
+                      className="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5"
+                    >
+                      <Clock className="w-4 h-4 text-slate-400" />
+                      <span>Attempt History</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        setProfileDropdownOpen(false);
+                        setSupportModalOpen(true);
+                      }}
+                      className="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5"
+                    >
+                      <HelpCircle className="w-4 h-4 text-slate-400" />
+                      <span>Help & Support</span>
+                    </button>
+                    <div className="h-px bg-slate-100 my-1" />
                     <button
                       onClick={() => {
                         setProfileDropdownOpen(false);
                         handleLogout();
                       }}
-                      className="w-full text-left px-4 py-2 text-xs font-medium text-red-600 hover:bg-red-50 flex items-center gap-2 border-t border-slate-100 mt-1"
+                      className="w-full text-left px-4 py-2 text-xs font-medium text-red-600 hover:bg-red-50 flex items-center gap-2.5"
                     >
-                      <LogOut className="w-4 h-4" /> Sign Out
+                      <LogOut className="w-4 h-4 text-red-500" />
+                      <span>Logout</span>
                     </button>
                   </div>
                 </>
@@ -507,913 +589,1058 @@ export default function StudentDashboard() {
           </div>
         </header>
 
-        {/* SCROLLABLE DASHBOARD BODY */}
-        <main className="flex-1 overflow-y-auto p-3.5 sm:p-6 lg:p-7 space-y-4 sm:space-y-6">
-          <div className="max-w-[1550px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
-            {/* =================================================================== */}
-            {/* LEFT / CENTER COLUMN (8 cols out of 12) */}
-            {/* =================================================================== */}
-            <div className="lg:col-span-8 xl:col-span-8 space-y-4 sm:space-y-6 min-w-0">
-              {/* ========================================================================= */}
-              {/* SECTION 1: HERO CONTINUE PREPARATION CARD WITH 3D STUDENT ILLUSTRATION */}
-              {/* ========================================================================= */}
-              <div className="bg-white rounded-2xl p-4 sm:p-6 lg:p-7 border border-slate-200/90 shadow-sm relative overflow-hidden">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6">
-                  {/* Left Column: Test Details & CTA */}
-                  <div className="space-y-3 sm:space-y-4 max-w-xl flex-1 text-left w-full">
-                    {/* Top Badges */}
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="bg-blue-50 text-blue-700 text-[10.5px] sm:text-xs font-bold px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full border border-blue-200/70 tracking-wide uppercase">
-                        {metrics.hasAttempts ? "Recommended Next Step" : "Diagnostic Step 1"}
-                      </span>
-                      <span className="bg-slate-100 text-slate-700 text-[10.5px] sm:text-xs font-semibold px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full border border-slate-200">
-                        {metrics.nextRecommendedTest.syllabus}
-                      </span>
-                    </div>
-
-                    {/* Title & 3D Thumbnail on Mobile */}
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-extrabold text-lg sm:text-2xl lg:text-3xl text-slate-900 tracking-tight leading-tight">
-                          {metrics.nextRecommendedTest.title}
-                        </h3>
-                        <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed line-clamp-2 sm:line-clamp-none">
-                          {metrics.hasAttempts
-                            ? "Complete CBT simulation with official NTA timer, negative marking scheme, and instant All India Percentile benchmark."
-                            : "Take your diagnostic baseline test with official NTA timer and negative marking to evaluate your initial All India Percentile."}
-                        </p>
-                      </div>
-
-                      {/* 3D Student Thumbnail - Mobile only */}
-                      <div className="md:hidden shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-slate-50 border border-slate-200/80 shadow-xs p-0.5">
-                        <img
-                          src="/student_jee_hero.jpg"
-                          alt="JEE Student Preparation"
-                          className="w-full h-full object-cover rounded-lg"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Test Specs Pills */}
-                    <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center sm:gap-2.5 text-[11px] sm:text-xs text-slate-700 font-semibold">
-                      <span className="flex items-center justify-center sm:justify-start gap-1 sm:gap-1.5 bg-slate-50 border border-slate-200/80 px-2 sm:px-3 py-1.5 rounded-xl">
-                        <FileText className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                        <span className="truncate">{metrics.nextRecommendedTest.questions} Qs</span>
-                      </span>
-                      <span className="flex items-center justify-center sm:justify-start gap-1 sm:gap-1.5 bg-slate-50 border border-slate-200/80 px-2 sm:px-3 py-1.5 rounded-xl">
-                        <Clock className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                        <span className="truncate">{metrics.nextRecommendedTest.duration} Mins</span>
-                      </span>
-                      <span className="flex items-center justify-center sm:justify-start gap-1 sm:gap-1.5 bg-slate-50 border border-slate-200/80 px-2 sm:px-3 py-1.5 rounded-xl">
-                        <Award className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                        <span className="truncate">{metrics.nextRecommendedTest.marks} Marks</span>
-                      </span>
-                    </div>
-
-                    {/* Target & Score Pill */}
-                    <div className="flex items-center justify-center sm:justify-start gap-3 bg-slate-50 border border-slate-200/80 px-3.5 py-2 rounded-xl text-xs text-slate-600">
-                      <span>Target: <strong className="text-slate-900 font-bold">240/300</strong></span>
-                      <span className="text-slate-300">|</span>
-                      <span>
-                        {metrics.hasAttempts ? (
-                          <>
-                            Last Score: <strong className="text-emerald-600 font-bold">{metrics.lastScore}/300</strong> (Best: {metrics.bestScore})
-                          </>
-                        ) : (
-                          <>
-                            Status: <strong className="text-blue-600 font-bold">Diagnostic Ready</strong>
-                          </>
-                        )}
-                      </span>
-                    </div>
-
-                    {/* Primary Action Button (Bottom of card on mobile) */}
-                    <div className="pt-1">
-                      <Link
-                        href={`/test/${metrics.nextRecommendedTest.id}/instructions`}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#2563EB] hover:bg-blue-700 active:scale-[0.98] text-white font-semibold text-sm px-6 py-2.5 rounded-xl shadow-xs transition-all touch-manipulation"
-                      >
-                        <span>{metrics.hasAttempts ? "Continue Preparation" : "Start Test 1 (Free)"}</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </Link>
-                    </div>
+        {/* MAIN BODY AREA */}
+        <main className="flex-1 px-6 lg:px-8 pb-8 pt-2">
+          {/* ========================================================================= */}
+          {/* VIEW: HOME (IDENTICAL MATCH WITH SCREENSHOT DESIGN) */}
+          {/* ========================================================================= */}
+          {activeTab === "home" && (
+            <div className="max-w-[1520px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* ------------------------------------------------------------------ */}
+              {/* LEFT COLUMN (8 OF 12 COLS) */}
+              {/* ------------------------------------------------------------------ */}
+              <div className="lg:col-span-8 space-y-6">
+                {/* 1. "Your JEE Journey" Banner Card with Authentic Illustration Waves & Bullseye Target */}
+                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#EBF3FE] via-[#EEF5FF] to-[#F1F6FF] border border-[#D5E4F7] p-6 lg:p-7 shadow-xs">
+                  {/* Background decorative waves & concentric ripple arcs */}
+                  <div className="absolute right-0 top-0 bottom-0 w-80 pointer-events-none overflow-hidden">
+                    <svg viewBox="0 0 320 140" fill="none" preserveAspectRatio="none" className="w-full h-full">
+                      <defs>
+                        <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#CBE0FC" stopOpacity="0.45" />
+                          <stop offset="100%" stopColor="#E2EEFE" stopOpacity="0.2" />
+                        </linearGradient>
+                        <linearGradient id="hillGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                          <stop offset="0%" stopColor="#BFDBFE" stopOpacity="0.35" />
+                          <stop offset="100%" stopColor="#DBEAFE" stopOpacity="0.1" />
+                        </linearGradient>
+                      </defs>
+                      <path d="M100 140 C160 90 220 60 320 80 L320 140 Z" fill="url(#waveGrad)" />
+                      <path d="M160 140 C210 75 250 40 320 30 L320 140 Z" fill="url(#hillGrad)" />
+                      <circle cx="260" cy="65" r="45" stroke="#93C5FD" strokeWidth="1" strokeDasharray="3 3" opacity="0.6" />
+                      <circle cx="260" cy="65" r="68" stroke="#BFDBFE" strokeWidth="1" opacity="0.5" />
+                      <circle cx="260" cy="65" r="95" stroke="#DBEAFE" strokeWidth="0.8" opacity="0.4" />
+                    </svg>
                   </div>
 
-                  {/* Right Column: 3D JEE Student Study Illustration (Desktop only) */}
-                  <div className="hidden md:flex shrink-0 relative items-center justify-center">
-                    <div className="w-48 h-48 md:w-56 md:h-56 rounded-2xl overflow-hidden bg-slate-50 border border-slate-200/80 shadow-xs p-1">
-                      <img
-                        src="/student_jee_hero.jpg"
-                        alt="JEE Student Preparation"
-                        className="w-full h-full object-cover rounded-xl"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* ========================================================================= */}
-              {/* SECTION 2: 4 ACTION CARDS (THE APPROVED BENCHMARK STYLE) */}
-              {/* ========================================================================= */}
-              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                {/* 1. Mock Tests (Blue) */}
-                <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between hover:border-slate-300 transition-colors">
-                  <div>
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#2563EB] text-white flex items-center justify-center mb-2.5 sm:mb-3 shadow-xs">
-                      <FileText className="w-4 h-4 sm:w-5 sm:h-5" />
-                    </div>
-                    <h4 className="font-bold text-xs sm:text-sm text-slate-900 tracking-wide uppercase truncate">
-                      Mock Tests
-                    </h4>
-                    <p className="text-[10.5px] sm:text-[11px] text-slate-500 mt-0.5 sm:mt-1 mb-3 sm:mb-4 leading-tight sm:leading-normal line-clamp-1">
-                      24 Full NTA Mocks
-                    </p>
-                  </div>
-                  <Link
-                    href="/free-mock-tests"
-                    className="w-full bg-[#2563EB] hover:bg-blue-700 active:scale-[0.98] text-white font-semibold text-[11px] sm:text-xs py-2 px-1.5 sm:px-3 rounded-xl flex items-center justify-center gap-1 transition-all whitespace-nowrap touch-manipulation"
-                  >
-                    <span>View Tests</span>
-                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-                  </Link>
-                </div>
-
-                {/* 2. PYQ Practice (Emerald) */}
-                <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between hover:border-slate-300 transition-colors">
-                  <div>
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#059669] text-white flex items-center justify-center mb-2.5 sm:mb-3 shadow-xs">
-                      <FileCheck className="w-4 h-4 sm:w-5 sm:h-5" />
-                    </div>
-                    <h4 className="font-bold text-xs sm:text-sm text-slate-900 tracking-wide uppercase truncate">
-                      PYQ Practice
-                    </h4>
-                    <p className="text-[10.5px] sm:text-[11px] text-slate-500 mt-0.5 sm:mt-1 mb-3 sm:mb-4 leading-tight sm:leading-normal line-clamp-1">
-                      Real JEE questions
-                    </p>
-                  </div>
-                  <Link
-                    href="/exams"
-                    className="w-full bg-[#059669] hover:bg-emerald-700 active:scale-[0.98] text-white font-semibold text-[11px] sm:text-xs py-2 px-1.5 sm:px-3 rounded-xl flex items-center justify-center gap-1 transition-all whitespace-nowrap touch-manipulation"
-                  >
-                    <span className="hidden sm:inline">Practice PYQs</span>
-                    <span className="sm:hidden">Practice</span>
-                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-                  </Link>
-                </div>
-
-                {/* 3. AI Test Generator (Purple) */}
-                <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between hover:border-slate-300 transition-colors">
-                  <div>
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#7C3AED] text-white flex items-center justify-center mb-2.5 sm:mb-3 shadow-xs">
-                      <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
-                    </div>
-                    <h4 className="font-bold text-xs sm:text-sm text-slate-900 tracking-wide uppercase truncate">
-                      AI Test Gen
-                    </h4>
-                    <p className="text-[10.5px] sm:text-[11px] text-slate-500 mt-0.5 sm:mt-1 mb-3 sm:mb-4 leading-tight sm:leading-normal line-clamp-1">
-                      Adaptive drill generator
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => setShowAiModal(true)}
-                    className="w-full bg-[#7C3AED] hover:bg-purple-700 active:scale-[0.98] text-white font-semibold text-[11px] sm:text-xs py-2 px-1.5 sm:px-3 rounded-xl flex items-center justify-center gap-1 transition-all whitespace-nowrap touch-manipulation"
-                  >
-                    <span className="hidden sm:inline">Generate Test</span>
-                    <span className="sm:hidden">Generate</span>
-                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-                  </button>
-                </div>
-
-                {/* 4. Daily Challenge (Orange) */}
-                <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between hover:border-slate-300 transition-colors">
-                  <div>
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#EA580C] text-white flex items-center justify-center mb-2.5 sm:mb-3 shadow-xs">
-                      <Calendar className="w-4 h-4 sm:w-5 sm:h-5" />
-                    </div>
-                    <h4 className="font-bold text-xs sm:text-sm text-slate-900 tracking-wide uppercase truncate">
-                      Daily Challenge
-                    </h4>
-                    <p className="text-[10.5px] sm:text-[11px] text-slate-500 mt-0.5 sm:mt-1 mb-3 sm:mb-4 leading-tight sm:leading-normal line-clamp-1">
-                      18 Qs • 20 Mins
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => setShowDailyModal(true)}
-                    className="w-full bg-[#EA580C] hover:bg-orange-700 active:scale-[0.98] text-white font-semibold text-[11px] sm:text-xs py-2 px-1.5 sm:px-3 rounded-xl flex items-center justify-center gap-1 transition-all whitespace-nowrap touch-manipulation"
-                  >
-                    <span>Start Test</span>
-                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-                  </button>
-                </div>
-              </div>
-
-              {/* ========================================================================= */}
-              {/* SECTION 3: PERFORMANCE ANALYTICS */}
-              {/* ========================================================================= */}
-              <div id="analytics" className="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/90 shadow-sm">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 sm:mb-6">
-                  <div>
-                    <h3 className="font-bold text-base sm:text-lg text-slate-900 tracking-tight">
-                      Performance Analytics
-                    </h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Real JEE accuracy, speed, and chapter diagnostics computed from your verified test submissions.
-                    </p>
-                  </div>
-
-                  {/* Clean Segmented Time Range Tab */}
-                  <div className="flex items-center bg-slate-100 p-1 rounded-xl w-full sm:w-fit border border-slate-200/80 justify-between sm:justify-start">
-                    {[
-                      { id: "10days", label: "Last 10 Days" },
-                      { id: "30days", label: "Last 30 Days" },
-                      { id: "all", label: "All Time" },
-                    ].map((tab) => (
-                      <button
-                        key={tab.id}
-                        onClick={() => setTimeRange(tab.id as any)}
-                        className={`text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-lg transition-colors flex-1 sm:flex-initial text-center whitespace-nowrap ${
-                          timeRange === tab.id
-                            ? "bg-white text-slate-900 shadow-xs"
-                            : "text-slate-600 hover:text-slate-900"
-                        }`}
-                      >
-                        {tab.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                  {/* Left: Accuracy Chart or Authentic Zero-State */}
-                  <div className="lg:col-span-5 flex flex-col justify-between">
-                    <div className="flex items-center justify-between mb-3">
+                  <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                    {/* Left text & Progress Bar */}
+                    <div className="space-y-4 max-w-md flex-1">
                       <div>
-                        <span className="text-xs font-bold text-slate-700 block">
-                          Accuracy Trend
-                        </span>
-                        <span className="text-[11px] text-slate-400">
-                          Percentage of correct responses
-                        </span>
-                      </div>
-                      <span className="text-sm font-bold text-blue-600">
-                        {metrics.hasAttempts ? `${metrics.accuracy}%` : "0%"}
-                      </span>
-                    </div>
-
-                    <div className="h-44 sm:h-48 w-full min-w-0">
-                      {currentChartData.length > 0 ? (
-                        <ResponsiveContainer width="100%" height="100%">
-                          <AreaChart
-                            data={currentChartData}
-                            margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
-                          >
-                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                            <XAxis
-                              dataKey="date"
-                              axisLine={false}
-                              tickLine={false}
-                              tick={{ fill: "#94A3B8", fontSize: 10.5, fontWeight: 500 }}
-                              dy={5}
-                            />
-                            <YAxis
-                              domain={[0, 100]}
-                              ticks={[0, 25, 50, 75, 100]}
-                              width={44}
-                              axisLine={false}
-                              tickLine={false}
-                              tick={{ fill: "#94A3B8", fontSize: 10.5, fontWeight: 500 }}
-                              tickFormatter={(val) => `${val}%`}
-                            />
-                            <RechartsTooltip
-                              contentStyle={{
-                                backgroundColor: "#0F172A",
-                                borderRadius: "8px",
-                                color: "#fff",
-                                border: "none",
-                                fontSize: "11px",
-                                padding: "6px 10px",
-                              }}
-                              formatter={(value: any) => [`${value}%`, "Accuracy"]}
-                            />
-                            <Area
-                              type="monotone"
-                              dataKey="value"
-                              stroke="#2563EB"
-                              strokeWidth={2}
-                              fill="#EFF6FF"
-                              fillOpacity={0.7}
-                              dot={{ r: 3.5, fill: "#2563EB", stroke: "#FFFFFF", strokeWidth: 2 }}
-                              activeDot={{ r: 5, fill: "#1D4ED8", stroke: "#FFFFFF", strokeWidth: 2 }}
-                            />
-                          </AreaChart>
-                        </ResponsiveContainer>
-                      ) : (
-                        <div className="h-full w-full flex flex-col items-center justify-center bg-slate-50/70 rounded-xl border border-dashed border-slate-200 p-4 text-center">
-                          <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-2">
-                            <TrendingUp className="w-5 h-5" />
-                          </div>
-                          <p className="text-xs font-bold text-slate-800">No test attempts recorded yet</p>
-                          <p className="text-[11px] text-slate-500 max-w-xs mt-0.5 mb-2.5">
-                            Complete your first mock test to unlock your accuracy trajectory and analytics.
-                          </p>
-                          <Link
-                            href={`/test/${metrics.nextRecommendedTest.id}/instructions`}
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-[#2563EB] hover:bg-blue-700 px-3.5 py-1.5 rounded-lg transition-colors"
-                          >
-                            <span>Start Diagnostic Test</span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </Link>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Middle: Subject Breakdown */}
-                  <div className="lg:col-span-4 space-y-4">
-                    <span className="text-xs font-bold text-slate-700 block mb-1">
-                      Subject Mastery
-                    </span>
-
-                    {/* Physics */}
-                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                      <div className="flex items-center justify-between text-xs mb-1.5 gap-2">
-                        <div className="flex items-center gap-2">
-                          <div className="w-5 h-5 rounded-md bg-blue-100 text-[#2563EB] flex items-center justify-center shrink-0">
-                            <Atom className="w-3 h-3" />
-                          </div>
-                          <span className="font-semibold text-slate-800">Physics</span>
-                        </div>
-                        <span className="font-bold text-slate-900 shrink-0">
-                          {metrics.hasAttempts ? `${metrics.subjectMastery.physics.accuracy}%` : "0%"}
-                        </span>
-                      </div>
-                      <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-[#2563EB] rounded-full transition-all duration-500"
-                          style={{ width: `${metrics.subjectMastery.physics.accuracy}%` }}
-                        />
-                      </div>
-                      <span className="text-[10px] text-slate-400 mt-1 block">
-                        {metrics.subjectMastery.physics.solved} Questions Solved
-                      </span>
-                    </div>
-
-                    {/* Chemistry */}
-                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                      <div className="flex items-center justify-between text-xs mb-1.5 gap-2">
-                        <div className="flex items-center gap-2">
-                          <div className="w-5 h-5 rounded-md bg-emerald-100 text-[#059669] flex items-center justify-center shrink-0">
-                            <FlaskConical className="w-3 h-3" />
-                          </div>
-                          <span className="font-semibold text-slate-800">Chemistry</span>
-                        </div>
-                        <span className="font-bold text-slate-900 shrink-0">
-                          {metrics.hasAttempts ? `${metrics.subjectMastery.chemistry.accuracy}%` : "0%"}
-                        </span>
-                      </div>
-                      <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-[#059669] rounded-full transition-all duration-500"
-                          style={{ width: `${metrics.subjectMastery.chemistry.accuracy}%` }}
-                        />
-                      </div>
-                      <span className="text-[10px] text-slate-400 mt-1 block">
-                        {metrics.subjectMastery.chemistry.solved} Questions Solved
-                      </span>
-                    </div>
-
-                    {/* Mathematics */}
-                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                      <div className="flex items-center justify-between text-xs mb-1.5 gap-2">
-                        <div className="flex items-center gap-2">
-                          <div className="w-5 h-5 rounded-md bg-purple-100 text-[#7C3AED] flex items-center justify-center shrink-0">
-                            <Calculator className="w-3 h-3" />
-                          </div>
-                          <span className="font-semibold text-slate-800">Mathematics</span>
-                        </div>
-                        <span className="font-bold text-slate-900 shrink-0">
-                          {metrics.hasAttempts ? `${metrics.subjectMastery.mathematics.accuracy}%` : "0%"}
-                        </span>
-                      </div>
-                      <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-[#7C3AED] rounded-full transition-all duration-500"
-                          style={{ width: `${metrics.subjectMastery.mathematics.accuracy}%` }}
-                        />
-                      </div>
-                      <span className="text-[10px] text-slate-400 mt-1 block">
-                        {metrics.subjectMastery.mathematics.solved} Questions Solved
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Right: Chapter Diagnostics */}
-                  <div className="lg:col-span-3 space-y-3">
-                    <span className="text-xs font-bold text-slate-700 block mb-1">
-                      Chapter Diagnostics
-                    </span>
-
-                    {/* Needs Revision */}
-                    <div className="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
-                      <div className="flex items-center justify-between text-xs font-bold text-slate-800 mb-2">
-                        <span>Needs Revision</span>
-                        <span className="text-[10px] text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded font-semibold">
-                          Priority
-                        </span>
-                      </div>
-                      {metrics.hasAttempts ? (
-                        <ul className="space-y-1.5 text-[11px] text-slate-600">
-                          {metrics.chapterDiagnostics.needsRevision.map((item, idx) => (
-                            <li key={idx} className="flex items-center justify-between gap-2">
-                              <span className="truncate">{item.name}</span>
-                              <span className="font-semibold text-red-600 shrink-0">{item.accuracy}%</span>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <p className="text-[11px] text-slate-500 italic py-1 leading-relaxed">
-                          Take Mock 1 to detect priority weak areas automatically.
+                        <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+                          Your JEE Journey
+                        </h2>
+                        <p className="text-xs text-slate-500 font-medium mt-1">
+                          Practice. Improve. Crack.
                         </p>
-                      )}
-                    </div>
-
-                    {/* Strong Concepts */}
-                    <div className="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
-                      <div className="flex items-center justify-between text-xs font-bold text-slate-800 mb-2">
-                        <span>Strong Concepts</span>
-                        <span className="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded font-semibold">
-                          Mastered
-                        </span>
                       </div>
-                      {metrics.hasAttempts ? (
-                        <ul className="space-y-1.5 text-[11px] text-slate-600">
-                          {metrics.chapterDiagnostics.strongConcepts.map((item, idx) => (
-                            <li key={idx} className="flex items-center justify-between gap-2">
-                              <span className="truncate">{item.name}</span>
-                              <span className="font-semibold text-emerald-600 shrink-0">{item.accuracy}%</span>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <p className="text-[11px] text-slate-500 italic py-1 leading-relaxed">
-                          Take Mock 1 to identify your highest scoring concepts.
+
+                      {/* Progress bar with label and percentage */}
+                      <div>
+                        <div className="w-full max-w-md">
+                          <div className="h-2 w-full bg-[#D3E3FA] rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-[#1D68D8] rounded-full transition-all duration-700"
+                              style={{ width: "68%" }}
+                            />
+                          </div>
+                          <div className="flex items-center justify-between mt-2 text-xs">
+                            <span className="text-slate-500 font-medium">
+                              Overall Progress
+                            </span>
+                            <span className="text-slate-800 font-bold">
+                              68%
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Right Quote & Authentic Target Bullseye with Arrow matching screenshot */}
+                    <div className="relative z-10 flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 sm:self-center pr-2 shrink-0">
+                      <div className="text-right">
+                        <p className="text-xs sm:text-[13px] text-slate-700 font-medium italic leading-relaxed">
+                          <span className="text-blue-500 font-serif text-sm mr-0.5">“</span>
+                          Small steps every day<br />lead to big results.
+                          <span className="text-blue-500 font-serif text-sm ml-0.5">”</span>
                         </p>
-                      )}
+                      </div>
+
+                      {/* Bullseye Target with Arrow striking center */}
+                      <div className="relative w-12 h-12 flex items-center justify-center shrink-0">
+                        <svg viewBox="0 0 48 48" className="w-12 h-12 drop-shadow-xs" fill="none">
+                          {/* Outer Blue Ring */}
+                          <circle cx="24" cy="24" r="19" stroke="#1D68D8" strokeWidth="2.8" fill="#FFFFFF" />
+                          {/* Inner Blue Ring */}
+                          <circle cx="24" cy="24" r="12" stroke="#1D68D8" strokeWidth="2.2" fill="#FFFFFF" />
+                          {/* Bullseye center dot */}
+                          <circle cx="24" cy="24" r="4.5" fill="#1D68D8" />
+                          {/* Arrow shaft hitting center diagonally */}
+                          <path d="M37 11 L25 23" stroke="#1D68D8" strokeWidth="2.4" strokeLinecap="round" />
+                          {/* Arrowhead */}
+                          <polygon points="24,24 23.5,20.5 27.5,24.5" fill="#1D68D8" />
+                          {/* Arrow feathers / fletching */}
+                          <path d="M35 9 L38 6 M37 11 L40 8 M33 13 L36 10" stroke="#1D68D8" strokeWidth="1.8" strokeLinecap="round" />
+                        </svg>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            </div>
 
-            {/* =================================================================== */}
-            {/* RIGHT SIDEBAR COLUMN (4 cols out of 12) */}
-            {/* =================================================================== */}
-            <div className="lg:col-span-4 xl:col-span-4 space-y-5 sm:space-y-6 min-w-0">
-              {/* ========================================================================= */}
-              {/* WIDGET 1: UPCOMING TESTS (REAL LINKS TO TESTS) */}
-              {/* ========================================================================= */}
-              <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm">
-                <div className="flex items-center justify-between mb-3.5">
-                  <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-slate-700" />
-                    <h3 className="font-bold text-sm sm:text-base text-slate-900 tracking-tight">
-                      Upcoming Tests
-                    </h3>
-                  </div>
-                  <Link
-                    href="/free-mock-tests"
-                    className="text-xs font-semibold text-[#2563EB] hover:underline flex items-center gap-1"
-                  >
-                    <span>View All</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </Link>
-                </div>
-
-                <div className="space-y-2.5">
-                  {/* Test 1 */}
-                  <Link
-                    href="/test/mock-eng-1-test-1/instructions"
-                    className="block bg-slate-50 hover:bg-slate-100 rounded-xl p-3 border border-slate-100 transition-colors group"
-                  >
-                    <div className="flex items-center justify-between">
-                      <h4 className="font-bold text-xs text-slate-900 group-hover:text-blue-600 transition-colors">
-                        JEE Main Full Mock Test 1 (Diagnostic)
-                      </h4>
-                      <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 transition-colors" />
-                    </div>
-                    <div className="flex items-center gap-1.5 text-[11px] text-slate-500 mt-1">
-                      <Clock className="w-3 h-3 text-slate-400" />
-                      <span>Free Entry • NTA CBT Pattern</span>
-                    </div>
-                    <p className="text-[10px] text-slate-400 mt-1">75 Questions • 180 Minutes • 300 Marks</p>
-                  </Link>
-
-                  {/* Test 2 */}
-                  <Link
-                    href="/test/mock-eng-1-test-2/instructions"
-                    className="block bg-slate-50 hover:bg-slate-100 rounded-xl p-3 border border-slate-100 transition-colors group"
-                  >
-                    <div className="flex items-center justify-between">
-                      <h4 className="font-bold text-xs text-slate-900 group-hover:text-blue-600 transition-colors">
-                        JEE Main Full Mock Test 2
-                      </h4>
-                      <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 transition-colors" />
-                    </div>
-                    <div className="flex items-center gap-1.5 text-[11px] text-slate-500 mt-1">
-                      <Clock className="w-3 h-3 text-slate-400" />
-                      <span>Full Syllabus • High Weightage</span>
-                    </div>
-                    <p className="text-[10px] text-slate-400 mt-1">75 Questions • 180 Minutes • 300 Marks</p>
-                  </Link>
-
-                  {/* Test 3 */}
-                  <Link
-                    href="/test/mock-eng-1-test-3/instructions"
-                    className="block bg-slate-50 hover:bg-slate-100 rounded-xl p-3 border border-slate-100 transition-colors group"
-                  >
-                    <div className="flex items-center justify-between">
-                      <h4 className="font-bold text-xs text-slate-900 group-hover:text-blue-600 transition-colors">
-                        JEE Main Full Mock Test 3
-                      </h4>
-                      <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 transition-colors" />
-                    </div>
-                    <div className="flex items-center gap-1.5 text-[11px] text-slate-500 mt-1">
-                      <Clock className="w-3 h-3 text-slate-400" />
-                      <span>Full Syllabus • Advanced Focus</span>
-                    </div>
-                    <p className="text-[10px] text-slate-400 mt-1">75 Questions • 180 Minutes • 300 Marks</p>
-                  </Link>
-                </div>
-              </div>
-
-              {/* WIDGET 2: QUICK STATS */}
-              <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm">
-                <h3 className="font-bold text-sm sm:text-base text-slate-900 mb-3.5 tracking-tight">
-                  Quick Stats
-                </h3>
-
-                <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-                  {/* Accuracy */}
-                  <div className="bg-slate-50 rounded-xl p-3 border border-slate-100 flex flex-col justify-between">
-                    <div className="flex items-center gap-1.5 text-blue-600 mb-1">
-                      <Target className="w-4 h-4 shrink-0" />
-                      <span className="text-[11px] font-semibold text-slate-500">Accuracy</span>
-                    </div>
-                    <div>
-                      <span className="font-bold text-lg text-slate-900">{metrics.accuracy}%</span>
-                      <span className="block text-[10px] text-emerald-600 font-medium">
-                        {metrics.hasAttempts ? `${metrics.questionsAttempted} Qs Evaluated` : "0 attempts"}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Tests Completed */}
-                  <div className="bg-slate-50 rounded-xl p-3 border border-slate-100 flex flex-col justify-between">
-                    <div className="flex items-center gap-1.5 text-blue-600 mb-1">
-                      <FileText className="w-4 h-4 shrink-0" />
-                      <span className="text-[11px] font-semibold text-slate-500">Tests Done</span>
-                    </div>
-                    <div>
-                      <span className="font-bold text-lg text-slate-900">{metrics.testsCompleted}</span>
-                      <span className="block text-[10px] text-slate-400">
-                        {metrics.hasAttempts ? `${metrics.testsCompleted} Full Mocks` : "0 completed"}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Questions Attempted */}
-                  <div className="bg-slate-50 rounded-xl p-3 border border-slate-100 flex flex-col justify-between">
-                    <div className="flex items-center gap-1.5 text-blue-600 mb-1">
-                      <HelpCircle className="w-4 h-4 shrink-0" />
-                      <span className="text-[11px] font-semibold text-slate-500 leading-tight">
-                        Questions
-                      </span>
-                    </div>
-                    <div>
-                      <span className="font-bold text-lg text-slate-900">
-                        {metrics.questionsAttempted.toLocaleString()}
-                      </span>
-                      <span className="block text-[10px] text-slate-400">
-                        {metrics.hasAttempts ? `${metrics.accuracy}% Accuracy Rate` : "0 solved"}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Average Score */}
-                  <div className="bg-slate-50 rounded-xl p-3 border border-slate-100 flex flex-col justify-between">
-                    <div className="flex items-center gap-1.5 text-amber-600 mb-1">
-                      <Star className="w-4 h-4 fill-amber-500 text-amber-500 shrink-0" />
-                      <span className="text-[11px] font-semibold text-slate-500">Avg Score</span>
-                    </div>
-                    <div>
-                      <span className="font-bold text-lg text-slate-900">
-                        {metrics.avgScore > 0 ? `${metrics.avgScore}/300` : "0/300"}
-                      </span>
-                      <span className="block text-[10px] text-slate-400">
-                        {metrics.hasAttempts ? `Peak: ${metrics.bestScore}/300` : "No attempts"}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* ========================================================================= */}
-              {/* WIDGET 3: JEE ALL INDIA STANDING WITH 3D TROPHY BADGE */}
-              {/* ========================================================================= */}
-              <div id="rankings" className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm">
-                <div className="flex items-center justify-between mb-3.5">
-                  <div className="flex items-center gap-2">
-                    <Trophy className="w-4 h-4 text-amber-500" />
-                    <h3 className="font-bold text-sm sm:text-base text-slate-900 tracking-tight">
-                      JEE Performance
-                    </h3>
-                  </div>
-                  <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
-                    Batch 2026
-                  </span>
-                </div>
-
-                {/* AIR & 3D Trophy */}
-                <div className="flex items-center justify-between gap-3 bg-slate-50 rounded-xl p-3.5 border border-slate-100">
-                  <div>
-                    <span className="font-black text-2xl sm:text-3xl text-slate-900 tracking-tight block">
-                      {metrics.hasAttempts ? `AIR ${metrics.airRank}` : "Unranked"}
-                    </span>
-                    <div className="flex items-center gap-1.5 mt-1">
-                      <span className="inline-flex items-center gap-0.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                        <TrendingUp className="w-3.5 h-3.5" />
-                        {metrics.hasAttempts ? `${metrics.percentile} Percentile` : "Take Test to Rank"}
-                      </span>
-                    </div>
-                    <p className="text-[10.5px] text-slate-500 mt-1 font-normal">
-                      {metrics.hasAttempts
-                        ? `Based on peak score ${metrics.bestScore}/300`
-                        : "Complete Mock 1 to benchmark your AIR"}
-                    </p>
-                  </div>
-
-                  {/* 3D Champion Trophy Badge */}
-                  <div className="w-16 h-16 rounded-xl overflow-hidden bg-white border border-slate-200 shrink-0 shadow-xs flex items-center justify-center p-1">
-                    <img
-                      src="/jee_rank_trophy.jpg"
-                      alt="Champion Trophy"
-                      className="w-full h-full object-cover rounded-lg"
-                    />
-                  </div>
-                </div>
-
-                <hr className="my-3.5 border-slate-100" />
-
-                {/* Leaderboard Snippet */}
+                {/* 2. "Continue Where You Left Off" Section */}
                 <div>
-                  <div className="flex items-center justify-between mb-2.5">
-                    <span className="text-xs font-bold text-slate-800">
-                      Top Aspirants Leaderboard
-                    </span>
+                  <h3 className="text-base font-bold text-slate-900 mb-3 tracking-tight">
+                    Continue Where You Left Off
+                  </h3>
+
+                  <div className="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-blue-200 transition-all">
+                    {/* Left Icon & Test Details */}
+                    <div className="flex items-center gap-4 min-w-0 flex-1">
+                      <div className="w-12 h-12 rounded-xl bg-[#EAF2FE] text-[#1D68D8] flex items-center justify-center shrink-0 border border-blue-100">
+                        <FileText className="w-6 h-6 stroke-[1.8]" />
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <h4 className="font-bold text-slate-900 text-sm sm:text-base truncate">
+                          JEE Main 2025 - Full Syllabus Mock Test
+                        </h4>
+                        <p className="text-xs text-slate-500 mt-1">
+                          Full Length • 180 Questions • 3 Hours
+                        </p>
+
+                        {/* Progress row */}
+                        <div className="flex items-center gap-2.5 mt-2 text-xs max-w-md">
+                          <span className="text-[11px] text-slate-400 font-medium shrink-0">
+                            Progress
+                          </span>
+                          <div className="h-1.5 flex-1 bg-slate-100 rounded-full overflow-hidden max-w-[220px]">
+                            <div className="h-full bg-[#1D68D8] rounded-full w-[0%]" />
+                          </div>
+                          <span className="text-[11px] font-bold text-slate-600 shrink-0">
+                            0%
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Start Test Action Button */}
                     <button
-                      onClick={() => setShowLeaderboardModal(true)}
-                      className="text-[11px] font-semibold text-blue-600 hover:underline"
+                      onClick={() => startTest("mock-eng-1-test-1")}
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#1D68D8] hover:bg-[#1557B0] active:scale-[0.98] text-white px-5 py-2.5 rounded-xl font-semibold text-sm shadow-sm transition-all shrink-0"
                     >
-                      View All Rankings →
+                      <span>Start Test</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* 3. Four Feature Cards Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {/* Card 1: My Test Series */}
+                  <div
+                    onClick={() => setActiveTab("series")}
+                    className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:shadow-md hover:border-blue-300 transition-all cursor-pointer group flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="w-10 h-10 rounded-xl bg-[#EAF2FE] text-[#1D68D8] flex items-center justify-center border border-blue-100 group-hover:bg-[#1D68D8] group-hover:text-white transition-colors mb-3">
+                        <BookOpen className="w-5 h-5 stroke-[1.8]" />
+                      </div>
+                      <h4 className="font-bold text-sm text-slate-900 group-hover:text-[#1D68D8] transition-colors leading-snug">
+                        My Test Series
+                      </h4>
+                      <p className="text-xs text-slate-500 mt-1 leading-relaxed min-h-[36px]">
+                        Access your purchased exam series
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[#1D68D8] mt-4 group-hover:translate-x-1 transition-transform">
+                      <span>View Series</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </div>
+                  </div>
+
+                  {/* Card 2: Mock Tests */}
+                  <div
+                    onClick={() => setActiveTab("mocks")}
+                    className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:shadow-md hover:border-blue-300 transition-all cursor-pointer group flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="w-10 h-10 rounded-xl bg-[#EAF2FE] text-[#1D68D8] flex items-center justify-center border border-blue-100 group-hover:bg-[#1D68D8] group-hover:text-white transition-colors mb-3">
+                        <CheckSquare className="w-5 h-5 stroke-[1.8]" />
+                      </div>
+                      <h4 className="font-bold text-sm text-slate-900 group-hover:text-[#1D68D8] transition-colors leading-snug">
+                        Mock Tests
+                      </h4>
+                      <p className="text-xs text-slate-500 mt-1 leading-relaxed min-h-[36px]">
+                        Full length, subject-wise, chapter-wise tests
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[#1D68D8] mt-4 group-hover:translate-x-1 transition-transform">
+                      <span>Start Practice</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </div>
+                  </div>
+
+                  {/* Card 3: Previous Year Questions */}
+                  <div
+                    onClick={() => setActiveTab("pyq")}
+                    className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:shadow-md hover:border-blue-300 transition-all cursor-pointer group flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="w-10 h-10 rounded-xl bg-[#EAF2FE] text-[#1D68D8] flex items-center justify-center border border-blue-100 group-hover:bg-[#1D68D8] group-hover:text-white transition-colors mb-3">
+                        <FileText className="w-5 h-5 stroke-[1.8]" />
+                      </div>
+                      <h4 className="font-bold text-sm text-slate-900 group-hover:text-[#1D68D8] transition-colors leading-snug">
+                        Previous Year Questions
+                      </h4>
+                      <p className="text-xs text-slate-500 mt-1 leading-relaxed min-h-[36px]">
+                        JEE Main & Advanced PYQs
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[#1D68D8] mt-4 group-hover:translate-x-1 transition-transform">
+                      <span>Explore PYQs</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </div>
+                  </div>
+
+                  {/* Card 4: My Performance */}
+                  <div
+                    onClick={() => setActiveTab("performance")}
+                    className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:shadow-md hover:border-blue-300 transition-all cursor-pointer group flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="w-10 h-10 rounded-xl bg-[#EAF2FE] text-[#1D68D8] flex items-center justify-center border border-blue-100 group-hover:bg-[#1D68D8] group-hover:text-white transition-colors mb-3">
+                        <BarChart2 className="w-5 h-5 stroke-[1.8]" />
+                      </div>
+                      <h4 className="font-bold text-sm text-slate-900 group-hover:text-[#1D68D8] transition-colors leading-snug">
+                        My Performance
+                      </h4>
+                      <p className="text-xs text-slate-500 mt-1 leading-relaxed min-h-[36px]">
+                        Scores, analysis & progress tracking
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[#1D68D8] mt-4 group-hover:translate-x-1 transition-transform">
+                      <span>View Reports</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </div>
+                  </div>
+                </div>
+
+                {/* 4. "Recent Attempts" Section */}
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-base font-bold text-slate-900 tracking-tight">
+                      Recent Attempts
+                    </h3>
+                    <button
+                      onClick={() => setActiveTab("attempts")}
+                      className="text-xs font-semibold text-[#1D68D8] hover:text-[#1557B0] flex items-center gap-1 transition-colors"
+                    >
+                      <span>View All</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
 
-                  <div className="space-y-1.5">
-                    {leaderboardData.slice(0, 4).map((item) => (
+                  {/* Responsive Table for Tablet & Desktop */}
+                  <div className="hidden sm:block bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead>
+                          <tr className="border-b border-slate-100 text-slate-400 font-medium text-xs">
+                            <th className="py-3.5 pl-5 pr-3">Test Name</th>
+                            <th className="py-3.5 px-3">Type</th>
+                            <th className="py-3.5 px-3">Date</th>
+                            <th className="py-3.5 px-3">Score</th>
+                            <th className="py-3.5 pl-3 pr-5 text-right">Status</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {SCREENSHOT_ATTEMPTS.map((row) => (
+                            <tr
+                              key={row.id}
+                              onClick={() => {
+                                if (row.testId) {
+                                  router.push(`/test/${row.testId}/analysis`);
+                                }
+                              }}
+                              className="hover:bg-slate-50/70 transition-colors cursor-pointer group"
+                            >
+                              <td className="py-3.5 pl-5 pr-3 font-semibold text-slate-800 group-hover:text-[#1D68D8] transition-colors truncate max-w-[280px]">
+                                {row.name}
+                              </td>
+                              <td className="py-3.5 px-3 text-slate-500 font-normal whitespace-nowrap">
+                                {row.type}
+                              </td>
+                              <td className="py-3.5 px-3 text-slate-500 font-normal whitespace-nowrap">
+                                {row.date}
+                              </td>
+                              <td className="py-3.5 px-3 whitespace-nowrap">
+                                <span className="font-bold text-slate-900">{row.scoreEarned}</span>
+                                <span className="text-slate-400"> / {row.totalScore}</span>
+                              </td>
+                              <td className="py-3.5 pl-3 pr-5 text-right whitespace-nowrap">
+                                <span className="inline-block bg-[#E8F8EE] text-[#16A34A] font-semibold text-[11px] px-3 py-1 rounded-full">
+                                  {row.status}
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* Mobile-Optimized Attempt Cards for Phone Screens */}
+                  <div className="sm:hidden space-y-2.5">
+                    {SCREENSHOT_ATTEMPTS.map((row) => (
                       <div
-                        key={item.rank}
-                        className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-colors ${
-                          item.isUser
-                            ? "bg-blue-50 text-blue-900 border border-blue-200 font-bold"
-                            : "text-slate-600 bg-slate-50 border border-slate-100"
-                        }`}
+                        key={row.id}
+                        onClick={() => {
+                          if (row.testId) {
+                            router.push(`/test/${row.testId}/analysis`);
+                          }
+                        }}
+                        className="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-xs hover:border-blue-200 transition-all cursor-pointer"
                       >
-                        <div className="flex items-center gap-3">
-                          <span className="w-4 text-center text-slate-400 font-semibold">
-                            {item.rank}
+                        <div className="flex items-start justify-between gap-2">
+                          <h4 className="font-semibold text-xs text-slate-900 leading-snug">
+                            {row.name}
+                          </h4>
+                          <span className="shrink-0 bg-[#E8F8EE] text-[#16A34A] font-semibold text-[10px] px-2.5 py-0.5 rounded-full">
+                            {row.status}
                           </span>
-                          <span className="truncate">{item.name}</span>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-[11px] text-slate-400 font-normal">{item.air}</span>
-                          <span className="font-semibold text-slate-800">{item.score}</span>
+
+                        <div className="flex items-center justify-between text-xs text-slate-500 mt-2 pt-2 border-t border-slate-100">
+                          <span>{row.type} • {row.date}</span>
+                          <span className="font-bold text-slate-900">
+                            Score: {row.scoreEarned} / {row.totalScore}
+                          </span>
                         </div>
                       </div>
                     ))}
                   </div>
                 </div>
               </div>
+
+              {/* ------------------------------------------------------------------ */}
+              {/* RIGHT RAIL COLUMN (4 OF 12 COLS) */}
+              {/* ------------------------------------------------------------------ */}
+              <div className="lg:col-span-4 space-y-5">
+                {/* 1. "Your Test Series" Card */}
+                <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                  {/* Top Bar with Dark Navy Background */}
+                  <div className="bg-[#0A1C3E] text-white px-5 py-3.5 flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                      <Briefcase className="w-4 h-4 text-blue-300 stroke-[2]" />
+                      <span className="font-bold text-sm tracking-tight">
+                        Your Test Series
+                      </span>
+                    </div>
+                    <span className="bg-[#1D68D8] text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full shadow-xs">
+                      Active
+                    </span>
+                  </div>
+
+                  {/* Body Content */}
+                  <div className="p-5 space-y-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-xl bg-[#EAF2FE] text-[#1D68D8] flex items-center justify-center shrink-0 border border-blue-100">
+                        <BookOpen className="w-4.5 h-4.5 stroke-[1.8]" />
+                      </div>
+                      <div>
+                        <h5 className="font-bold text-xs sm:text-sm text-slate-900 leading-tight">
+                          JEE Main & Advanced
+                        </h5>
+                        <p className="text-[11px] text-slate-400 mt-0.5">
+                          Purchased on 12 Aug 2025
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-xl bg-[#EAF2FE] text-[#1D68D8] flex items-center justify-center shrink-0 border border-blue-100">
+                        <Calendar className="w-4.5 h-4.5 stroke-[1.8]" />
+                      </div>
+                      <div>
+                        <h5 className="font-bold text-xs sm:text-sm text-slate-900 leading-tight">
+                          Validity
+                        </h5>
+                        <p className="text-[11px] text-slate-400 mt-0.5">
+                          12 Aug 2025 – 11 Aug 2026
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* View Details Link */}
+                    <button
+                      onClick={() => setActiveTab("series")}
+                      className="w-full pt-3 border-t border-slate-100 text-xs font-semibold text-slate-700 hover:text-[#1D68D8] flex items-center justify-between group transition-colors"
+                    >
+                      <span>View Details</span>
+                      <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#1D68D8] group-hover:translate-x-0.5 transition-all" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* 2. "Quick Actions" Card */}
+                <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
+                  <h4 className="font-bold text-sm text-slate-900 mb-3 tracking-tight">
+                    Quick Actions
+                  </h4>
+
+                  <div className="space-y-1">
+                    {/* Action 1: Start Mock Test */}
+                    <button
+                      onClick={() => startTest("mock-eng-1-test-1")}
+                      className="w-full flex items-center justify-between p-2 rounded-xl hover:bg-slate-50 transition-all text-left group"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-full bg-[#EAF2FE] text-[#1D68D8] flex items-center justify-center shrink-0 group-hover:bg-[#1D68D8] group-hover:text-white transition-colors">
+                          <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                        </div>
+                        <div>
+                          <p className="font-bold text-xs text-slate-900 group-hover:text-[#1D68D8] transition-colors leading-tight">
+                            Start Mock Test
+                          </p>
+                          <p className="text-[11px] text-slate-400 mt-0.5">
+                            Begin your next test
+                          </p>
+                        </div>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#1D68D8] group-hover:translate-x-0.5 transition-all" />
+                    </button>
+
+                    {/* Action 2: View All Tests */}
+                    <button
+                      onClick={() => setActiveTab("mocks")}
+                      className="w-full flex items-center justify-between p-2 rounded-xl hover:bg-slate-50 transition-all text-left group"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-full bg-[#EAF2FE] text-[#1D68D8] flex items-center justify-center shrink-0 group-hover:bg-[#1D68D8] group-hover:text-white transition-colors">
+                          <FileText className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <p className="font-bold text-xs text-slate-900 group-hover:text-[#1D68D8] transition-colors leading-tight">
+                            View All Tests
+                          </p>
+                          <p className="text-[11px] text-slate-400 mt-0.5">
+                            Explore test series
+                          </p>
+                        </div>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#1D68D8] group-hover:translate-x-0.5 transition-all" />
+                    </button>
+
+                    {/* Action 3: Check Results */}
+                    <button
+                      onClick={() => setActiveTab("performance")}
+                      className="w-full flex items-center justify-between p-2 rounded-xl hover:bg-slate-50 transition-all text-left group"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-full bg-[#EAF2FE] text-[#1D68D8] flex items-center justify-center shrink-0 group-hover:bg-[#1D68D8] group-hover:text-white transition-colors">
+                          <BarChart2 className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <p className="font-bold text-xs text-slate-900 group-hover:text-[#1D68D8] transition-colors leading-tight">
+                            Check Results
+                          </p>
+                          <p className="text-[11px] text-slate-400 mt-0.5">
+                            Track your performance
+                          </p>
+                        </div>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#1D68D8] group-hover:translate-x-0.5 transition-all" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* 3. "Need Help?" Card */}
+                <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
+                  <h4 className="font-bold text-sm text-slate-900 tracking-tight">
+                    Need Help?
+                  </h4>
+                  <p className="text-xs text-slate-500 mt-1 mb-4 leading-relaxed">
+                    Our support team is here for you.
+                  </p>
+
+                  <button
+                    onClick={() => setSupportModalOpen(true)}
+                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-slate-200 hover:border-[#1D68D8] hover:bg-[#EAF2FE]/50 text-slate-700 hover:text-[#1D68D8] font-semibold text-xs transition-all"
+                  >
+                    <Headphones className="w-4 h-4 text-[#1D68D8]" />
+                    <span>Contact Support</span>
+                  </button>
+                </div>
+              </div>
             </div>
-          </div>
+          )}
+
+          {/* ========================================================================= */}
+          {/* VIEW: MY TEST SERIES (TAB: SERIES) */}
+          {/* ========================================================================= */}
+          {activeTab === "series" && (
+            <div className="max-w-[1520px] mx-auto space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-xl font-bold text-slate-900">
+                    My Enrolled Test Series
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Your active subscriptions, syllabus tracking, and chapter test access.
+                  </p>
+                </div>
+                <button
+                  onClick={() => setActiveTab("home")}
+                  className="text-xs font-semibold text-[#1D68D8] hover:underline"
+                >
+                  ← Back to Dashboard
+                </button>
+              </div>
+
+              <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-6">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-2xl bg-[#EAF2FE] text-[#1D68D8] flex items-center justify-center border border-blue-100 shrink-0">
+                      <GraduationCap className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2.5">
+                        <h3 className="text-base sm:text-lg font-bold text-slate-900">
+                          JEE Main & Advanced Complete Prep 2026
+                        </h3>
+                        <span className="bg-[#E8F8EE] text-[#16A34A] text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+                          Active
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500 mt-1">
+                        Validity: 12 Aug 2025 to 11 Aug 2026 • 24 Full Mocks + 60 Chapter Tests
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => startTest("mock-eng-1-test-1")}
+                    className="inline-flex items-center gap-2 bg-[#1D68D8] hover:bg-[#1557B0] text-white px-5 py-2.5 rounded-xl font-semibold text-xs shadow-sm transition-all"
+                  >
+                    <span>Launch Next Mock</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                    <p className="text-xs text-slate-500 font-medium">Physics Syllabus</p>
+                    <p className="text-base font-bold text-slate-900 mt-1">18/22 Topics Covered</p>
+                    <div className="h-2 w-full bg-slate-200 rounded-full mt-3 overflow-hidden">
+                      <div className="h-full bg-blue-600 rounded-full w-[80%]" />
+                    </div>
+                  </div>
+
+                  <div className="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                    <p className="text-xs text-slate-500 font-medium">Chemistry Syllabus</p>
+                    <p className="text-base font-bold text-slate-900 mt-1">16/20 Topics Covered</p>
+                    <div className="h-2 w-full bg-slate-200 rounded-full mt-3 overflow-hidden">
+                      <div className="h-full bg-emerald-600 rounded-full w-[80%]" />
+                    </div>
+                  </div>
+
+                  <div className="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                    <p className="text-xs text-slate-500 font-medium">Mathematics Syllabus</p>
+                    <p className="text-base font-bold text-slate-900 mt-1">14/20 Topics Covered</p>
+                    <div className="h-2 w-full bg-slate-200 rounded-full mt-3 overflow-hidden">
+                      <div className="h-full bg-amber-500 rounded-full w-[70%]" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ========================================================================= */}
+          {/* VIEW: MOCK TESTS CATALOG (TAB: MOCKS) */}
+          {/* ========================================================================= */}
+          {activeTab === "mocks" && (
+            <div className="max-w-[1520px] mx-auto space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-xl font-bold text-slate-900">
+                    Computer-Based Mock Tests (CBT)
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Official NTA timed interface, marking scheme (+4 / -1), and verified text solutions.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  {(["All", "JEE Main", "NEET UG"] as const).map((cat) => (
+                    <button
+                      key={cat}
+                      onClick={() => setTestFilter(cat)}
+                      className={`text-xs font-semibold px-3.5 py-1.5 rounded-xl transition-all ${
+                        testFilter === cat
+                          ? "bg-[#1D68D8] text-white shadow-xs"
+                          : "bg-white text-slate-600 hover:bg-slate-50 border border-slate-200"
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {filteredTests.map((test) => (
+                  <div
+                    key={test.id}
+                    className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:border-blue-300 hover:shadow-md transition-all flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between mb-2.5">
+                        <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-[#EAF2FE] text-[#1D68D8]">
+                          {test.badge}
+                        </span>
+                        <span className="text-xs text-slate-400 font-medium">
+                          {test.difficulty}
+                        </span>
+                      </div>
+
+                      <h3 className="font-bold text-sm text-slate-900 leading-snug">
+                        {test.title}
+                      </h3>
+                      <p className="text-xs text-slate-500 mt-1.5 line-clamp-2 leading-relaxed">
+                        {test.syllabus}
+                      </p>
+
+                      <div className="flex items-center gap-2.5 text-xs text-slate-600 mt-4 font-medium">
+                        <span>{test.questions} Qs</span>
+                        <span>•</span>
+                        <span>{test.duration} Mins</span>
+                        <span>•</span>
+                        <span>{test.marks} Marks</span>
+                      </div>
+                    </div>
+
+                    <div className="mt-5 pt-3 border-t border-slate-100">
+                      <button
+                        onClick={() => startTest(test.id)}
+                        className="w-full py-2.5 px-4 rounded-xl bg-[#1D68D8] hover:bg-[#1557B0] text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-xs transition-colors"
+                      >
+                        <span>Start Test</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* ========================================================================= */}
+          {/* VIEW: PREVIOUS YEAR QUESTIONS (TAB: PYQ) */}
+          {/* ========================================================================= */}
+          {activeTab === "pyq" && (
+            <div className="max-w-[1520px] mx-auto space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-xl font-bold text-slate-900">
+                    Previous Year Questions (PYQs)
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Official solved papers from 2015 to 2025 with step-by-step verified solutions.
+                  </p>
+                </div>
+                <button
+                  onClick={() => setActiveTab("home")}
+                  className="text-xs font-semibold text-[#1D68D8] hover:underline"
+                >
+                  ← Back to Dashboard
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {[
+                  { year: "2025 Session 1", title: "JEE Main 2025 Jan Session (All Shifts)", questions: 300, marks: 1200 },
+                  { year: "2024 Session 2", title: "JEE Main 2024 April Session", questions: 300, marks: 1200 },
+                  { year: "2024 Session 1", title: "JEE Main 2024 January Session", questions: 300, marks: 1200 },
+                  { year: "2023 Full Set", title: "JEE Main 2023 Archive (All 24 Shifts)", questions: 720, marks: 2880 },
+                  { year: "NEET 2024", title: "NEET UG 2024 Official Question Paper", questions: 200, marks: 720 },
+                  { year: "NEET 2023", title: "NEET UG 2023 Official Question Paper", questions: 200, marks: 720 },
+                ].map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between"
+                  >
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-[#EAF2FE] text-[#1D68D8]">
+                        {item.year}
+                      </span>
+                      <h3 className="font-bold text-sm text-slate-900 mt-2">
+                        {item.title}
+                      </h3>
+                      <p className="text-xs text-slate-500 mt-1.5">
+                        {item.questions} MCQs & Numerical Questions with full text solutions.
+                      </p>
+                    </div>
+
+                    <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                      <span className="text-xs font-semibold text-slate-600">
+                        {item.marks} Total Marks
+                      </span>
+                      <button
+                        onClick={() => startTest("mock-eng-1-test-4")}
+                        className="py-1.5 px-3 rounded-lg bg-[#1D68D8] hover:bg-[#1557B0] text-white text-xs font-semibold flex items-center gap-1.5"
+                      >
+                        <span>Solve Now</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* ========================================================================= */}
+          {/* VIEW: RESULTS & PERFORMANCE (TAB: PERFORMANCE) */}
+          {/* ========================================================================= */}
+          {activeTab === "performance" && (
+            <div className="max-w-[1520px] mx-auto space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-xl font-bold text-slate-900">
+                    Performance & Diagnostics
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Track accuracy trends, subject mastery, and All India Rank benchmarks.
+                  </p>
+                </div>
+                <button
+                  onClick={() => setActiveTab("home")}
+                  className="text-xs font-semibold text-[#1D68D8] hover:underline"
+                >
+                  ← Back to Dashboard
+                </button>
+              </div>
+
+              {/* Stats Grid */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+                  <p className="text-xs text-slate-500 font-medium">Tests Completed</p>
+                  <p className="text-2xl font-bold text-slate-900 mt-1">4</p>
+                  <span className="text-xs text-emerald-600 font-semibold mt-1 inline-block">
+                    +1 this week
+                  </span>
+                </div>
+
+                <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+                  <p className="text-xs text-slate-500 font-medium">Overall Accuracy</p>
+                  <p className="text-2xl font-bold text-[#1D68D8] mt-1">74.2%</p>
+                  <span className="text-xs text-slate-400 font-medium mt-1 inline-block">
+                    Target: 80%
+                  </span>
+                </div>
+
+                <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+                  <p className="text-xs text-slate-500 font-medium">Projected AIR</p>
+                  <p className="text-2xl font-bold text-purple-600 mt-1">Top 4.2%</p>
+                  <span className="text-xs text-purple-600 font-semibold mt-1 inline-block">
+                    95.8th Percentile
+                  </span>
+                </div>
+
+                <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+                  <p className="text-xs text-slate-500 font-medium">Daily Streak</p>
+                  <p className="text-2xl font-bold text-amber-500 mt-1">5 Days 🔥</p>
+                  <span className="text-xs text-slate-400 font-medium mt-1 inline-block">
+                    Consistency high
+                  </span>
+                </div>
+              </div>
+
+              {/* Subject Breakdown Card */}
+              <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+                <h3 className="font-bold text-sm sm:text-base text-slate-900">
+                  Subject-wise Accuracy & Speed
+                </h3>
+
+                <div className="space-y-4">
+                  <div>
+                    <div className="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
+                      <span>Physics (Mechanics & Electrodynamics)</span>
+                      <span>72% Accuracy</span>
+                    </div>
+                    <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                      <div className="h-full bg-blue-600 rounded-full w-[72%]" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
+                      <span>Chemistry (Organic & Physical)</span>
+                      <span>81% Accuracy</span>
+                    </div>
+                    <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                      <div className="h-full bg-emerald-600 rounded-full w-[81%]" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
+                      <span>Mathematics (Calculus & Algebra)</span>
+                      <span>68% Accuracy</span>
+                    </div>
+                    <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                      <div className="h-full bg-amber-500 rounded-full w-[68%]" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ========================================================================= */}
+          {/* VIEW: MY ATTEMPTS (TAB: ATTEMPTS) */}
+          {/* ========================================================================= */}
+          {activeTab === "attempts" && (
+            <div className="max-w-[1520px] mx-auto space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-xl font-bold text-slate-900">
+                    All Test Attempts
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Detailed record of your tests, time spent, and complete question reviews.
+                  </p>
+                </div>
+                <button
+                  onClick={() => setActiveTab("home")}
+                  className="text-xs font-semibold text-[#1D68D8] hover:underline"
+                >
+                  ← Back to Dashboard
+                </button>
+              </div>
+
+              <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs whitespace-nowrap">
+                    <thead>
+                      <tr className="border-b border-slate-100 text-slate-400 font-medium text-xs">
+                        <th className="py-3.5 px-6">Test Name</th>
+                        <th className="py-3.5 px-4">Type</th>
+                        <th className="py-3.5 px-4">Date</th>
+                        <th className="py-3.5 px-4">Score</th>
+                        <th className="py-3.5 px-4">Status</th>
+                        <th className="py-3.5 px-6 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {SCREENSHOT_ATTEMPTS.map((row) => (
+                        <tr key={row.id} className="hover:bg-slate-50/70 transition-colors">
+                          <td className="py-3.5 px-6 font-semibold text-slate-800">
+                            {row.name}
+                          </td>
+                          <td className="py-3.5 px-4 text-slate-500">{row.type}</td>
+                          <td className="py-3.5 px-4 text-slate-500">{row.date}</td>
+                          <td className="py-3.5 px-4">
+                            <span className="font-bold text-slate-900">{row.scoreEarned}</span>
+                            <span className="text-slate-400"> / {row.totalScore}</span>
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <span className="inline-block bg-[#E8F8EE] text-[#16A34A] font-semibold text-[11px] px-3 py-1 rounded-full">
+                              {row.status}
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-6 text-right space-x-2">
+                            <button
+                              onClick={() => router.push(`/test/${row.testId}/analysis`)}
+                              className="py-1 px-3 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#1D68D8] font-semibold text-xs transition-colors"
+                            >
+                              Review Solutions
+                            </button>
+                            <button
+                              onClick={() => startTest(row.testId)}
+                              className="py-1 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition-colors"
+                            >
+                              Retake
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
         </main>
       </div>
 
       {/* ========================================================================= */}
-      {/* AI TEST GENERATOR MODAL */}
+      {/* 3. MODALS (NOTIFICATIONS, PROFILE, SUPPORT) */}
       {/* ========================================================================= */}
-      {showAiModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl max-w-md w-full p-4 sm:p-6 shadow-xl border border-slate-200 max-h-[92vh] flex flex-col">
-            <div className="flex items-center justify-between mb-3 sm:mb-4 shrink-0">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#7C3AED] text-white flex items-center justify-center">
-                  <Sparkles className="w-4 h-4" />
+
+      {/* Support Modal */}
+      {supportModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[#EAF2FE] text-[#1D68D8] flex items-center justify-center">
+                  <Headphones className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm sm:text-base text-slate-900">AI Test Generator</h3>
-                  <p className="text-[10.5px] sm:text-[11px] text-slate-400">Customized JEE practice drill</p>
+                  <h4 className="font-bold text-sm text-slate-900">
+                    Contact ExamBoost Support
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    We're available 7 days a week for students
+                  </p>
                 </div>
               </div>
               <button
-                onClick={() => setShowAiModal(false)}
-                className="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition-colors"
-                aria-label="Close modal"
+                onClick={() => setSupportModalOpen(false)}
+                className="text-slate-400 hover:text-slate-600 p-1"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="overflow-y-auto custom-scrollbar flex-1 -mr-1 pr-1 space-y-3.5 mb-4">
-              <p className="text-xs text-slate-500 leading-relaxed">
-                Generate an instant customized test targeting your weak chapters, custom question counts, and difficulty levels.
-              </p>
-
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Target Subject</label>
-                <select
-                  value={aiSubject}
-                  onChange={(e) => setAiSubject(e.target.value)}
-                  className="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl p-2.5 focus:border-purple-600 outline-none"
-                >
-                  <option value="Full Mock (PCM Combined)">Full Mock (PCM Combined)</option>
-                  <option value="Physics">Physics (Mechanics, Electrodynamics & Optics)</option>
-                  <option value="Chemistry">Chemistry (Physical, Inorganic & Organic)</option>
-                  <option value="Mathematics">Mathematics (Calculus, Algebra & Vectors)</option>
-                </select>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-3">
+              <a
+                href="https://wa.me/919876543210"
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-3.5 p-3.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 transition-colors"
+              >
+                <MessageSquare className="w-5 h-5 text-emerald-600 shrink-0" />
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Questions</label>
-                  <select
-                    value={aiQuestionCount}
-                    onChange={(e) => setAiQuestionCount(Number(e.target.value))}
-                    className="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl p-2.5 focus:border-purple-600 outline-none"
-                  >
-                    <option value={15}>15 Questions (Quick Drill)</option>
-                    <option value={30}>30 Questions (Standard Section)</option>
-                    <option value={75}>75 Questions (Full CBT Mock)</option>
-                  </select>
+                  <p className="font-bold text-xs">WhatsApp Student Desk</p>
+                  <p className="text-[11px] text-emerald-700">Instant doubt & login assistance</p>
                 </div>
+              </a>
+
+              <a
+                href="mailto:support@examboost.in"
+                className="flex items-center gap-3.5 p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition-colors"
+              >
+                <Mail className="w-5 h-5 text-[#1D68D8] shrink-0" />
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Difficulty</label>
-                  <select
-                    value={aiDifficulty}
-                    onChange={(e) => setAiDifficulty(e.target.value)}
-                    className="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl p-2.5 focus:border-purple-600 outline-none"
-                  >
-                    <option value="JEE Main Standard">JEE Main Standard</option>
-                    <option value="Rank Booster (Hard)">Rank Booster (Hard)</option>
-                    <option value="JEE Advanced Level">JEE Advanced Level</option>
-                  </select>
+                  <p className="font-bold text-xs">Email: support@examboost.in</p>
+                  <p className="text-[11px] text-slate-500">Response within 2 hours</p>
                 </div>
-              </div>
-            </div>
+              </a>
 
-            <div className="flex items-center gap-3 shrink-0 pt-2 border-t border-slate-100">
-              <button
-                onClick={() => setShowAiModal(false)}
-                className="flex-1 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 active:bg-slate-100 transition-colors touch-manipulation"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleStartAiTest}
-                className="flex-1 py-2.5 rounded-xl bg-[#7C3AED] hover:bg-purple-700 active:scale-[0.98] text-white text-xs font-semibold transition-all touch-manipulation"
-              >
-                Generate & Start
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* DAILY CHALLENGE MODAL */}
-      {/* ========================================================================= */}
-      {showDailyModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl max-w-md w-full p-4 sm:p-6 shadow-xl border border-slate-200 max-h-[92vh] flex flex-col">
-            <div className="flex items-center justify-between mb-3 sm:mb-4 shrink-0">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#EA580C] text-white flex items-center justify-center">
-                  <Calendar className="w-4 h-4" />
-                </div>
+              <div className="flex items-center gap-3.5 p-3.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800">
+                <Phone className="w-5 h-5 text-[#1D68D8] shrink-0" />
                 <div>
-                  <h3 className="font-bold text-sm sm:text-base text-slate-900">Today's Daily Challenge</h3>
-                  <p className="text-[10.5px] sm:text-[11px] text-slate-400">Keep your preparation streak active</p>
+                  <p className="font-bold text-xs">Toll Free: 1800-890-XXXX</p>
+                  <p className="text-[11px] text-slate-500">Mon - Sat: 9:00 AM to 8:00 PM</p>
                 </div>
               </div>
-              <button
-                onClick={() => setShowDailyModal(false)}
-                className="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition-colors"
-                aria-label="Close modal"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="overflow-y-auto custom-scrollbar flex-1 -mr-1 pr-1 space-y-3 mb-4">
-              <div className="bg-slate-50 rounded-xl p-3 sm:p-3.5 border border-slate-200 text-xs space-y-2 text-slate-700">
-                <div className="flex justify-between items-center gap-2">
-                  <span className="text-slate-500 shrink-0">Pattern:</span>
-                  <span className="font-semibold text-slate-800 text-right">18 Qs (6 Phy • 6 Chem • 6 Math)</span>
-                </div>
-                <div className="flex justify-between items-center gap-2">
-                  <span className="text-slate-500 shrink-0">Duration:</span>
-                  <span className="font-semibold text-slate-800">20 Minutes</span>
-                </div>
-                <div className="flex justify-between items-center gap-2">
-                  <span className="text-slate-500 shrink-0">Marking:</span>
-                  <span className="font-semibold text-slate-800">+4 / -1 Scheme</span>
-                </div>
-                <div className="flex justify-between items-center gap-2">
-                  <span className="text-slate-500 shrink-0">Reward:</span>
-                  <span className="font-semibold text-orange-600">+50 XP & Streak Increment</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 shrink-0 pt-2 border-t border-slate-100">
-              <button
-                onClick={() => setShowDailyModal(false)}
-                className="flex-1 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 active:bg-slate-100 transition-colors touch-manipulation"
-              >
-                Later
-              </button>
-              <button
-                onClick={handleStartDailyChallenge}
-                className="flex-1 py-2.5 rounded-xl bg-[#EA580C] hover:bg-orange-700 active:scale-[0.98] text-white text-xs font-semibold transition-all touch-manipulation"
-              >
-                Start Challenge
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* ALL INDIA LEADERBOARD MODAL */}
-      {/* ========================================================================= */}
-      {showLeaderboardModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-xl border border-slate-200 max-h-[92vh] flex flex-col">
-            <div className="flex items-center justify-between mb-3 sm:mb-4 shrink-0">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center">
-                  <Trophy className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-sm sm:text-base text-slate-900">All India JEE Leaderboard</h3>
-                  <p className="text-[10.5px] sm:text-[11px] text-slate-400">Weekly national rankings based on verified full mocks</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowLeaderboardModal(false)}
-                className="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition-colors"
-                aria-label="Close modal"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="space-y-1.5 sm:space-y-2 mb-4 overflow-y-auto custom-scrollbar flex-1 pr-1">
-              {leaderboardData.map((item) => (
-                <div
-                  key={item.rank}
-                  className={`flex items-center justify-between px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl text-xs transition-colors ${
-                    item.isUser
-                      ? "bg-blue-50 text-blue-900 border border-blue-200 font-bold"
-                      : "text-slate-700 bg-slate-50 border border-slate-100"
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                    <span className="w-4 sm:w-5 text-center text-slate-400 font-bold shrink-0">{item.rank}</span>
-                    <span className="font-medium truncate">{item.name}</span>
-                  </div>
-                  <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-                    <span className="text-[11px] text-slate-500 font-semibold">{item.air}</span>
-                    <span className="font-bold text-slate-900">{item.score}</span>
-                  </div>
-                </div>
-              ))}
             </div>
 
             <button
-              onClick={() => setShowLeaderboardModal(false)}
-              className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-xs font-semibold transition-all touch-manipulation shrink-0"
+              onClick={() => setSupportModalOpen(false)}
+              className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition-colors"
             >
-              Close Leaderboard
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Notifications Modal */}
+      {notificationsOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2.5">
+                <Bell className="w-5 h-5 text-[#1D68D8]" />
+                <h4 className="font-bold text-sm text-slate-900">Notifications</h4>
+              </div>
+              <button
+                onClick={() => setNotificationsOpen(false)}
+                className="text-slate-400 hover:text-slate-600 p-1"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div className="p-3.5 rounded-xl bg-blue-50/70 border border-blue-100 text-xs">
+                <p className="font-bold text-slate-900">JEE Main 2025 Test Series Live</p>
+                <p className="text-slate-600 mt-1">
+                  New Mathematics and Organic Chemistry chapter tests are now available in your portal.
+                </p>
+                <span className="text-[11px] text-slate-400 mt-2 block">10 Oct 2025</span>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                <p className="font-bold text-slate-900">Score Improvement Alert</p>
+                <p className="text-slate-600 mt-1">
+                  You scored 68/100 in Mathematics. Your speed improved by 14% compared to your previous attempt!
+                </p>
+                <span className="text-[11px] text-slate-400 mt-2 block">08 Oct 2025</span>
+              </div>
+            </div>
+
+            <button
+              onClick={() => setNotificationsOpen(false)}
+              className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs"
+            >
+              Mark All as Read
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Profile Modal */}
+      {profileModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h4 className="font-bold text-sm text-slate-900">Student Profile</h4>
+              <button
+                onClick={() => setProfileModalOpen(false)}
+                className="text-slate-400 hover:text-slate-600 p-1"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 rounded-full bg-[#0A1C3E] text-white font-bold text-lg flex items-center justify-center shrink-0 shadow-md">
+                {studentInfo.name.charAt(0).toUpperCase()}
+              </div>
+              <div>
+                <h5 className="font-bold text-sm text-slate-900">{studentInfo.name}</h5>
+                <p className="text-xs text-slate-500">{studentInfo.email}</p>
+                <span className="inline-block mt-1 text-[11px] font-semibold bg-[#EAF2FE] text-[#1D68D8] px-2.5 py-0.5 rounded-full">
+                  {studentInfo.targetExam} Aspirant
+                </span>
+              </div>
+            </div>
+
+            <div className="space-y-3 pt-2 text-xs">
+              <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <span className="text-slate-500">Subscription Status:</span>
+                <span className="font-bold text-emerald-600">Active (Full Access)</span>
+              </div>
+              <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <span className="text-slate-500">Validity:</span>
+                <span className="font-bold text-slate-800">12 Aug 2025 – 11 Aug 2026</span>
+              </div>
+              <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <span className="text-slate-500">CBT Engine:</span>
+                <span className="font-bold text-slate-800">Official NTA Mode</span>
+              </div>
+            </div>
+
+            <button
+              onClick={() => setProfileModalOpen(false)}
+              className="w-full py-2.5 rounded-xl bg-[#1D68D8] hover:bg-[#1557B0] text-white font-semibold text-xs"
+            >
+              Done
             </button>
           </div>
         </div>

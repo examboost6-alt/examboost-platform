@@ -93,7 +93,7 @@ export default function TermsPage() {
                                     <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400"><BookOpen className="w-6 h-6" /></div>
                                     <h2 className="!mb-0 !mt-0 text-3xl">2. About Our Platform</h2>
                                 </div>
-                                <p>ExamBoost is a digital education ecosystem that provides high-quality online mock tests, practice papers, video resources, and deep analytical tools. We are committed to helping students prepare for major competitive examinations across India, including but not limited to:</p>
+                                <p>ExamBoost is a digital education ecosystem that provides high-quality online mock tests, practice papers, detailed stepwise solutions, formula sheets, and deep analytical tools. We are committed to helping students prepare for major competitive examinations across India, including but not limited to:</p>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 not-prose mb-8 mt-4">
                                     {[
                                         'Engineering (JEE Main/Adv, BITSAT)',

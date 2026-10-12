@@ -20,7 +20,7 @@ export default function TestSeriesPackages({ examName }: TestSeriesPackagesProps
         '@context': 'https://schema.org',
         '@type': 'Course',
         name: `ExamBoost ${examName} Test Series`,
-        description: `Premium mock tests, detailed analytics, and video solutions for ${examName} preparation.`,
+        description: `Premium mock tests, detailed analytics, and step-by-step solutions for ${examName} preparation.`,
         provider: {
             '@type': 'Organization',
             name: 'ExamBoost',
@@ -51,7 +51,7 @@ export default function TestSeriesPackages({ examName }: TestSeriesPackagesProps
                         ExamBoost <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary dark:from-accent dark:to-primary">{examName}</span> Test Series
                     </h2>
                     <p className="text-slate-600 dark:text-slate-400 text-lg">
-                        Choose the perfect plan to accelerate your {examName} preparation. Unlock premium mock tests, detailed analytics, and video solutions.
+                        Choose the perfect plan to accelerate your {examName} preparation. Unlock premium mock tests, detailed analytics, and step-by-step text solutions.
                     </p>
                 </div>
 
@@ -138,7 +138,7 @@ export default function TestSeriesPackages({ examName }: TestSeriesPackagesProps
                             {[
                                 `Everything in Essential Plan`,
                                 `50+ Previous Year Papers for ${examName}`,
-                                'Video Solutions by Expert Faculty',
+                                'Detailed Step-by-Step Text Solutions',
                                 'Advanced AI Performance Analytics',
                                 '1-on-1 Mentorship Sessions',
                                 'Physical Study Material Delivery'

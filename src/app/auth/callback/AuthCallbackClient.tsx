@@ -55,9 +55,18 @@ export default function AuthCallbackClient() {
 
                 const { data: profileData } = await supabase
                     .from('profiles')
-                    .select('admission_completed')
+                    .select('admission_completed, role')
                     .eq('id', userId)
                     .maybeSingle();
+
+                const role = (profileData as any)?.role;
+                const userEmail = data.session.user?.email?.toLowerCase();
+                const isAdminUser = role === 'admin' || Boolean(userEmail && ['harshbudhauliya892@gmail.com', 'pokicrazyyz@gmail.com'].includes(userEmail));
+
+                if (isAdminUser) {
+                    router.replace('/admin');
+                    return;
+                }
 
                 const admissionCompleted = Boolean((profileData as any)?.admission_completed);
                 router.replace(admissionCompleted ? '/dashboard' : '/onboarding');

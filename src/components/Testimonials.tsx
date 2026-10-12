@@ -21,7 +21,7 @@ const testimonials = [
     {
         name: "Amit Patel",
         exam: "NEET UG (Score 680)",
-        text: "Video solutions for physics numericals are pure gold. EXAMBOOST doesn't just give you the answer key, they explain the entire logic behind it.",
+        text: "Step-by-step explanations for physics numericals are pure gold. EXAMBOOST doesn't just give you the answer key, they explain the entire concept and shortcut logic behind it.",
         img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=200&auto=format&fit=crop",
         score: "Score: 680/720"
     },

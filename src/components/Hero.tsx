@@ -89,7 +89,7 @@ export default function Hero() {
                             transition={{ delay: 0.3 }}
                             className="text-base sm:text-lg md:text-xl text-slate-600 dark:text-slate-400 mb-5 sm:mb-6 max-w-lg leading-relaxed"
                         >
-                            Online mock tests & video courses for ambitious aspirants from <span className="font-bold italic text-orange-600 dark:text-orange-400">ExamBoost Platform.</span>
+                            Online mock tests & comprehensive test series with detailed solutions for ambitious aspirants from <span className="font-bold italic text-orange-600 dark:text-orange-400">ExamBoost Platform.</span>
                         </motion.p>
 
                         <motion.div 
