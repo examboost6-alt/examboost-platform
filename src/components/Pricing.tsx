@@ -1,126 +1,179 @@
 "use client";
 
 import { motion } from 'framer-motion';
-import { MdAutoStories, MdGpsFixed, MdEmojiEvents, MdPeople, MdArrowForward, MdFlashOn, MdCheckCircleOutline } from 'react-icons/md';
 import Link from 'next/link';
+import {
+    BookOpenCheck,
+    CheckCircle2,
+    ChevronRight,
+    Target,
+    Trophy,
+    Users,
+} from 'lucide-react';
+import HomeSectionBackdrop from './HomeSectionBackdrop';
 
 const benefits = [
     {
-        icon: <MdPeople className="w-6 h-6" />,
+        icon: Users,
         title: "10 Lakh+ Aspirants",
-        desc: "Join India's largest community of serious exam aspirants. Learn, compete, and grow together.",
-        color: "text-blue-600",
-        bg: "bg-blue-50 dark:bg-blue-900/30",
-        border: "border-blue-200 dark:border-blue-800/50"
+        desc: "Join India's fast-growing community of serious exam aspirants. Learn, compete, and improve together.",
     },
     {
-        icon: <MdGpsFixed className="w-6 h-6" />,
+        icon: Target,
         title: "Precision Analytics",
-        desc: "Identify your exact weak areas with our AI-powered performance analysis and get actionable insights.",
-        color: "text-orange-600",
-        bg: "bg-orange-50 dark:bg-orange-900/30",
-        border: "border-orange-200 dark:border-orange-800/50"
+        desc: "Identify your exact weak topics with AI-powered performance diagnostics and actionable insights.",
     },
     {
-        icon: <MdAutoStories className="w-6 h-6" />,
+        icon: BookOpenCheck,
         title: "Updated Content",
-        desc: "All mock tests and study materials are strictly aligned with the latest 2024-2025 exam patterns.",
-        color: "text-green-600",
-        bg: "bg-green-50 dark:bg-green-900/30",
-        border: "border-green-200 dark:border-green-800/50"
+        desc: "All mock tests and question banks are strictly aligned with the latest official exam patterns.",
     },
     {
-        icon: <MdEmojiEvents className="w-6 h-6" />,
+        icon: Trophy,
         title: "Topper's Choice",
-        desc: "Over 50,000+ selections in top government and competitive exams last year alone.",
-        color: "text-yellow-600",
-        bg: "bg-yellow-50 dark:bg-yellow-900/30",
-        border: "border-yellow-200 dark:border-yellow-800/50"
-    }
+        desc: "Over 50,000+ selections across major competitive and government examinations nationwide.",
+    },
 ];
 
 export default function Pricing() {
     return (
-        <section className="py-12 sm:py-16 md:py-24 bg-slate-50 dark:bg-[#0B1120] relative z-10 border-t border-slate-200 dark:border-slate-800 overflow-hidden">
-            <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-[0.03] dark:opacity-5 pointer-events-none mix-blend-overlay"></div>
+        <section className="relative py-20 sm:py-24 lg:py-28 bg-white dark:bg-[#060D1A] z-10 border-b border-slate-200/70 dark:border-slate-800/70 overflow-hidden">
+            <HomeSectionBackdrop variant="a" />
 
-            <div className="container mx-auto px-4 md:px-6 lg:px-8 max-w-7xl relative z-10">
-
-                <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
+            <div className="container mx-auto px-4 md:px-6 lg:px-8 max-w-[1320px] relative z-10">
+                {/* Header */}
+                <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-14">
                     <motion.div
-                        initial={{ opacity: 0, y: 20 }}
+                        initial={{ opacity: 0, y: 12 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold tracking-widest uppercase text-slate-700 dark:text-slate-300 mb-6 shadow-sm"
+                        transition={{ duration: 0.35 }}
+                        className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E5F3FC] dark:bg-[#164A83]/25 border border-[#164A83]/15 dark:border-sky-400/20 text-[#164A83] dark:text-sky-300 text-[11px] font-bold tracking-[0.14em] uppercase mb-4"
                     >
-                        <MdFlashOn className="w-5 h-5 text-[#F97316]" /> ExamBoost Ecosystem
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#FF7014]" />
+                        EXAMBOOST ECOSYSTEM
                     </motion.div>
 
                     <motion.h2
-                        initial={{ opacity: 0, y: 20 }}
+                        initial={{ opacity: 0, y: 14 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        transition={{ delay: 0.1 }}
-                        className="text-4xl md:text-5xl font-serif font-black text-slate-900 dark:text-white mb-6 tracking-tight leading-[1.1]"
+                        transition={{ duration: 0.4, delay: 0.05 }}
+                        className="text-3xl sm:text-4xl lg:text-[2.75rem] font-sans font-extrabold text-[#142B50] dark:text-white mb-3.5 tracking-[-0.025em] leading-[1.12]"
                     >
-                        Why Toppers Choose <span className="text-[#F97316] block mt-2">ExamBoost</span>
+                        Why Toppers Choose <span className="text-[#FF7014]">ExamBoost</span>
                     </motion.h2>
 
                     <motion.p
-                        initial={{ opacity: 0, y: 20 }}
+                        initial={{ opacity: 0, y: 14 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        transition={{ delay: 0.2 }}
-                        className="text-lg md:text-xl text-slate-600 dark:text-slate-400 font-medium leading-relaxed"
+                        transition={{ duration: 0.4, delay: 0.1 }}
+                        className="text-base sm:text-[1.065rem] text-slate-600 dark:text-slate-300 font-medium leading-relaxed"
                     >
-                        We don't just provide mock tests; we provide a complete ecosystem designed specifically to maximize your score.
+                        We don&apos;t just provide mock tests — we provide a complete preparation ecosystem built to maximize your score.
                     </motion.p>
                 </div>
 
-                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 mb-16">
-                    {benefits.map((benefit, i) => (
-                        <motion.div
-                            key={benefit.title}
-                            initial={{ opacity: 0, y: 30 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ delay: i * 0.1, duration: 0.5 }}
-                            className="bg-white dark:bg-slate-800/80 rounded-[2rem] p-8 border border-slate-200 dark:border-slate-700 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col group shadow-sm"
-                        >
-                            <div className={`w-16 h-16 rounded-2xl ${benefit.bg} ${benefit.color} border ${benefit.border} flex items-center justify-center mb-6 group-hover:scale-110 transition-transform shadow-sm`}>
-                                {benefit.icon}
-                            </div>
-                            <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3 font-serif">{benefit.title}</h3>
-                            <p className="text-slate-600 dark:text-slate-400 font-medium leading-relaxed">{benefit.desc}</p>
-                        </motion.div>
-                    ))}
+                {/* 4 Benefit Cards */}
+                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6 mb-12 sm:mb-14">
+                    {benefits.map((benefit, i) => {
+                        const Icon = benefit.icon;
+                        return (
+                            <motion.div
+                                key={benefit.title}
+                                initial={{ opacity: 0, y: 18 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ delay: i * 0.06, duration: 0.35 }}
+                                className="relative overflow-hidden bg-white dark:bg-slate-900/90 rounded-[18px] p-6 sm:p-7 border border-slate-200/90 dark:border-slate-800 hover:border-[#164A83]/30 dark:hover:border-sky-400/30 shadow-[0_8px_24px_-12px_rgba(20,43,80,0.08)] hover:shadow-[0_18px_36px_-14px_rgba(20,43,80,0.15)] hover:-translate-y-1 transition-all duration-300 flex flex-col group"
+                            >
+                                <div className="absolute inset-x-0 top-0 h-[3px] bg-[#FF7014] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300" />
+
+                                <div className="w-12 h-12 rounded-[12px] bg-[#E5F3FC] dark:bg-[#164A83]/30 text-[#164A83] dark:text-sky-300 border border-[#164A83]/15 dark:border-sky-400/20 flex items-center justify-center mb-5 group-hover:scale-105 transition-transform">
+                                    <Icon className="w-6 h-6" />
+                                </div>
+                                <h3 className="text-lg font-extrabold text-[#142B50] dark:text-white mb-2 font-sans tracking-tight group-hover:text-[#164A83] dark:group-hover:text-sky-300 transition-colors">
+                                    {benefit.title}
+                                </h3>
+                                <p className="text-sm text-slate-600 dark:text-slate-300 font-medium leading-relaxed">
+                                    {benefit.desc}
+                                </p>
+                            </motion.div>
+                        );
+                    })}
                 </div>
 
+                {/* Bright Sky-Blue Studio CTA Banner Matching Hero Aesthetic */}
                 <motion.div
-                    initial={{ opacity: 0, y: 30 }}
+                    initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.3 }}
-                    className="bg-white dark:bg-slate-800 rounded-[2.5rem] p-8 md:p-12 lg:p-16 flex flex-col md:flex-row items-center justify-between gap-10 relative overflow-hidden shadow-sm border border-slate-200 dark:border-slate-700"
+                    viewport={{ once: true, amount: 0.05 }}
+                    transition={{ duration: 0.45 }}
+                    className="bg-gradient-to-r from-[#E5F3FC] via-[#EDF7FD] to-white dark:from-[#164A83]/25 dark:via-slate-900 dark:to-slate-900 rounded-[22px] p-8 sm:p-10 lg:p-12 flex flex-col lg:flex-row items-center justify-between gap-8 relative overflow-hidden shadow-[0_14px_36px_-16px_rgba(20,43,80,0.12)] border border-[#164A83]/15 dark:border-sky-400/20"
                 >
-                    <div className="absolute right-0 top-0 w-1/2 h-full bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-orange-100 to-transparent dark:from-orange-900/10 pointer-events-none opacity-50"></div>
-                    <div className="absolute -left-20 -bottom-20 w-80 h-80 bg-blue-50 dark:bg-blue-900/10 rounded-full blur-3xl pointer-events-none opacity-50"></div>
+                    <svg
+                        className="absolute inset-0 w-full h-full pointer-events-none opacity-65 dark:opacity-20"
+                        viewBox="0 0 1200 280"
+                        preserveAspectRatio="none"
+                        aria-hidden="true"
+                    >
+                        <path
+                            d="M 520 290 C 720 180, 920 80, 1240 130"
+                            fill="none"
+                            stroke="#164A83"
+                            strokeOpacity="0.11"
+                            strokeWidth="1.4"
+                        />
+                        <path
+                            d="M 580 320 C 780 210, 960 120, 1240 175"
+                            fill="none"
+                            stroke="#164A83"
+                            strokeOpacity="0.08"
+                            strokeWidth="1.4"
+                        />
+                    </svg>
 
-                    <div className="relative z-10 max-w-2xl text-center md:text-left">
-                        <h3 className="text-3xl md:text-5xl font-serif font-black text-slate-900 dark:text-white mb-6 leading-tight">Ready to boost your score?</h3>
-                        <div className="flex flex-col sm:flex-row items-center justify-center md:justify-start gap-4 sm:gap-8 mt-6">
-                            <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300 font-bold text-lg"><MdCheckCircleOutline className="w-6 h-6 text-[#F97316]" /> 10,000+ Questions</div>
-                            <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300 font-bold text-lg"><MdCheckCircleOutline className="w-6 h-6 text-[#F97316]" /> Free Registration</div>
+                    <div className="relative z-10 max-w-2xl text-center lg:text-left">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-[#164A83]/15 dark:border-sky-400/20 text-[#164A83] dark:text-sky-300 text-[11px] font-bold tracking-[0.12em] uppercase mb-3.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#FF7014]" />
+                            START YOUR PREPARATION
+                        </div>
+                        <h3 className="text-2xl sm:text-3xl lg:text-[2.35rem] font-sans font-extrabold text-[#142B50] dark:text-white mb-4 tracking-[-0.025em] leading-tight">
+                            Ready to boost your <span className="text-[#FF7014]">exam score?</span>
+                        </h3>
+                        <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 sm:gap-6">
+                            <div className="inline-flex items-center gap-2 text-[#142B50] dark:text-slate-200 font-bold text-sm">
+                                <span className="w-5 h-5 rounded-[6px] bg-white dark:bg-[#164A83]/30 border border-[#164A83]/15 flex items-center justify-center text-[#164A83] dark:text-sky-300">
+                                    <CheckCircle2 className="w-3.5 h-3.5" />
+                                </span>
+                                10,000+ Questions
+                            </div>
+                            <div className="inline-flex items-center gap-2 text-[#142B50] dark:text-slate-200 font-bold text-sm">
+                                <span className="w-5 h-5 rounded-[6px] bg-white dark:bg-[#164A83]/30 border border-[#164A83]/15 flex items-center justify-center text-[#164A83] dark:text-sky-300">
+                                    <CheckCircle2 className="w-3.5 h-3.5" />
+                                </span>
+                                Free Registration
+                            </div>
                         </div>
                     </div>
 
-                    <div className="relative z-10 shrink-0 w-full md:w-auto flex justify-center">
-                        <Link href="/free-mock-tests" className="w-full sm:w-auto bg-[#F97316] text-white hover:bg-[#EA580C] font-black py-4 px-10 rounded-full transition-all shadow-xl hover:-translate-y-1 flex items-center justify-center gap-2 text-lg">
-                            Start Learning <MdArrowForward className="w-6 h-6" />
+                    <div className="relative z-10 shrink-0 w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+                        <Link
+                            href="/free-mock-tests"
+                            className="w-full sm:w-auto bg-[#FF7014] hover:bg-[#E8600A] text-white font-bold py-3.5 px-7 rounded-[12px] shadow-[0_10px_24px_-10px_rgba(255,112,20,0.65)] hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 text-[15px]"
+                        >
+                            <span>Start Learning</span>
+                            <ChevronRight className="w-4 h-4" />
+                        </Link>
+                        <Link
+                            href="/exams"
+                            className="w-full sm:w-auto bg-white dark:bg-slate-900 hover:bg-[#E5F3FC] dark:hover:bg-slate-800 text-[#142B50] dark:text-white font-bold py-3.5 px-6 rounded-[12px] border border-slate-200 dark:border-slate-700 hover:border-[#164A83]/35 transition-all duration-200 flex items-center justify-center text-[15px]"
+                        >
+                            Explore Exams
                         </Link>
                     </div>
                 </motion.div>
-
             </div>
         </section>
     );

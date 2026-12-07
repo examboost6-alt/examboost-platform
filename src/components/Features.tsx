@@ -1,177 +1,216 @@
 "use client";
 
 import { motion } from 'framer-motion';
-import { MdPsychology, MdAdsClick, MdLeaderboard, MdLightbulbCircle, MdOutlineVerified } from 'react-icons/md';
+import Link from 'next/link';
 import Image from 'next/image';
+import {
+    BarChart3,
+    ChevronRight,
+    FileCheck2,
+    MonitorCheck,
+    Sparkles,
+    Trophy,
+} from 'lucide-react';
+import HomeSectionBackdrop from './HomeSectionBackdrop';
 
 export default function Features() {
     return (
-        <section className="py-12 sm:py-16 md:py-24 bg-slate-50 dark:bg-[#0B1120] relative z-10 border-t border-slate-100 dark:border-slate-800">
-            <div className="absolute top-0 left-0 w-full h-[30%] bg-gradient-to-b from-slate-50 to-transparent dark:from-slate-900/30 to-transparent pointer-events-none -z-10" />
+        <section className="relative py-20 sm:py-24 lg:py-28 bg-white dark:bg-[#060D1A] overflow-hidden border-b border-slate-200/70 dark:border-slate-800/70 z-10">
+            <HomeSectionBackdrop variant="b" />
 
-            <div className="container mx-auto px-4 md:px-6 lg:px-8 max-w-[1200px]">
-                
-                <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
+            <div className="container mx-auto px-4 md:px-6 lg:px-8 max-w-[1320px] relative z-10">
+                {/* Header */}
+                <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-14">
                     <motion.div
-                        initial={{ opacity: 0, y: 20 }}
+                        initial={{ opacity: 0, y: 12 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800/50 shadow-sm mb-6"
+                        transition={{ duration: 0.35 }}
+                        className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E5F3FC] dark:bg-[#164A83]/25 border border-[#164A83]/15 dark:border-sky-400/20 text-[#164A83] dark:text-sky-300 text-[11px] font-bold tracking-[0.14em] uppercase mb-4"
                     >
-                        <MdOutlineVerified className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                        <span className="text-sm font-bold text-blue-700 dark:text-blue-300 uppercase tracking-wider">The Examboost Advantage</span>
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#FF7014]" />
+                        THE EXAMBOOST ADVANTAGE
                     </motion.div>
 
                     <motion.h2
-                        initial={{ opacity: 0, y: 20 }}
+                        initial={{ opacity: 0, y: 14 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        transition={{ delay: 0.1 }}
-                        className="text-3xl sm:text-4xl md:text-5xl font-serif font-black tracking-tight text-slate-900 dark:text-white leading-[1.1] mb-4 sm:mb-6"
+                        transition={{ duration: 0.4, delay: 0.05 }}
+                        className="text-3xl sm:text-4xl lg:text-[2.75rem] font-sans font-extrabold tracking-[-0.025em] text-[#142B50] dark:text-white leading-[1.12] mb-3.5"
                     >
-                        Built to Give You an <span className="text-[#F97316]">Unfair Advantage</span>
+                        Built to Give You an <span className="text-[#FF7014]">Unfair Advantage</span>
                     </motion.h2>
 
                     <motion.p
-                        initial={{ opacity: 0, y: 20 }}
+                        initial={{ opacity: 0, y: 14 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        transition={{ delay: 0.2 }}
-                        className="text-lg text-slate-600 dark:text-slate-400 font-medium leading-relaxed"
+                        transition={{ duration: 0.4, delay: 0.1 }}
+                        className="text-base sm:text-[1.065rem] text-slate-600 dark:text-slate-300 font-medium leading-relaxed"
                     >
-                        Experience the most powerful testing engine designed specifically to optimize your scores, identify weak spots, and simulate the exact conditions of the official exam.
+                        Experience a testing engine engineered to optimize your scores, isolate weak spots, and simulate real exam pressure.
                     </motion.p>
                 </div>
 
                 {/* Asymmetrical Bento Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[minmax(250px,auto)]">
-                    
-                    {/* Big Item 1 (Spans 2 cols on MD) */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6 auto-rows-[minmax(250px,auto)]">
+                    {/* Card 1: AI Performance Analytics (2 cols) */}
                     <motion.div
-                        initial={{ opacity: 0, y: 30 }}
+                        initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        transition={{ duration: 0.5 }}
-                        className="md:col-span-2 bg-slate-50 dark:bg-slate-800 rounded-[2.5rem] p-8 md:p-12 border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden relative group flex flex-col justify-between"
+                        transition={{ duration: 0.4 }}
+                        className="md:col-span-2 bg-white dark:bg-slate-900/90 rounded-[20px] p-7 sm:p-9 lg:p-10 border border-slate-200/90 dark:border-slate-800 hover:border-[#164A83]/30 dark:hover:border-sky-400/30 shadow-[0_8px_28px_-12px_rgba(20,43,80,0.09)] hover:shadow-[0_18px_38px_-14px_rgba(20,43,80,0.16)] overflow-hidden relative group flex flex-col justify-between transition-all duration-300"
                     >
-                        <div className="absolute top-0 right-0 w-[60%] h-full bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-100 to-transparent dark:from-blue-900/20 pointer-events-none transition-colors duration-500"></div>
-                        
-                        <div className="relative z-10 w-full md:w-[50%] lg:w-[45%] mb-4 md:mb-12">
-                            <div className="w-16 h-16 rounded-2xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 flex items-center justify-center mb-8 border border-blue-200 dark:border-blue-800/50">
-                                <MdPsychology className="w-8 h-8" />
+                        <div className="absolute top-0 right-0 w-[55%] h-full bg-gradient-to-bl from-[#E5F3FC]/75 via-[#EDF7FD]/35 to-transparent dark:from-[#164A83]/20 pointer-events-none" />
+
+                        <div className="relative z-10 w-full md:w-[50%] lg:w-[46%] mb-4 md:mb-8">
+                            <div className="w-12 h-12 rounded-[12px] bg-[#E5F3FC] dark:bg-[#164A83]/30 text-[#164A83] dark:text-sky-300 flex items-center justify-center mb-6 border border-[#164A83]/15 dark:border-sky-400/20">
+                                <BarChart3 className="w-6 h-6" />
                             </div>
-                            <h3 className="text-3xl font-serif font-black text-slate-900 dark:text-white mb-4 leading-tight">AI Performance Analytics</h3>
-                            <p className="text-slate-600 dark:text-slate-400 font-medium text-lg leading-relaxed">
-                                Identify weak chapters instantly. Our AI models analyze your attempts to generate customized study plans that focus on topics where you lose marks.
+                            <h3 className="text-2xl sm:text-[1.65rem] font-sans font-extrabold text-[#142B50] dark:text-white mb-3 tracking-tight leading-snug">
+                                AI Performance Analytics
+                            </h3>
+                            <p className="text-slate-600 dark:text-slate-300 font-medium text-sm sm:text-base leading-relaxed">
+                                Identify weak chapters instantly. Our analytics engine evaluates every attempt and builds targeted practice sets where you lose marks.
                             </p>
                         </div>
 
-                        {/* Complete Visual Mockup inside card */}
-                        <div className="absolute -bottom-8 -right-8 w-[60%] md:w-[50%] lg:w-[50%] h-[85%] bg-white dark:bg-slate-900 rounded-tl-3xl border-t border-l border-slate-200 dark:border-slate-700 shadow-[0_8px_30px_rgb(0,0,0,0.12)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.4)] p-5 group-hover:-translate-y-4 group-hover:-translate-x-4 transition-transform duration-500 ease-out hidden md:flex flex-col">
-                            {/* Mockup Header */}
-                            <div className="flex items-center justify-between mb-4 mt-1">
+                        {/* Interactive UI Mockup */}
+                        <div className="md:absolute md:-bottom-4 md:-right-4 md:w-[48%] lg:w-[48%] md:h-[82%] bg-[#EDF7FD]/90 dark:bg-slate-900 rounded-[18px] md:rounded-tl-[20px] border border-[#164A83]/15 dark:border-slate-700 shadow-[0_12px_28px_-10px_rgba(20,43,80,0.14)] p-5 group-hover:-translate-y-2 group-hover:-translate-x-2 transition-transform duration-300 flex flex-col mt-4 md:mt-0">
+                            <div className="flex items-center justify-between mb-4">
                                 <div>
-                                    <div className="text-xs font-bold text-slate-800 dark:text-slate-200">Chapter Analysis</div>
-                                    <div className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">Physics • Kinematics</div>
+                                    <div className="text-xs font-extrabold text-[#142B50] dark:text-white">Chapter Analysis</div>
+                                    <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Physics &bull; Kinematics</div>
                                 </div>
-                                <div className="px-2 py-0.5 bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 border border-red-100 dark:border-red-800/60 rounded-full text-[10px] font-bold">
-                                    Needs Work
-                                </div>
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-white dark:bg-slate-800 text-[#142B50] dark:text-sky-200 border border-[#164A83]/15 dark:border-slate-700 rounded-full text-[10px] font-bold">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF7014]" />
+                                    Focus Area
+                                </span>
                             </div>
 
-                            {/* Mockup Chart/Progress Area */}
-                            <div className="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-3 border border-slate-100 dark:border-slate-800 mb-2 flex-1 flex flex-col justify-center">
-                                <div className="flex justify-between text-[10px] font-semibold text-slate-500 mb-1.5">
-                                    <span>Accuracy</span>
-                                    <span className="text-slate-800 dark:text-white">42%</span>
+                            <div className="bg-white dark:bg-slate-800/80 rounded-[14px] p-3.5 border border-slate-200/80 dark:border-slate-700 flex-1 flex flex-col justify-center">
+                                <div className="flex justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">
+                                    <span>Topic Accuracy</span>
+                                    <span className="text-[#142B50] dark:text-white">42%</span>
                                 </div>
-                                <div className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mb-3">
-                                    <div className="w-[42%] h-full bg-gradient-to-r from-red-500 to-orange-500 rounded-full"></div>
+                                <div className="w-full h-2 bg-[#E5F3FC] dark:bg-slate-700 rounded-full overflow-hidden mb-3.5">
+                                    <div className="w-[42%] h-full bg-[#FF7014] rounded-full" />
                                 </div>
-                                
-                                <div className="grid grid-cols-2 gap-2 mt-1">
-                                    <div className="bg-white dark:bg-slate-800 p-2 rounded-lg border border-slate-100 dark:border-slate-700 shadow-sm">
-                                        <div className="text-[9px] text-slate-400 font-medium mb-0.5">Time/Ques</div>
-                                        <div className="text-xs font-bold text-slate-700 dark:text-slate-200">2m 15s</div>
+
+                                <div className="grid grid-cols-2 gap-2.5">
+                                    <div className="bg-[#EDF7FD]/70 dark:bg-slate-900 p-2.5 rounded-[10px] border border-[#164A83]/10 dark:border-slate-700">
+                                        <div className="text-[10px] text-slate-500 font-semibold mb-0.5">Time / Ques</div>
+                                        <div className="text-xs font-extrabold text-[#142B50] dark:text-white">2m 15s</div>
                                     </div>
-                                    <div className="bg-white dark:bg-slate-800 p-2 rounded-lg border border-slate-100 dark:border-slate-700 shadow-sm">
-                                        <div className="text-[9px] text-slate-400 font-medium mb-0.5">Attempted</div>
-                                        <div className="text-xs font-bold text-slate-700 dark:text-slate-200">18/25</div>
+                                    <div className="bg-[#EDF7FD]/70 dark:bg-slate-900 p-2.5 rounded-[10px] border border-[#164A83]/10 dark:border-slate-700">
+                                        <div className="text-[10px] text-slate-500 font-semibold mb-0.5">Attempted</div>
+                                        <div className="text-xs font-extrabold text-[#164A83] dark:text-sky-300">18 / 25</div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </motion.div>
 
-                    {/* Vertical Item 2 */}
+                    {/* Card 2: Official Exam Interface */}
                     <motion.div
-                        initial={{ opacity: 0, y: 30 }}
+                        initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        transition={{ duration: 0.5, delay: 0.1 }}
-                        className="bg-slate-50 dark:bg-slate-800 rounded-[2.5rem] p-8 md:p-10 border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden relative group flex flex-col justify-between"
+                        transition={{ duration: 0.4, delay: 0.06 }}
+                        className="bg-white dark:bg-slate-900/90 rounded-[20px] p-7 sm:p-8 border border-slate-200/90 dark:border-slate-800 hover:border-[#164A83]/30 dark:hover:border-sky-400/30 shadow-[0_8px_28px_-12px_rgba(20,43,80,0.09)] hover:shadow-[0_18px_38px_-14px_rgba(20,43,80,0.16)] overflow-hidden relative group flex flex-col justify-between transition-all duration-300"
                     >
                         <div className="relative z-10 flex flex-col h-full">
-                            <div className="w-16 h-16 rounded-2xl bg-orange-100 dark:bg-orange-900/40 text-orange-600 flex items-center justify-center mb-8 border border-orange-200 dark:border-orange-800/50">
-                                <MdAdsClick className="w-8 h-8" />
+                            <div className="w-12 h-12 rounded-[12px] bg-[#E5F3FC] dark:bg-[#164A83]/30 text-[#164A83] dark:text-sky-300 flex items-center justify-center mb-6 border border-[#164A83]/15 dark:border-sky-400/20">
+                                <MonitorCheck className="w-6 h-6" />
                             </div>
-                            <h3 className="text-2xl font-serif font-black mb-4 text-slate-900 dark:text-white">Official Exam Interface</h3>
-                            <p className="text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
-                                Practice on the exact same UI used in real exams (SSC, JEE, NEET). Eliminate exam-day anxiety.
+                            <h3 className="text-xl sm:text-2xl font-sans font-extrabold mb-3 text-[#142B50] dark:text-white tracking-tight">
+                                Official Exam Interface
+                            </h3>
+                            <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base font-medium leading-relaxed">
+                                Practice on the exact CBT interface used in NTA &amp; TCS iON exams to eliminate exam-day friction.
                             </p>
-                            
-                            {/* Interactive UI element */}
-                            <div className="mt-auto pt-10">
-                                <div className="bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 p-4 rounded-xl shadow border border-slate-200 dark:border-slate-700 transform rotate-3 group-hover:rotate-0 transition-transform flex items-center justify-between font-bold text-sm">
-                                    Mark for Review <div className="w-4 h-4 rounded-full bg-purple-500"></div>
+
+                            <div className="mt-auto pt-8">
+                                <div className="bg-[#EDF7FD]/80 dark:bg-slate-900 text-[#142B50] dark:text-slate-200 p-3.5 rounded-[14px] border border-[#164A83]/15 dark:border-slate-700 flex items-center justify-between font-bold text-xs">
+                                    <span>Mark for Review &amp; Next</span>
+                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white dark:bg-[#164A83]/30 border border-[#164A83]/15 text-[#164A83] dark:text-sky-300 text-[10px] font-bold">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-[#FF7014]" />
+                                        Saved
+                                    </span>
                                 </div>
                             </div>
                         </div>
                     </motion.div>
 
-                    {/* Square Item 3 */}
+                    {/* Card 3: All India Ranking */}
                     <motion.div
-                        initial={{ opacity: 0, y: 30 }}
+                        initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        transition={{ duration: 0.5, delay: 0.2 }}
-                        className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-[2.5rem] p-8 md:p-10 shadow-sm relative group"
+                        transition={{ duration: 0.4, delay: 0.12 }}
+                        className="bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 hover:border-[#164A83]/30 dark:hover:border-sky-400/30 text-[#142B50] dark:text-white rounded-[20px] p-7 sm:p-8 shadow-[0_8px_28px_-12px_rgba(20,43,80,0.09)] hover:shadow-[0_18px_38px_-14px_rgba(20,43,80,0.16)] relative group flex flex-col justify-between transition-all duration-300"
                     >
-                        <div className="w-16 h-16 rounded-2xl bg-green-100 dark:bg-green-900/40 text-green-600 flex items-center justify-center mb-8 border border-green-200 dark:border-green-800/50">
-                            <MdLeaderboard className="w-8 h-8" />
-                        </div>
-                        <h3 className="text-2xl font-serif font-black mb-4">All India Ranking</h3>
-                        <p className="text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
-                            Compete with over 10 Lakh aspirants nationwide with our real-time leaderboard and multi-dimensional rank analysis.
-                        </p>
-                    </motion.div>
-
-                    {/* Wide Item 4 (Spans 2 cols on MD) */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 30 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.5, delay: 0.3 }}
-                        className="md:col-span-2 bg-slate-50 dark:bg-slate-800 rounded-[2.5rem] p-8 md:p-10 border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden relative flex flex-col md:flex-row items-center gap-8"
-                    >
-                        <div className="w-full md:w-1/2 relative z-10">
-                            <div className="w-16 h-16 rounded-2xl bg-yellow-100 dark:bg-yellow-900/40 text-yellow-600 flex items-center justify-center mb-8 border border-yellow-200 dark:border-yellow-800/50">
-                                <MdLightbulbCircle className="w-8 h-8" />
+                        <div>
+                            <div className="w-12 h-12 rounded-[12px] bg-[#E5F3FC] dark:bg-[#164A83]/30 text-[#164A83] dark:text-sky-300 flex items-center justify-center mb-6 border border-[#164A83]/15 dark:border-sky-400/20">
+                                <Trophy className="w-6 h-6" />
                             </div>
-                            <h3 className="text-2xl font-serif font-black text-slate-900 dark:text-white mb-4">Detailed Step-by-Step Solutions</h3>
-                            <p className="text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
-                                Don't just see the answer, understand the complete logic behind it. Get comprehensive step-by-step text solutions, formula derivations, and shortcut elimination tricks for every tough question.
+                            <h3 className="text-xl sm:text-2xl font-sans font-extrabold mb-3 tracking-tight">
+                                All India Ranking
+                            </h3>
+                            <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base font-medium leading-relaxed">
+                                Benchmark your score against aspirants nationwide with real-time percentiles and rank prediction.
                             </p>
                         </div>
-                        
-                        <div className="w-full md:w-1/2 bg-white dark:bg-slate-900 rounded-2xl aspect-video relative overflow-hidden flex items-center justify-center group cursor-pointer shadow-sm border border-slate-200 dark:border-slate-700">
-                            <Image src="https://images.unsplash.com/photo-1633534571960-93cb741984fb?q=80&w=800&auto=format&fit=crop" alt="Detailed Step-by-Step Solutions" fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover transform scale-105 group-hover:scale-110 transition-transform duration-700 opacity-90 mix-blend-multiply dark:mix-blend-normal" />
-                            <div className="absolute bg-white/90 dark:bg-slate-900/90 backdrop-blur px-5 py-2.5 rounded-full flex items-center gap-2 shadow-lg group-hover:bg-[#F97316] group-hover:text-white transition-colors duration-300 font-bold text-xs text-slate-800 dark:text-white">
-                                <span>View Step-by-Step Solutions</span>
-                            </div>
+
+                        <div className="mt-8 pt-4 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-xs font-bold">
+                            <span className="text-slate-500 dark:text-slate-400">Live Percentile</span>
+                            <span className="inline-flex items-center gap-1 text-[#142B50] dark:text-sky-200 bg-[#E5F3FC] dark:bg-[#164A83]/30 border border-[#164A83]/15 px-2.5 py-1 rounded-full">
+                                <Sparkles className="w-3.5 h-3.5 text-[#FF7014]" />
+                                Top 2%
+                            </span>
                         </div>
                     </motion.div>
 
+                    {/* Card 4: Detailed Step-by-Step Solutions (2 cols) */}
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.4, delay: 0.18 }}
+                        className="md:col-span-2 bg-white dark:bg-slate-900/90 rounded-[20px] p-7 sm:p-9 border border-slate-200/90 dark:border-slate-800 hover:border-[#164A83]/30 dark:hover:border-sky-400/30 shadow-[0_8px_28px_-12px_rgba(20,43,80,0.09)] hover:shadow-[0_18px_38px_-14px_rgba(20,43,80,0.16)] overflow-hidden relative flex flex-col md:flex-row items-center gap-7 transition-all duration-300 group"
+                    >
+                        <div className="w-full md:w-1/2 relative z-10">
+                            <div className="w-12 h-12 rounded-[12px] bg-[#E5F3FC] dark:bg-[#164A83]/30 text-[#164A83] dark:text-sky-300 flex items-center justify-center mb-6 border border-[#164A83]/15 dark:border-sky-400/20">
+                                <FileCheck2 className="w-6 h-6" />
+                            </div>
+                            <h3 className="text-xl sm:text-2xl font-sans font-extrabold text-[#142B50] dark:text-white mb-3 tracking-tight">
+                                Detailed Step-by-Step Solutions
+                            </h3>
+                            <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base font-medium leading-relaxed">
+                                Understand the complete concept behind every question with clear text explanations, formula derivations, and shortcut elimination methods.
+                            </p>
+                        </div>
+
+                        <Link
+                            href="/free-mock-tests"
+                            className="w-full md:w-1/2 bg-[#E5F3FC] dark:bg-slate-900 rounded-[16px] aspect-video relative overflow-hidden flex items-center justify-center border border-[#164A83]/15 dark:border-slate-700 shadow-sm"
+                        >
+                            <Image
+                                src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?q=80&w=800&auto=format&fit=crop"
+                                alt="Detailed Step-by-Step Solutions"
+                                fill
+                                sizes="(max-width: 768px) 100vw, 45vw"
+                                className="object-cover transition-transform duration-500 group-hover:scale-105"
+                            />
+                            <div className="absolute inset-0 bg-[#142B50]/25 group-hover:bg-[#142B50]/15 transition-colors" />
+                            <div className="relative z-10 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm px-4 py-2.5 rounded-[12px] flex items-center gap-1.5 shadow-[0_8px_20px_-6px_rgba(20,43,80,0.2)] group-hover:bg-[#FF7014] group-hover:text-white transition-colors duration-200 font-bold text-xs text-[#142B50] dark:text-white border border-slate-200/80 dark:border-slate-700">
+                                <span>Try Free Diagnostic Test</span>
+                                <ChevronRight className="w-3.5 h-3.5" />
+                            </div>
+                        </Link>
+                    </motion.div>
                 </div>
             </div>
         </section>

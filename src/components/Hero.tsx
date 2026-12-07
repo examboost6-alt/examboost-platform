@@ -1,207 +1,307 @@
 "use client";
 
 import { motion } from 'framer-motion';
-import { MdTrendingUp, MdLibraryBooks } from 'react-icons/md';
 import Link from 'next/link';
 import Image from 'next/image';
+import {
+    Atom,
+    BarChart3,
+    Briefcase,
+    Building2,
+    ChevronRight,
+    FileCheck2,
+    Landmark,
+    MonitorCheck,
+    Stethoscope,
+    Train,
+} from 'lucide-react';
+
+const examCategories = [
+    { name: 'Engineering (JEE)', href: '/exams/engineering-entrance', icon: Atom },
+    { name: 'Medical (NEET)', href: '/exams/medical-entrance', icon: Stethoscope },
+    { name: 'UPSC', href: '/exams/upsc-civil-services', icon: Landmark },
+    { name: 'SSC', href: '/exams/ssc-exams', icon: Building2 },
+    { name: 'Banking', href: '/exams/banking', icon: Briefcase },
+    { name: 'Railways', href: '/exams/railways', icon: Train },
+];
 
 export default function Hero() {
     return (
-        <section className="relative w-full bg-white dark:bg-[#060D1A] overflow-hidden pt-24 sm:pt-28 lg:pt-28 pb-8 sm:pb-12 selection:bg-orange-500/30">
-            {/* 1. Subdued Graph Paper Grid Background (Removed as per user request) */}
+        <section className="relative w-full bg-white dark:bg-[#060D1A] overflow-hidden pt-24 sm:pt-28 lg:pt-[116px] pb-12 sm:pb-16 border-b border-slate-200/70 dark:border-slate-800/70">
+            {/* Subtle Architectural Grid Texture */}
+            <div
+                className="absolute inset-0 pointer-events-none z-0 opacity-75 dark:opacity-20"
+                style={{
+                    backgroundImage:
+                        'linear-gradient(to right, rgba(22, 74, 131, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(22, 74, 131, 0.04) 1px, transparent 1px)',
+                    backgroundSize: '40px 40px',
+                    maskImage: 'radial-gradient(ellipse 85% 75% at 50% 45%, #000 50%, transparent 100%)',
+                    WebkitMaskImage: 'radial-gradient(ellipse 85% 75% at 50% 45%, #000 50%, transparent 100%)',
+                }}
+            />
 
-            {/* 2. Flowing Light Blue Abstract Shape (Behind everything) */}
-            <svg className="absolute left-[-20%] sm:left-[0%] top-[0%] w-[140%] sm:w-[100%] h-[120%] text-[#e0f2fe] dark:text-[#0c4a6e]/30 pointer-events-none z-0" viewBox="0 0 1000 1000" preserveAspectRatio="none">
-                <path 
-                    fill="none" 
-                    stroke="currentColor" 
-                    strokeWidth="180" 
-                    strokeLinecap="round" 
-                    d="M-200,800 C150,800 350,100 600,200 C850,300 800,900 1200,800" 
+            {/* Sophisticated Light-Blue Flowing Ribbon Curves & Subtle Contour Lines */}
+            <svg
+                className="absolute inset-x-0 top-12 w-full h-[calc(100%-3rem)] pointer-events-none z-0"
+                viewBox="0 0 1440 760"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+            >
+                <path
+                    d="M -120 620 C 180 560, 420 220, 780 280 C 1080 330, 1240 160, 1560 110"
+                    fill="none"
+                    stroke="#E5F3FC"
+                    strokeWidth="150"
+                    strokeLinecap="round"
+                    className="dark:opacity-[0.07]"
+                />
+                <path
+                    d="M 280 760 C 560 660, 820 450, 1180 510 C 1320 535, 1430 480, 1540 430"
+                    fill="none"
+                    stroke="#EDF7FD"
+                    strokeWidth="110"
+                    strokeLinecap="round"
+                    className="dark:opacity-[0.05]"
+                />
+                <path
+                    d="M -120 555 C 180 495, 420 155, 780 215 C 1080 265, 1240 95, 1560 45"
+                    fill="none"
+                    stroke="#164A83"
+                    strokeWidth="1.2"
+                    strokeOpacity="0.11"
+                />
+                <path
+                    d="M -120 685 C 180 625, 420 285, 780 345 C 1080 395, 1240 225, 1560 175"
+                    fill="none"
+                    stroke="#164A83"
+                    strokeWidth="1.2"
+                    strokeOpacity="0.08"
                 />
             </svg>
 
-            {/* 3. Orange Floating Stars */}
-            <svg className="absolute top-[20%] right-[30%] w-6 h-6 text-orange-500 animate-[pulse-slow_3s_ease-in-out_infinite] z-10" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 0L14 10L24 12L14 14L12 24L10 14L0 12L10 10Z" />
-            </svg>
-            <svg className="absolute bottom-[40%] right-[45%] w-4 h-4 text-orange-400 animate-[pulse-slow_4s_ease-in-out_infinite] delay-700 z-10" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 0L14 10L24 12L14 14L12 24L10 14L0 12L10 10Z" />
-            </svg>
-            <svg className="absolute top-[15%] left-[45%] w-5 h-5 text-orange-400 animate-[pulse-slow_5s_ease-in-out_infinite] delay-300 z-10" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 0L14 10L24 12L14 14L12 24L10 14L0 12L10 10Z" />
-            </svg>
-            <svg className="absolute top-[35%] right-[5%] w-8 h-8 text-orange-600 animate-[pulse-slow_4s_ease-in-out_infinite] delay-100 hidden lg:block z-10" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 0L14 10L24 12L14 14L12 24L10 14L0 12L10 10Z" />
-            </svg>
-
-            {/* 4. Main Container layout */}
-            <div className="container mx-auto px-4 md:px-6 lg:px-8 max-w-[1300px] relative z-10">
-                <div className="flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-8">
-                    
-                    {/* LEFT COLUMN: Typography & Cards */}
-                    <div className="w-full lg:w-[55%] flex flex-col items-center lg:items-start text-center lg:text-left pt-2 lg:pt-0 pb-6 lg:pb-6 z-20">
-
-
-                        {/* Headline with improved proportions and line-height */}
-                        <motion.h1 
-                            initial={{ opacity: 0, y: 20 }}
+            <div className="container mx-auto px-4 md:px-6 lg:px-8 max-w-[1320px] relative z-10">
+                {/* Main Two-Column Hero: 48% Left / 52% Right */}
+                <div className="flex flex-col lg:flex-row items-center gap-10 lg:gap-12">
+                    {/* LEFT COLUMN (~48%): Headline, Value Prop, CTAs, Feature Labels */}
+                    <div className="w-full lg:w-[48%] flex flex-col items-start text-left">
+                        <motion.div
+                            initial={{ opacity: 0, y: 12 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.1 }}
-                            className="text-3xl sm:text-5xl md:text-[3.25rem] lg:text-[3.75rem] xl:text-[4.25rem] font-serif font-black text-slate-900 dark:text-white leading-[1.12] tracking-tight mb-4 sm:mb-5"
+                            transition={{ duration: 0.35 }}
+                            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E5F3FC] dark:bg-[#164A83]/25 border border-[#164A83]/15 dark:border-sky-400/20 text-[#164A83] dark:text-sky-300 text-[11px] font-bold tracking-[0.14em] uppercase mb-5"
                         >
-                            Test Series That <br className="hidden md:block" />
-                            Powers Your{' '}
-                            <span className="relative inline-block whitespace-nowrap mt-1 lg:mt-0">
-                                Selection
-                                {/* Hand-drawn orange circle around text with tighter bounds */}
-                                <svg className="absolute -inset-1 sm:-inset-2 lg:-inset-2.5 w-[calc(100%+8px)] sm:w-[calc(100%+16px)] lg:w-[calc(100%+20px)] h-[calc(100%+8px)] sm:h-[calc(100%+16px)] lg:h-[calc(100%+20px)] pointer-events-none text-[#F97316] overflow-visible" viewBox="0 0 100 40" preserveAspectRatio="none">
-                                    <path 
-                                        d="M93.3,16.7 c-2.4-7.4-15.6-13-35.8-14.8C35.5,0,15,3.7,5.5,10.6C-3.4,17,0,26.4,12.7,31.5c15.1,6.1,43.2,7,64.2,3.3 c13.4-2.3,19.3-7.5,20.8-11.5" 
-                                        fill="none" 
-                                        stroke="currentColor" 
-                                        strokeWidth="1.5" 
-                                        strokeLinecap="round" 
-                                        vectorEffect="non-scaling-stroke"
-                                        className="animate-[dash_1.5s_ease-out_forwards]"
-                                        strokeDasharray="200"
-                                        strokeDashoffset="200"
-                                    />
-                                    <path 
-                                        d="M91.3,14.7 c-2.4-7.4-15.6-13-35.8-14.8C35.5,0,15,3.7,5.5,10.6C-3.4,17,0,26.4,12.7,31.5c15.1,6.1,43.2,7,64.2,3.3" 
-                                        fill="none" 
-                                        stroke="currentColor" 
-                                        strokeWidth="0.5" 
-                                        opacity="0.5"
-                                        strokeLinecap="round" 
-                                        vectorEffect="non-scaling-stroke"
-                                        className="animate-[dash_2s_ease-out_forwards]"
-                                        strokeDasharray="200"
-                                        strokeDashoffset="200"
-                                    />
-                                </svg>
-                            </span>
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#FF7014]" />
+                            YOUR EXAM. YOUR TARGET. YOUR SUCCESS.
+                        </motion.div>
+
+                        <motion.h1
+                            initial={{ opacity: 0, y: 14 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.4, delay: 0.05 }}
+                            className="text-[2.25rem] sm:text-5xl lg:text-[3.25rem] xl:text-[3.65rem] font-sans font-extrabold text-[#142B50] dark:text-white leading-[1.1] tracking-[-0.025em] mb-5"
+                        >
+                            Prepare <span className="text-[#FF7014]">Smarter.</span>
+                            <br />
+                            Practice Better.
+                            <br />
+                            Achieve <span className="text-[#FF7014]">More.</span>
                         </motion.h1>
 
-                        <motion.p 
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            transition={{ delay: 0.3 }}
-                            className="text-base sm:text-lg md:text-xl text-slate-600 dark:text-slate-400 mb-5 sm:mb-6 max-w-lg leading-relaxed"
+                        <motion.p
+                            initial={{ opacity: 0, y: 14 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.4, delay: 0.1 }}
+                            className="text-base sm:text-[1.075rem] text-slate-600 dark:text-slate-300 max-w-[500px] leading-relaxed mb-7 font-medium"
                         >
-                            Online mock tests & comprehensive test series with detailed solutions for ambitious aspirants from <span className="font-bold italic text-orange-600 dark:text-orange-400">ExamBoost Platform.</span>
+                            Online mock tests, previous year questions and performance analytics to help you prepare smarter for competitive examinations.
                         </motion.p>
 
-                        <motion.div 
-                            initial={{ opacity: 0, y: 10 }}
+                        {/* CTAs */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 14 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.4 }}
-                            className="mb-6 sm:mb-8"
+                            transition={{ duration: 0.4, delay: 0.15 }}
+                            className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto mb-8"
                         >
-                            <Link 
-                                href="/signup" 
-                                className="inline-flex bg-[#F97316] hover:bg-[#EA580C] text-white font-bold text-lg sm:text-xl px-8 sm:px-10 py-3.5 sm:py-4 border-2 border-[#EA580C] rounded-full transition-transform hover:-translate-y-1 shadow-[0_10px_20px_-10px_rgba(249,115,22,0.6)]"
+                            <Link
+                                href="/exams"
+                                className="inline-flex items-center justify-center gap-2 bg-[#FF7014] hover:bg-[#E8600A] text-white font-bold text-[15px] px-7 py-3.5 rounded-[12px] shadow-[0_10px_24px_-10px_rgba(255,112,20,0.6)] hover:shadow-[0_14px_28px_-10px_rgba(255,112,20,0.7)] transition-all duration-200 hover:-translate-y-0.5 w-full sm:w-auto"
                             >
-                                Apply Now
+                                Explore Test Series
+                                <ChevronRight className="w-4 h-4" />
+                            </Link>
+
+                            <Link
+                                href="#exam-categories"
+                                className="inline-flex items-center justify-center gap-2 bg-white dark:bg-slate-900 hover:bg-[#E5F3FC] dark:hover:bg-slate-800 text-[#142B50] dark:text-white font-bold text-[15px] px-6 py-3.5 rounded-[12px] border border-slate-200 dark:border-slate-700 hover:border-[#164A83]/35 transition-all duration-200 w-full sm:w-auto"
+                            >
+                                Explore Exams
                             </Link>
                         </motion.div>
 
-                        {/* Refined Bottom Horizontal Cards */}
-                        <motion.div 
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.6 }}
-                            className="w-full"
+                        {/* Three Compact Feature Labels */}
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 0.45, delay: 0.2 }}
+                            className="flex flex-wrap items-center gap-x-4 xl:gap-x-5 gap-y-2.5 pt-5 border-t border-slate-200/80 dark:border-slate-800 w-full"
                         >
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-3xl">
-                                {[
-                                    { title: "SSC Exams", img: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?q=80&w=300&auto=format&fit=crop", link: "/exams/ssc-exams" },
-                                    { title: "Banking PO", img: "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?q=80&w=300&auto=format&fit=crop", link: "/exams/banking" },
-                                    { title: "UPSC CSE", img: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=300&auto=format&fit=crop", link: "/exams/upsc-civil-services" },
-                                    { title: "Engineering", img: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=300&auto=format&fit=crop", link: "/exams/engineering-entrance" },
-                                ].map((card, i) => (
-                                    <Link href={card.link} key={i} className="bg-white dark:bg-slate-800 rounded-2xl p-2 sm:p-2.5 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all group">
-                                        <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden mb-2 sm:mb-2.5 bg-slate-100">
-                                            <Image src={card.img} alt={card.title} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover mix-blend-multiply dark:mix-blend-normal group-hover:scale-110 transition-transform duration-500" />
-                                        </div>
-                                        <h4 className="font-bold text-slate-800 dark:text-white text-center text-xs sm:text-[14px] pb-0.5 font-serif">{card.title}</h4>
-                                    </Link>
-                                ))}
+                            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#142B50] dark:text-slate-300 whitespace-nowrap">
+                                <span className="w-6 h-6 rounded-[8px] bg-[#E5F3FC] dark:bg-[#164A83]/30 text-[#164A83] dark:text-sky-300 flex items-center justify-center shrink-0">
+                                    <MonitorCheck className="w-3.5 h-3.5" />
+                                </span>
+                                Real Exam Interface
+                            </div>
+
+                            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#142B50] dark:text-slate-300 whitespace-nowrap">
+                                <span className="w-6 h-6 rounded-[8px] bg-[#E5F3FC] dark:bg-[#164A83]/30 text-[#164A83] dark:text-sky-300 flex items-center justify-center shrink-0">
+                                    <FileCheck2 className="w-3.5 h-3.5" />
+                                </span>
+                                Detailed Solutions
+                            </div>
+
+                            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#142B50] dark:text-slate-300 whitespace-nowrap">
+                                <span className="w-6 h-6 rounded-[8px] bg-[#E5F3FC] dark:bg-[#164A83]/30 text-[#164A83] dark:text-sky-300 flex items-center justify-center shrink-0">
+                                    <BarChart3 className="w-3.5 h-3.5" />
+                                </span>
+                                Performance Analytics
                             </div>
                         </motion.div>
                     </div>
 
-                    {/* RIGHT COLUMN: Huge Cutout Image & Floating Elements */}
-                    <div className="w-full lg:w-[45%] relative mt-8 lg:mt-0 flex justify-center lg:justify-end items-end lg:min-h-[500px]">
-                        
-                        {/* Hand-drawn black curly arrow - moved z-index and position */}
-                        <motion.svg 
-                            initial={{ opacity: 0, pathLength: 0 }}
-                            animate={{ opacity: 1, pathLength: 1 }}
-                            transition={{ delay: 0.8, duration: 1 }}
-                            className="absolute right-[10%] lg:right-[20%] top-[0%] lg:-top-[5%] w-24 h-24 text-slate-800 dark:text-slate-300 -rotate-12 hidden md:block z-30" 
-                            viewBox="0 0 100 100" 
-                            fill="none" 
-                            stroke="currentColor" 
-                            strokeWidth="2.5" 
-                            strokeLinecap="round" 
-                            strokeLinejoin="round"
-                        >
-                            <path d="M10,90 Q40,30 90,50" className="animate-[dash_1s_ease-out_forwards]" strokeDasharray="200" strokeDashoffset="200" />
-                            <path d="M70,35 L90,50 L75,70" className="animate-[dash_0.5s_ease-out_forwards_0.8s]" strokeDasharray="50" strokeDashoffset="50" />
-                        </motion.svg>
-
-                        {/* Signature Graphic - moved z-index and position */}
-                        <div className="absolute left-[10%] lg:left-[5%] bottom-[45%] lg:bottom-[50%] text-center hidden sm:block z-30 transform -rotate-6">
-                            <svg className="w-32 h-20 text-[#EA580C] dark:text-orange-400 opacity-90" viewBox="0 0 200 100" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
-                                <path d="M20,60 C40,20 60,80 80,40 C95,15 110,70 130,50 C150,30 170,80 180,20" className="animate-[dash_2s_ease-out_forwards]" strokeDasharray="400" strokeDashoffset="400" />
-                            </svg>
-                            <p className="text-[12px] font-bold text-slate-900 dark:text-white mt-1 tracking-widest uppercase font-serif drop-shadow-sm">Top Educator</p>
-                        </div>
-
-                        {/* Yellow tilted sticky note badge - moved to top right */}
-                        <motion.div 
-                            initial={{ opacity: 0, scale: 0.8, rotate: 0 }}
-                            animate={{ opacity: 1, scale: 1, rotate: 12 }}
-                            transition={{ delay: 0.7, type: "spring", stiffness: 200, damping: 10 }}
-                            className="absolute right-[5%] sm:right-[15%] lg:-right-8 top-[10%] lg:top-[15%] w-36 h-36 bg-[#FDE047] border border-yellow-300 rounded-3xl shadow-[0_20px_40px_rgba(253,224,71,0.5)] flex flex-col items-center justify-center text-center p-4 z-40"
-                        >
-                            <span className="font-extrabold text-slate-900 leading-tight text-lg">Onwards<br/>& Upwards</span>
-                            <MdTrendingUp className="w-6 h-6 text-slate-900 mt-2" />
-                            <div className="absolute top-3 right-3 w-3 h-3 bg-orange-400 rounded-full shadow-inner opacity-70"></div>
-                        </motion.div>
-
-                        {/* The Cutout Image */}
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{ delay: 0.2, duration: 0.8 }}
-                            className="relative z-20 w-[90%] sm:w-[80%] lg:w-[120%] max-w-[600px] -mr-8"
-                        >
-                            <Image 
-                                src="https://images.unsplash.com/photo-1544717297-fa95b6ee9643?q=80&auto=format&fit=crop" 
-                                alt="Educator" 
-                                width={1000}
-                                height={1000}
-                                priority
-                                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 800px"
-                                className="w-full h-auto object-contain mix-blend-darken dark:mix-blend-normal rounded-t-full filter contrast-125 saturate-110"
+                    {/* RIGHT COLUMN (~52%): Student Cutout + Soft Blue Studio Backdrop + Stickers */}
+                    <motion.div
+                        initial={{ opacity: 0, y: 18 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.45, delay: 0.12 }}
+                        className="w-full lg:w-[52%] relative pt-4 sm:pt-6 pb-2 lg:px-4"
+                    >
+                        {/* Studio Stage with Soft Sky-Blue Backdrop & Grounded Desk Line */}
+                        <div className="relative mx-auto max-w-[580px] flex items-end justify-center pt-4 sm:pt-6">
+                            {/* Soft curved sky-blue backdrop behind student */}
+                            <div
+                                className="absolute inset-x-4 sm:inset-x-8 bottom-0 top-6 sm:top-8 rounded-t-[160px] rounded-b-[22px] bg-gradient-to-b from-[#E5F3FC] via-[#EDF7FD] to-white dark:from-[#164A83]/25 dark:via-[#164A83]/15 dark:to-slate-900/40 border border-[#164A83]/10 dark:border-sky-400/15 -z-10"
                             />
-                        </motion.div>
+
+                            {/* Sticker 1: Looped Curly Arrow (Left of Student) */}
+                            <svg
+                                className="absolute left-1 sm:left-3 top-14 sm:top-16 w-16 h-16 sm:w-24 sm:h-24 text-[#142B50] dark:text-slate-200 pointer-events-none select-none z-20"
+                                viewBox="0 0 120 110"
+                                fill="none"
+                                aria-hidden="true"
+                            >
+                                <path
+                                    d="M 22 96 C 48 86, 68 62, 62 42 C 56 24, 28 28, 30 46 C 32 64, 72 56, 102 22"
+                                    stroke="currentColor"
+                                    strokeWidth="3.2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                />
+                                <path
+                                    d="M 86 24 L 103 21 L 100 38"
+                                    stroke="currentColor"
+                                    strokeWidth="3.2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                />
+                            </svg>
+
+                            {/* Sticker 2: "Onwards & Upwards" Die-Cut Sticker with Orbit Star (Right of Student) */}
+                            <div
+                                className="absolute right-1 sm:right-2 top-8 sm:top-10 pointer-events-none select-none z-20 -rotate-12"
+                                aria-hidden="true"
+                            >
+                                <div className="relative flex items-center justify-center px-3 py-2 sm:px-4 sm:py-2.5">
+                                    {/* Yellow Orbit Ring + 4-point Star */}
+                                    <svg
+                                        className="absolute inset-0 w-full h-full overflow-visible"
+                                        viewBox="0 0 160 90"
+                                        fill="none"
+                                    >
+                                        <ellipse
+                                            cx="80"
+                                            cy="45"
+                                            rx="52"
+                                            ry="38"
+                                            transform="rotate(-24 80 45)"
+                                            stroke="#FACC15"
+                                            strokeWidth="2.2"
+                                        />
+                                        <path
+                                            d="M 62 4 L 65.5 13 L 74 16.5 L 65.5 20 L 62 29 L 58.5 20 L 50 16.5 L 58.5 13 Z"
+                                            fill="#FACC15"
+                                        />
+                                    </svg>
+
+                                    {/* Die-Cut White Sticker Text */}
+                                    <div className="relative z-10 bg-white dark:bg-slate-900 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-[16px] border border-slate-200/90 dark:border-slate-700 shadow-[0_6px_18px_-4px_rgba(20,43,80,0.14)] text-center leading-[1.1]">
+                                        <div className="text-[11px] sm:text-[14px] font-extrabold tracking-tight text-slate-700 dark:text-slate-100">
+                                            Onwards
+                                        </div>
+                                        <div className="text-[11px] sm:text-[14px] font-extrabold tracking-tight text-slate-700 dark:text-slate-100">
+                                            &amp; Upwards
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <Image
+                                src="/hero-student-cutout.png"
+                                alt="Confident Indian student in ExamBoost hoodie studying on a laptop"
+                                width={1024}
+                                height={935}
+                                priority
+                                sizes="(max-width: 1024px) 100vw, 580px"
+                                className="relative z-10 w-[92%] sm:w-[88%] h-auto object-contain select-none drop-shadow-[0_14px_24px_rgba(20,43,80,0.10)]"
+                            />
+
+                            {/* Clean grounded desk horizon line */}
+                            <div className="absolute inset-x-2 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-[#164A83]/25 to-transparent z-10" />
+                        </div>
+                    </motion.div>
+                </div>
+
+                {/* EXAM CATEGORY STRIP (Third on mobile, directly below hero on desktop) */}
+                <motion.div
+                    id="exam-categories"
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.45, delay: 0.25 }}
+                    className="mt-12 sm:mt-16 pt-8 border-t border-slate-200/80 dark:border-slate-800/80 scroll-mt-24"
+                >
+                    <div className="flex items-center justify-between gap-4 mb-4">
+                        <span className="text-xs font-bold uppercase tracking-[0.12em] text-[#164A83] dark:text-sky-300">
+                            Popular Exam Categories
+                        </span>
+                        <Link
+                            href="/exams"
+                            className="inline-flex items-center gap-1 text-xs font-bold text-[#142B50] dark:text-slate-300 hover:text-[#FF7014] transition-colors"
+                        >
+                            View All Exams <ChevronRight className="w-3.5 h-3.5" />
+                        </Link>
                     </div>
 
-                </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                        {examCategories.map((cat) => {
+                            const Icon = cat.icon;
+                            return (
+                                <Link
+                                    key={cat.name}
+                                    href={cat.href}
+                                    className="group bg-white dark:bg-slate-900/90 hover:bg-[#E5F3FC] dark:hover:bg-[#164A83]/25 border border-slate-200/90 dark:border-slate-800 hover:border-[#164A83]/30 dark:hover:border-sky-400/30 rounded-[14px] px-2.5 sm:px-3.5 py-3 flex items-center gap-2 sm:gap-3 transition-all duration-200 shadow-[0_2px_10px_-4px_rgba(20,43,80,0.05)] hover:-translate-y-0.5"
+                                >
+                                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-[10px] bg-[#E5F3FC] dark:bg-[#164A83]/30 group-hover:bg-white dark:group-hover:bg-slate-900 text-[#164A83] dark:text-sky-300 flex items-center justify-center shrink-0 transition-colors">
+                                        <Icon className="w-4 h-4" />
+                                    </div>
+                                    <span className="text-[11px] sm:text-[13px] font-bold text-[#142B50] dark:text-white leading-tight">
+                                        {cat.name}
+                                    </span>
+                                </Link>
+                            );
+                        })}
+                    </div>
+                </motion.div>
             </div>
-
-            <style jsx global>{`
-                @keyframes dash {
-                    to { stroke-dashoffset: 0; }
-                }
-                @keyframes pulse-slow {
-                    0%, 100% { opacity: 1; transform: scale(1); }
-                    50% { opacity: 0.5; transform: scale(0.8); }
-                }
-            `}</style>
         </section>
     );
 }

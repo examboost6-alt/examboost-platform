@@ -1,7 +1,8 @@
 "use client";
 
 import { motion } from 'framer-motion';
-import { MdStar, MdAutoGraph, MdOutlineVerified, MdFormatQuote } from 'react-icons/md';
+import { Award, BadgeCheck, Quote, Star } from 'lucide-react';
+import HomeSectionBackdrop from './HomeSectionBackdrop';
 
 const testimonials = [
     {
@@ -43,70 +44,83 @@ const testimonials = [
 
 export default function Testimonials() {
     return (
-        <section className="py-12 sm:py-16 md:py-24 bg-white dark:bg-[#060D1A] overflow-hidden relative z-10 border-t border-slate-100 dark:border-slate-800">
-            {/* Soft Flowing Background */}
-            <div className="absolute inset-0 z-0 opacity-50 dark:opacity-20 pointer-events-none bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-orange-50 via-white to-white dark:from-orange-900/10 dark:via-[#060D1A] dark:to-[#060D1A]"></div>
+        <section className="relative py-20 sm:py-24 bg-white dark:bg-[#060D1A] overflow-hidden z-10 border-b border-slate-200/70 dark:border-slate-800/70">
+            <HomeSectionBackdrop variant="b" />
 
-            <div className="container mx-auto px-4 md:px-6 lg:px-8 max-w-[1400px] relative z-20 mb-10 sm:mb-16 flex flex-col items-center text-center">
+            <div className="container mx-auto px-4 md:px-6 lg:px-8 max-w-[1320px] relative z-20 mb-10 sm:mb-14 flex flex-col items-center text-center">
                 <motion.div
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 14 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
+                    transition={{ duration: 0.35 }}
                 >
-                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-orange-50 dark:bg-orange-900/30 border border-orange-200 dark:border-orange-800/50 text-orange-600 font-bold text-xs tracking-widest uppercase mb-4 shadow-sm">
-                        <MdAutoGraph className="w-4 h-4" /> Wall of Fame
+                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E5F3FC] dark:bg-[#164A83]/25 border border-[#164A83]/15 dark:border-sky-400/20 text-[#164A83] dark:text-sky-300 text-[11px] font-bold tracking-[0.14em] uppercase mb-4">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#FF7014]" />
+                        WALL OF FAME
                     </div>
-                    <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-black text-slate-900 dark:text-white tracking-tight">
-                        Loved by <span className="text-[#F97316] relative inline-block">
-                            Toppers
-                            <svg className="absolute -inset-2 w-[calc(100%+16px)] h-[calc(100%+16px)] pointer-events-none text-orange-400 opacity-50" viewBox="0 0 100 40" preserveAspectRatio="none">
-                                <path d="M5 20 Q 50 -5 95 20 Q 50 45 5 20" fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke"/>
-                            </svg>
-                        </span>
+
+                    <h2 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-sans font-extrabold text-[#142B50] dark:text-white tracking-[-0.025em] leading-[1.12] mb-3">
+                        Loved by <span className="text-[#FF7014]">Toppers</span>
                     </h2>
+
+                    <p className="text-base sm:text-[1.065rem] text-slate-600 dark:text-slate-300 font-medium max-w-xl mx-auto">
+                        Real stories from aspirants who practiced consistently and cracked India&apos;s toughest exams.
+                    </p>
                 </motion.div>
             </div>
 
-            {/* Marquee Track container */}
-            <div className="relative w-full overflow-hidden group py-6 z-20">
-                {/* Fade edges */}
-                <div className="absolute top-0 left-0 w-24 md:w-64 h-full bg-gradient-to-r from-white dark:from-[#060D1A] to-transparent z-30 pointer-events-none"></div>
-                <div className="absolute top-0 right-0 w-24 md:w-64 h-full bg-gradient-to-l from-white dark:from-[#060D1A] to-transparent z-30 pointer-events-none"></div>
+            {/* Marquee Track Container */}
+            <div className="relative w-full overflow-hidden group py-4 z-20">
+                {/* Edge Fades matching pure Hero background */}
+                <div className="absolute top-0 left-0 w-16 sm:w-32 md:w-52 h-full bg-gradient-to-r from-white dark:from-[#060D1A] to-transparent z-30 pointer-events-none" />
+                <div className="absolute top-0 right-0 w-16 sm:w-32 md:w-52 h-full bg-gradient-to-l from-white dark:from-[#060D1A] to-transparent z-30 pointer-events-none" />
 
-                {/* Marquee wrapper */}
-                <div className="flex w-max animate-marquee hover:[animation-play-state:paused] gap-6 px-4">
+                <div className="flex w-max animate-marquee hover:[animation-play-state:paused] gap-5 sm:gap-6 px-4">
                     {[...testimonials, ...testimonials, ...testimonials].map((t, idx) => (
                         <div
                             key={idx}
-                            className="w-[350px] md:w-[450px] flex-shrink-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm p-8 rounded-3xl relative transition-transform hover:-translate-y-1"
+                            className="w-[320px] sm:w-[390px] md:w-[430px] flex-shrink-0 bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 hover:border-[#164A83]/30 dark:hover:border-sky-400/30 shadow-[0_8px_24px_-12px_rgba(20,43,80,0.09)] hover:shadow-[0_16px_34px_-12px_rgba(20,43,80,0.16)] p-6 sm:p-7 rounded-[18px] relative transition-all duration-300 hover:-translate-y-1 flex flex-col"
                         >
-                            <MdFormatQuote className="absolute top-6 right-6 w-12 h-12 text-slate-100 dark:text-slate-700/50" />
-                            
-                            <div className="flex text-orange-400 mb-6">
-                                {[1, 2, 3, 4, 5].map((_, i) => (
-                                    <MdStar key={i} className="w-5 h-5" />
-                                ))}
+                            <Quote className="absolute bottom-5 right-6 w-8 h-8 text-[#E5F3FC] dark:text-slate-800 pointer-events-none" />
+
+                            <div className="flex items-center justify-between gap-2 mb-5">
+                                <div className="flex items-center gap-0.5 text-[#FF7014]">
+                                    {[1, 2, 3, 4, 5].map((_, i) => (
+                                        <Star key={i} className="w-4 h-4 fill-current" />
+                                    ))}
+                                </div>
+
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E5F3FC] dark:bg-[#164A83]/30 border border-[#164A83]/15 dark:border-sky-400/20 text-[11px] font-bold text-[#142B50] dark:text-sky-200">
+                                    <Award className="w-3.5 h-3.5 text-[#FF7014]" />
+                                    {t.score}
+                                </span>
                             </div>
 
-                            <p className="text-slate-600 dark:text-slate-300 font-medium leading-relaxed text-lg mb-8 italic">
-                                "{t.text}"
+                            <p className="text-slate-600 dark:text-slate-300 font-medium leading-relaxed text-[15px] mb-6 flex-1">
+                                &ldquo;{t.text}&rdquo;
                             </p>
 
-                            <div className="flex items-center gap-4 mt-auto">
-                                <img src={t.img} alt={t.name} className="w-14 h-14 rounded-full object-cover border-2 border-slate-100 dark:border-slate-600" />
+                            <div className="flex items-center gap-3.5 pt-4 border-t border-slate-200/80 dark:border-slate-800/80 mt-auto">
+                                <img
+                                    src={t.img}
+                                    alt={t.name}
+                                    className="w-12 h-12 rounded-full object-cover border-2 border-[#E5F3FC] dark:border-slate-700 shrink-0"
+                                />
                                 <div>
-                                    <h3 className="font-extrabold text-slate-900 dark:text-white text-base flex items-center gap-1 font-serif">
+                                    <h3 className="font-extrabold text-[#142B50] dark:text-white text-sm sm:text-base flex items-center gap-1.5 font-sans">
                                         {t.name}
-                                        <MdOutlineVerified className="text-blue-500 w-4 h-4" />
+                                        <BadgeCheck className="text-[#164A83] dark:text-sky-400 w-4 h-4" />
                                     </h3>
-                                    <div className="text-[13px] font-bold text-orange-600 dark:text-orange-400 mt-0.5">{t.exam}</div>
+                                    <div className="text-xs font-bold text-[#164A83] dark:text-sky-300 mt-0.5">
+                                        {t.exam}
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     ))}
                 </div>
             </div>
-            
+
             <style jsx global>{`
                 @keyframes marquee {
                     0% { transform: translateX(0); }

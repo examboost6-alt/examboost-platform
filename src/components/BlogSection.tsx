@@ -1,8 +1,9 @@
 "use client";
 
 import { motion } from 'framer-motion';
-import { MdArrowForward, MdPerson } from 'react-icons/md';
 import Link from 'next/link';
+import { ChevronRight, User } from 'lucide-react';
+import HomeSectionBackdrop from './HomeSectionBackdrop';
 
 const articles = [
     {
@@ -10,94 +11,106 @@ const articles = [
         title: '7 Proven Strategies to Increase Speed in Quantitative Aptitude',
         date: 'Oct 15, 2024',
         author: 'Rahul Verma',
-        img: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80'
+        img: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
     },
     {
         category: 'Current Affairs',
         title: 'Weekly Roundup: Top 50 Current Affairs Questions for SSC CGL',
         date: 'Oct 12, 2024',
         author: 'Neha Singh',
-        img: 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80'
+        img: 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
     },
     {
         category: 'Strategy',
-        title: 'How to Read NCERTs effectively for UPSC CSE Prelims',
+        title: 'How to Read NCERTs Effectively for UPSC CSE Prelims',
         date: 'Oct 10, 2024',
         author: 'Amit Desai',
-        img: 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80'
-    }
+        img: 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+    },
 ];
 
 export default function BlogSection() {
     return (
-        <section className="py-24 bg-slate-50 dark:bg-[#0B1120] transition-colors duration-300 relative z-10 overflow-hidden border-t border-slate-200 dark:border-slate-800">
-            {/* Soft Flowing Academic Background */}
-            <div className="absolute inset-0 z-0 opacity-50 dark:opacity-10 pointer-events-none bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-50 via-white to-orange-50 dark:from-blue-900/10 dark:via-[#060D1A] dark:to-orange-900/10" />
+        <section className="relative py-20 sm:py-24 lg:py-28 bg-white dark:bg-[#060D1A] transition-colors duration-300 z-10 overflow-hidden border-b border-slate-200/70 dark:border-slate-800/70">
+            <HomeSectionBackdrop variant="d" />
 
-            {/* Orange Floating Stars */}
-            <svg className="absolute top-[10%] left-[5%] w-6 h-6 text-[#F97316]/40 animate-[pulse-slow_3s_ease-in-out_infinite] z-0" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 0L14 10L24 12L14 14L12 24L10 14L0 12L10 10Z" />
-            </svg>
-            <svg className="absolute bottom-[20%] right-[10%] w-8 h-8 text-[#F97316]/20 animate-[pulse-slow_4s_ease-in-out_infinite] delay-300 z-0" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 0L14 10L24 12L14 14L12 24L10 14L0 12L10 10Z" />
-            </svg>
-            
-            <div className="container mx-auto px-4 md:px-6 lg:px-8 max-w-7xl relative z-10">
-                <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+            <div className="container mx-auto px-4 md:px-6 lg:px-8 max-w-[1320px] relative z-10">
+                <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 sm:mb-14 gap-6">
                     <div className="max-w-2xl">
-                        <div className="inline-block bg-orange-50 dark:bg-[#F97316]/10 border border-orange-200 dark:border-[#F97316]/20 text-[#F97316] font-bold px-4 py-2 rounded-full mb-6 text-xs tracking-widest uppercase">
-                            Latest Resources
+                        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E5F3FC] dark:bg-[#164A83]/25 border border-[#164A83]/15 dark:border-sky-400/20 text-[#164A83] dark:text-sky-300 font-bold text-[11px] tracking-[0.14em] uppercase mb-4">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#FF7014]" />
+                            LATEST RESOURCES
                         </div>
-                        <h2 className="text-4xl md:text-5xl lg:text-[4rem] font-serif font-black text-slate-900 dark:text-white mb-6 tracking-tight leading-[1.1]">
-                            Exam Strategies & <br className="hidden md:block"/><span className="text-[#F97316]">Updates</span>
+
+                        <h2 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-sans font-extrabold text-[#142B50] dark:text-white mb-3 tracking-[-0.025em] leading-[1.12]">
+                            Exam Strategies &amp; <span className="text-[#FF7014]">Updates</span>
                         </h2>
-                        <p className="text-lg text-grayText dark:text-slate-400 font-medium leading-relaxed">
-                            Stay ahead of the curve with our expert articles, preparation tips, and latest exam notifications.
+
+                        <p className="text-base sm:text-[1.065rem] text-slate-600 dark:text-slate-300 font-medium leading-relaxed">
+                            Stay ahead with expert study guides, exam strategies, and syllabus notifications.
                         </p>
                     </div>
 
-                    <Link href="/blog" className="hidden md:flex items-center gap-2 text-[#F97316] dark:text-orange-400 font-bold hover:text-secondary hover:underline transition-colors shrink-0">
-                        View All Posts <MdArrowForward className="w-5 h-5" />
+                    <Link
+                        href="/blog"
+                        className="inline-flex items-center gap-1.5 bg-white dark:bg-slate-900 hover:bg-[#E5F3FC] dark:hover:bg-slate-800 text-[#142B50] dark:text-white font-bold text-sm px-4 py-2.5 rounded-[12px] border border-slate-200 dark:border-slate-700 hover:border-[#164A83]/35 transition-all duration-200 shrink-0 w-fit group"
+                    >
+                        <span>View All Posts</span>
+                        <ChevronRight className="w-4 h-4 text-[#FF7014] transition-transform group-hover:translate-x-0.5" />
                     </Link>
                 </div>
 
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {articles.map((article, idx) => (
                         <motion.div
-                            key={idx}
-                            initial={{ opacity: 0, y: 30 }}
+                            key={article.title}
+                            initial={{ opacity: 0, y: 18 }}
                             whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true, margin: "-50px" }}
-                            transition={{ delay: idx * 0.1, duration: 0.6 }}
-                            className="bg-white dark:bg-slate-800 rounded-3xl overflow-hidden shadow-md hover:shadow-2xl border border-slate-100 dark:border-slate-700 transition-all duration-300 group flex flex-col h-full hover:-translate-y-2 relative"
+                            viewport={{ once: true, margin: '-40px' }}
+                            transition={{ delay: idx * 0.06, duration: 0.35 }}
                         >
-                            <div className="relative overflow-hidden h-56">
-                                <img
-                                    src={article.img}
-                                    alt={article.title}
-                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                                />
-                                <div className="absolute top-4 left-4 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-[#F97316] dark:text-orange-400 shadow-sm border border-white/50 dark:border-slate-700">
-                                    {article.category}
+                            <Link
+                                href="/blog"
+                                className="group relative bg-white dark:bg-slate-900/90 rounded-[20px] overflow-hidden shadow-[0_8px_26px_-12px_rgba(20,43,80,0.09)] hover:shadow-[0_18px_38px_-14px_rgba(20,43,80,0.16)] border border-slate-200/90 dark:border-slate-800 hover:border-[#164A83]/35 dark:hover:border-sky-400/30 transition-all duration-300 flex flex-col h-full hover:-translate-y-1.5"
+                            >
+                                <div className="absolute inset-x-0 top-0 h-[3px] bg-[#FF7014] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300 z-20" />
+
+                                <div className="relative overflow-hidden h-52 bg-[#E5F3FC] dark:bg-slate-800 border-b border-slate-200/70 dark:border-slate-800">
+                                    <img
+                                        src={article.img}
+                                        alt={article.title}
+                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                    />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-[#142B50]/25 via-transparent to-transparent" />
+                                    <span className="absolute top-3.5 left-3.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm px-3 py-1 rounded-full text-[11px] font-bold text-[#142B50] dark:text-white shadow-sm border border-slate-200/80 dark:border-slate-700 inline-flex items-center gap-1.5">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-[#FF7014]" />
+                                        {article.category}
+                                    </span>
                                 </div>
-                            </div>
 
-                            <div className="p-6 md:p-8 flex flex-col flex-grow">
-                                <h3 className="text-xl font-bold text-darkText dark:text-white mb-4 group-hover:text-[#F97316] dark:group-hover:text-orange-400 transition-colors line-clamp-2 leading-snug">
-                                    {article.title}
-                                </h3>
-                                <p className="text-grayText dark:text-slate-400 mb-6 line-clamp-2 text-sm font-medium flex-grow">
-                                    Master the key techniques and understand the fundamental concepts with our expert breakdown.
-                                </p>
+                                <div className="p-6 flex flex-col flex-grow">
+                                    <h3 className="text-lg font-extrabold text-[#142B50] dark:text-white mb-2.5 group-hover:text-[#164A83] dark:group-hover:text-sky-300 transition-colors line-clamp-2 leading-snug tracking-tight">
+                                        {article.title}
+                                    </h3>
+                                    <p className="text-slate-600 dark:text-slate-300 mb-6 line-clamp-2 text-sm font-medium flex-grow leading-relaxed">
+                                        Master proven exam techniques and core concepts with our structured preparation breakdown.
+                                    </p>
 
-                                <div className="flex items-center justify-between text-grayText dark:text-slate-400 text-sm mt-auto border-t border-slate-100 dark:border-slate-700 pt-4 font-semibold">
-                                    <div className="flex items-center gap-2">
-                                        <div className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-[#F97316] dark:text-orange-400"><MdPerson className="w-3 h-3" /></div>
-                                        <span className="text-darkText dark:text-slate-300">{article.author}</span>
+                                    <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs mt-auto border-t border-slate-200/80 dark:border-slate-800 pt-4 font-semibold">
+                                        <div className="flex items-center gap-2">
+                                            <div className="w-6 h-6 rounded-[8px] bg-[#E5F3FC] dark:bg-[#164A83]/30 flex items-center justify-center text-[#164A83] dark:text-sky-300">
+                                                <User className="w-3.5 h-3.5" />
+                                            </div>
+                                            <span className="text-[#142B50] dark:text-slate-200 font-bold">
+                                                {article.author}
+                                            </span>
+                                        </div>
+                                        <span className="text-[#164A83] dark:text-sky-300 font-bold">
+                                            {article.date}
+                                        </span>
                                     </div>
-                                    <span className="text-[#F97316]/70 dark:text-orange-400/70">{article.date}</span>
                                 </div>
-                            </div>
+                            </Link>
                         </motion.div>
                     ))}
                 </div>

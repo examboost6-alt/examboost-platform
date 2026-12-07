@@ -20,7 +20,6 @@ const routes = [
 
     '/exams/engineering-entrance',
     '/exams/engineering-entrance/jee',
-    '/exams/engineering-entrance/jee/jee-main',
     '/exams/engineering-entrance/jee/jee-advanced',
     '/exams/engineering-entrance/bitsat',
     '/exams/engineering-entrance/viteee',

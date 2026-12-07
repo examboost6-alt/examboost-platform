@@ -6,11 +6,13 @@ import Image from 'next/image';
 import { useTheme } from 'next-themes';
 import { Sun, Moon, Search, Menu, X, ChevronDown, Home, BookOpen, Layers, Newspaper, Info, Phone } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { getSupabaseClient } from '@/lib/supabaseClient';
 
 export default function Navbar() {
     const pathname = usePathname();
+    const router = useRouter();
+    const [searchTerm, setSearchTerm] = useState('');
     const [mounted, setMounted] = useState(false);
     const { theme, setTheme } = useTheme();
     const [scrolled, setScrolled] = useState(false);
@@ -200,30 +202,37 @@ export default function Navbar() {
         return null;
     }
 
+    const handleSearchSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        const q = searchTerm.trim();
+        setMobileMenuOpen(false);
+        router.push(q ? `/exams?q=${encodeURIComponent(q)}` : '/exams');
+    };
+
     const isSolidNavbar = scrolled || pathname !== '/';
 
     return (
         <>
-        <header className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${isSolidNavbar ? 'bg-white/95 dark:bg-[#020617]/95 backdrop-blur-md shadow-sm' : 'bg-transparent'}`}>
+        <header className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${isSolidNavbar ? 'bg-white/95 dark:bg-[#020617]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 shadow-[0_2px_16px_-6px_rgba(20,43,80,0.08)]' : 'bg-white/80 dark:bg-[#060D1A]/80 backdrop-blur-md border-b border-slate-200/40 dark:border-slate-800/40'}`}>
 
-            <div className="container mx-auto px-4 md:px-6 lg:px-8 h-16 md:h-20 lg:h-24 flex items-center justify-between lg:justify-start relative z-10">
+            <div className="container mx-auto px-4 md:px-6 lg:px-8 max-w-[1320px] h-16 md:h-[76px] flex items-center justify-between gap-4 relative z-10">
                 {/* Logo */}
-                <Link href="/" className="flex items-center gap-2 group shrink-0 mr-4 sm:mr-8 md:mr-12 lg:mr-24">
-                    <div className="w-20 sm:w-24 md:w-28 lg:w-[8rem] h-5 sm:h-6 md:h-8 flex items-center justify-start relative">
-                        <Image src="/logo.png" alt="ExamBoost Logo" fill priority sizes="(max-width: 768px) 100px, 150px" className="object-contain object-left relative z-10 scale-[1.35] origin-left dark:hidden" />
-                        <Image src="/white-logo.png" alt="ExamBoost Logo" fill priority sizes="(max-width: 768px) 100px, 150px" className="object-contain object-left relative z-10 scale-[1.35] origin-left hidden dark:block" />
+                <Link href="/" className="flex items-center gap-2 group shrink-0 mr-4 lg:mr-10">
+                    <div className="w-24 sm:w-28 md:w-[7.75rem] h-6 md:h-8 flex items-center justify-start relative">
+                        <Image src="/logo.png" alt="ExamBoost Logo" fill priority sizes="(max-width: 768px) 100px, 150px" className="object-contain object-left relative z-10 scale-[1.28] origin-left dark:hidden" />
+                        <Image src="/white-logo.png" alt="ExamBoost Logo" fill priority sizes="(max-width: 768px) 100px, 150px" className="object-contain object-left relative z-10 scale-[1.28] origin-left hidden dark:block" />
                     </div>
                 </Link>
 
                 {/* Desktop Nav */}
-                <nav className="hidden lg:flex flex-1 items-stretch gap-3 xl:gap-6 justify-start">
-                    <Link href="/" className="flex items-center h-full px-3 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:text-[#F97316] dark:hover:text-orange-400 transition-colors relative group whitespace-nowrap">
+                <nav className="hidden lg:flex flex-1 items-center gap-1.5 xl:gap-3 justify-start">
+                    <Link href="/" className={`flex items-center px-3.5 py-2 rounded-[12px] text-sm font-semibold transition-colors whitespace-nowrap ${pathname === '/' ? 'text-[#142B50] dark:text-white bg-[#E5F3FC]/80 dark:bg-slate-800/80' : 'text-[#142B50]/85 dark:text-slate-300 hover:text-[#FF7014] dark:hover:text-[#FF7014] hover:bg-[#E5F3FC]/60 dark:hover:bg-slate-800/50'}`}>
                         Home
                     </Link>
 
                     <div
                         ref={prepareMenuRef}
-                        className="relative group h-full flex items-center"
+                        className="relative group flex items-center"
                         onMouseEnter={openPrepareMenu}
                         onMouseLeave={() => closePrepareMenu(true)}
                         onFocusCapture={openPrepareMenu}
@@ -237,9 +246,9 @@ export default function Navbar() {
                             type="button"
                             aria-haspopup="menu"
                             aria-expanded={prepareMenuOpen}
-                            className="flex items-center h-full px-3 gap-1.5 text-sm font-semibold text-slate-700 dark:text-slate-300 group-hover:text-[#F97316] dark:group-hover:text-orange-400 transition-colors whitespace-nowrap outline-none relative"
+                            className={`flex items-center px-3.5 py-2 rounded-[12px] gap-1.5 text-sm font-semibold transition-colors whitespace-nowrap outline-none relative ${pathname.startsWith('/exams') || prepareMenuOpen ? 'text-[#FF7014] bg-[#E5F3FC]/60 dark:bg-slate-800/60' : 'text-[#142B50]/85 dark:text-slate-300 group-hover:text-[#FF7014] dark:group-hover:text-[#FF7014] hover:bg-[#E5F3FC]/60 dark:hover:bg-slate-800/50'}`}
                         >
-                            All Exams <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${prepareMenuOpen ? 'rotate-180 text-[#F97316] dark:text-orange-400' : ''}`} />
+                            All Exams <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${prepareMenuOpen ? 'rotate-180 text-[#FF7014]' : ''}`} />
                         </button>
 
                         <AnimatePresence>
@@ -303,13 +312,13 @@ export default function Navbar() {
                         </AnimatePresence>
                     </div>
 
-                    <Link href="/foundation" className="flex items-center h-full px-3 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:text-[#F97316] dark:hover:text-orange-400 transition-colors relative group whitespace-nowrap">
+                    <Link href="/foundation" className={`flex items-center px-3.5 py-2 rounded-[12px] text-sm font-semibold transition-colors relative group whitespace-nowrap ${pathname.startsWith('/foundation') ? 'text-[#142B50] dark:text-white bg-[#E5F3FC]/80 dark:bg-slate-800/80' : 'text-[#142B50]/85 dark:text-slate-300 hover:text-[#FF7014] dark:hover:text-[#FF7014] hover:bg-[#E5F3FC]/60 dark:hover:bg-slate-800/50'}`}>
                         Foundation
                     </Link>
 
                     <div
                         ref={moreMenuRef}
-                        className="relative group h-full flex items-center"
+                        className="relative group flex items-center"
                         onMouseEnter={openMoreMenu}
                         onMouseLeave={() => closeMoreMenu(true)}
                         onFocusCapture={openMoreMenu}
@@ -323,9 +332,9 @@ export default function Navbar() {
                             type="button"
                             aria-haspopup="menu"
                             aria-expanded={moreMenuOpen}
-                            className="flex items-center h-full px-3 gap-1.5 text-sm font-semibold text-grayText dark:text-slate-300 group-hover:text-[#F97316] dark:group-hover:text-orange-400 transition-colors whitespace-nowrap outline-none"
+                            className={`flex items-center px-3.5 py-2 rounded-[12px] gap-1.5 text-sm font-semibold transition-colors whitespace-nowrap outline-none ${moreMenuOpen ? 'text-[#FF7014] bg-[#E5F3FC]/60 dark:bg-slate-800/60' : 'text-[#142B50]/85 dark:text-slate-300 group-hover:text-[#FF7014] dark:group-hover:text-[#FF7014] hover:bg-[#E5F3FC]/60 dark:hover:bg-slate-800/50'}`}
                         >
-                            More <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${moreMenuOpen ? 'rotate-180 text-[#F97316] dark:text-orange-400' : ''}`} />
+                            More <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${moreMenuOpen ? 'rotate-180 text-[#FF7014]' : ''}`} />
                         </button>
 
                         <AnimatePresence>
@@ -366,42 +375,44 @@ export default function Navbar() {
                 <div className="hidden lg:block flex-1 border-transparent"></div>
 
                 {/* Actions */}
-                <div className="hidden lg:flex items-center gap-3 xl:gap-6">
+                <div className="hidden lg:flex items-center gap-3 xl:gap-4 shrink-0">
                     {/* Smart Search */}
-                    <div className="relative group">
-                        <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-                            <Search className="w-4 h-4 text-slate-400 group-focus-within:text-[#F97316] transition-colors" />
+                    <form onSubmit={handleSearchSubmit} className="relative group">
+                        <div className="absolute inset-y-0 left-3.5 flex items-center pointer-events-none">
+                            <Search className="w-4 h-4 text-slate-400 group-focus-within:text-[#164A83] transition-colors" />
                         </div>
                         <input
                             id="desktop-search"
                             type="text"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
                             placeholder="Search exams..."
                             aria-label="Search exams"
-                            className="pl-10 pr-4 py-2.5 w-40 lg:w-48 xl:w-56 transition-all duration-300 bg-slate-100 dark:bg-slate-800 border-transparent focus:bg-white dark:focus:bg-slate-900 focus:border-slate-300 dark:focus:border-slate-700 rounded-full text-sm outline-none text-darkText dark:text-slate-200 placeholder:text-slate-400 focus:ring-4 focus:ring-slate-200/60 dark:focus:ring-slate-800/60"
+                            className="pl-10 pr-4 py-2 w-44 xl:w-56 transition-all duration-200 bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 focus:bg-white dark:focus:bg-slate-900 focus:border-[#164A83] dark:focus:border-sky-400 rounded-[12px] text-sm outline-none text-[#142B50] dark:text-slate-200 placeholder:text-slate-400 focus:ring-4 focus:ring-[#E5F3FC] dark:focus:ring-slate-800/60"
                         />
-                    </div>
+                    </form>
 
                     {/* Dark Mode Toggle */}
                     {mounted && (
                         <button
                             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-                            className="p-2.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all duration-300"
+                            className="p-2.5 rounded-[12px] bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70 text-[#142B50] dark:text-slate-300 hover:bg-[#E5F3FC] dark:hover:bg-slate-700 transition-colors"
                             aria-label="Toggle Dark Mode"
                         >
-                            {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
                         </button>
                     )}
 
-                    <div className="h-6 w-[1px] bg-slate-200 dark:bg-slate-700/80"></div>
+                    <div className="h-5 w-[1px] bg-slate-200 dark:bg-slate-700/80 mx-0.5"></div>
 
                     {hasSession ? (
-                        <Link href="/dashboard" className="flex-shrink-0 bg-[#F97316] hover:bg-[#EA580C] text-white px-5 xl:px-6 py-2.5 rounded-full font-bold text-sm shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-0.5 whitespace-nowrap">
+                        <Link href="/dashboard" className="flex-shrink-0 bg-[#FF7014] hover:bg-[#E8600A] text-white px-5 py-2.5 rounded-[12px] font-bold text-sm shadow-sm hover:shadow-md transition-all duration-200 whitespace-nowrap">
                             <span className="relative z-10 flex items-center gap-2">Dashboard</span>
                         </Link>
                     ) : (
                         <>
-                            <Link href="/login" className="text-sm font-bold text-darkText dark:text-slate-200 hover:text-[#F97316] dark:hover:text-orange-400 transition-colors whitespace-nowrap">Login</Link>
-                            <Link href="/signup" className="flex-shrink-0 bg-[#F97316] hover:bg-[#EA580C] text-white px-5 xl:px-6 py-2.5 rounded-full font-bold text-sm shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-0.5 whitespace-nowrap">
+                            <Link href="/login" className="px-3.5 py-2 rounded-[12px] text-sm font-bold text-[#142B50] dark:text-slate-200 hover:text-[#FF7014] hover:bg-[#E5F3FC]/60 dark:hover:bg-slate-800/60 transition-colors whitespace-nowrap">Login</Link>
+                            <Link href="/signup" className="flex-shrink-0 bg-[#FF7014] hover:bg-[#E8600A] text-white px-5 py-2.5 rounded-[12px] font-bold text-sm shadow-sm hover:shadow-md transition-all duration-200 whitespace-nowrap">
                                 <span className="relative z-10 flex items-center gap-2">Sign Up</span>
                             </Link>
                         </>
@@ -409,14 +420,14 @@ export default function Navbar() {
                 </div>
 
                 {/* Mobile Menu Toggle */}
-                <div className="flex lg:hidden items-center gap-4">
+                <div className="flex lg:hidden items-center gap-2.5">
                     {mounted && (
-                        <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="p-2 text-slate-600 dark:text-slate-300">
+                        <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="p-2 rounded-[12px] bg-slate-100 dark:bg-slate-800 text-[#142B50] dark:text-slate-300" aria-label="Toggle Dark Mode">
                             {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
                         </button>
                     )}
-                    <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="text-darkText dark:text-white p-2" aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'} aria-expanded={mobileMenuOpen}>
-                        {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                    <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="text-[#142B50] dark:text-white p-2 rounded-[12px] bg-slate-100 dark:bg-slate-800" aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'} aria-expanded={mobileMenuOpen}>
+                        {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                     </button>
                 </div>
             </div>
@@ -462,10 +473,18 @@ export default function Navbar() {
                             </div>
 
                             <div className="container mx-auto px-4 flex flex-col flex-1 overflow-hidden pt-6">
-                                <div className="relative shrink-0 mb-6">
+                                <form onSubmit={handleSearchSubmit} className="relative shrink-0 mb-6">
                                     <Search className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
-                                    <input id="mobile-search" aria-label="Search exams" type="text" placeholder="Search exams..." className="w-full pl-12 pr-4 py-3.5 bg-slate-100 dark:bg-slate-800/80 border border-transparent focus:border-slate-300 dark:focus:border-slate-700 rounded-2xl outline-none text-sm text-darkText dark:text-white shadow-inner" />
-                                </div>
+                                    <input
+                                        id="mobile-search"
+                                        aria-label="Search exams"
+                                        type="text"
+                                        value={searchTerm}
+                                        onChange={(e) => setSearchTerm(e.target.value)}
+                                        placeholder="Search exams..."
+                                        className="w-full pl-12 pr-4 py-3.5 bg-slate-100 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700 focus:border-[#164A83] rounded-[14px] outline-none text-sm text-[#142B50] dark:text-white"
+                                    />
+                                </form>
                                 <div className="flex flex-col gap-4 overflow-y-auto px-1 -mx-1 custom-scrollbar pb-6">
                                     {/* Main Navigation Group */}
                                     <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl p-2 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] dark:shadow-none flex flex-col">

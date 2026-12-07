@@ -10,16 +10,16 @@ const Pricing = dynamic(() => import('@/components/Pricing'));
 const Testimonials = dynamic(() => import('@/components/Testimonials'));
 const AppPromo = dynamic(() => import('@/components/AppPromo'));
 const BlogSection = dynamic(() => import('@/components/BlogSection'));
-const TrustIndicators = dynamic(() => import('@/components/TrustIndicators'));
 const TestSeriesSection = dynamic(() => import('@/components/TestSeriesSection'));
+const WhyChooseExamBoost = dynamic(() => import('@/components/WhyChooseExamBoost'));
 
 export default function Home() {
     return (
-        <div className="min-h-screen bg-[#FAFBFF] dark:bg-transparent font-sans selection:bg-primary/30 relative overflow-hidden flex flex-col">
+        <div className="min-h-screen bg-white dark:bg-[#060D1A] font-sans selection:bg-[#164A83] selection:text-white relative overflow-hidden flex flex-col">
             <Hero />
-            <TrustIndicators />
             <Testimonials />
             <Categories />
+            <WhyChooseExamBoost />
             <TestSeriesSection />
             <Features />
             <DashboardPreview />
