@@ -2,41 +2,44 @@
 
 import React, { useState } from "react";
 import {
+  Layers,
   Sparkles,
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
   Play,
+  Flame,
   Search,
 } from "lucide-react";
 import { GlassIcon3D } from "./GlassIcon3D";
-import type { LiveDashboardModel } from "../liveAdapter";
+import { ExamData } from "../dashboardData";
+import { useRouter } from "next/navigation";
 
 interface ChapterPracticeTabProps {
-  model: LiveDashboardModel;
-  onStartChapterDrill: (subject: string, chapterName: string) => void;
-  onOpenAiBuilder: () => void;
+  examData: ExamData;
+  onStartTest: (testId?: string) => void;
 }
 
 export default function ChapterPracticeTab({
-  model,
-  onStartChapterDrill,
-  onOpenAiBuilder,
+  examData,
+  onStartTest,
 }: ChapterPracticeTabProps) {
+  const router = useRouter();
   const [activeSubject, setActiveSubject] = useState<string>(
-    model.subjects[0] || "Physics"
+    examData.subjects[0] || "Physics"
   );
-  const [classFilter, setClassFilter] = useState<"All" | "11th" | "12th">("All");
   const [searchQuery, setSearchQuery] = useState("");
 
   React.useEffect(() => {
-    if (model.subjects.length > 0 && !model.subjects.includes(activeSubject)) {
-      setActiveSubject(model.subjects[0]);
+    if (examData.subjects.length > 0 && !examData.subjects.includes(activeSubject)) {
+      setActiveSubject(examData.subjects[0]);
     }
-  }, [model.subjects, activeSubject]);
+  }, [examData, activeSubject]);
 
-  const chapters = model.chaptersBySubject[activeSubject] || [];
-  const filteredChapters = chapters.filter((c) => {
-    if (classFilter !== "All" && c.classLevel !== classFilter) return false;
-    return c.name.toLowerCase().includes(searchQuery.trim().toLowerCase());
-  });
+  const chapters = examData.chapters[activeSubject] || [];
+  const filteredChapters = chapters.filter((c) =>
+    c.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
     <div className="space-y-6">
@@ -46,34 +49,35 @@ export default function ChapterPracticeTab({
           <GlassIcon3D icon={Sparkles} variant="purple" size="lg" />
           <div>
             <h2 className="text-xl font-extrabold text-white">
-              AI Adaptive Chapter Drills ({model.activeWorkspace?.examLabel || "Practice"})
+              AI Adaptive Chapter Drills
             </h2>
             <p className="text-xs text-indigo-200 mt-1 max-w-xl">
-              Target individual high-weightage NCERT chapters or build a multi-chapter
-              custom exam paper directly in your dashboard.
+              Target individual high-weightage chapters. Choose your topics and
+              difficulty to auto-generate a targeted 15 to 30 question drill.
             </p>
           </div>
         </div>
 
-        {model.activeWorkspace?.allowCustomBuilder && (
-          <button
-            type="button"
-            onClick={onOpenAiBuilder}
-            className="bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-black px-5 py-2.5 rounded-xl transition-all shadow-md flex items-center gap-2 shrink-0"
-          >
-            <Sparkles className="w-4 h-4 text-slate-900" />
-            Launch Custom Test Builder
-          </button>
-        )}
+        <button
+          onClick={() =>
+            router.push(
+              `/series/${examData.series[0]?.id || "mock-eng-1"}/ai-generator`
+            )
+          }
+          className="bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-black px-5 py-2.5 rounded-xl transition-all shadow-md flex items-center gap-2 shrink-0"
+        >
+          <Sparkles className="w-4 h-4 text-slate-900" />
+          Launch AI Question Generator
+        </button>
       </div>
 
-      {/* Subject Tabs, Class Filter & Search */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar w-full lg:w-auto">
-          {model.subjects.map((sub) => (
+      {/* Subject Tabs and Search */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        {/* Subject pills */}
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar w-full sm:w-auto">
+          {examData.subjects.map((sub) => (
             <button
               key={sub}
-              type="button"
               onClick={() => setActiveSubject(sub)}
               className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                 activeSubject === sub
@@ -86,56 +90,45 @@ export default function ChapterPracticeTab({
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
-          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-            {(["All", "11th", "12th"] as const).map((cls) => (
-              <button
-                key={cls}
-                type="button"
-                onClick={() => setClassFilter(cls)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${
-                  classFilter === cls
-                    ? "bg-white text-[#1A5EA1] shadow-xs"
-                    : "text-slate-600"
-                }`}
-              >
-                {cls === "All" ? "All" : `Class ${cls}`}
-              </button>
-            ))}
-          </div>
-
-          <div className="relative flex-1 sm:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
-            <input
-              type="text"
-              placeholder={`Search ${activeSubject} chapters...`}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-blue-400"
-            />
-          </div>
+        {/* Search */}
+        <div className="relative w-full sm:w-64">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+          <input
+            type="text"
+            placeholder={`Search ${activeSubject} chapters...`}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-blue-400"
+          />
         </div>
       </div>
 
       {/* Chapters Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filteredChapters.map((ch) => {
-          const percent = Math.min(
-            100,
-            Math.round((ch.practicedCount / ch.questionsCount) * 100)
+        {filteredChapters.map((ch, idx) => {
+          const percent = Math.round(
+            (ch.completedCount / ch.questionsCount) * 100
           );
           return (
             <div
-              key={ch.name}
+              key={idx}
               className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs hover:shadow-md hover:border-blue-200 transition-all flex flex-col justify-between group"
             >
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-                    Class {ch.classLevel}
+                  <span
+                    className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${
+                      ch.difficulty === "Hard"
+                        ? "bg-rose-50 text-rose-700 border border-rose-200"
+                        : ch.difficulty === "Medium"
+                        ? "bg-amber-50 text-amber-700 border border-amber-200"
+                        : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                    }`}
+                  >
+                    {ch.difficulty}
                   </span>
                   <span className="text-[10px] text-slate-400 font-medium">
-                    NCERT Aligned
+                    {ch.questionsCount} Questions
                   </span>
                 </div>
 
@@ -147,9 +140,7 @@ export default function ChapterPracticeTab({
               <div className="mt-4 pt-3 border-t border-slate-100 space-y-2">
                 <div className="flex justify-between items-center text-[10px]">
                   <span className="text-slate-500">
-                    {ch.practicedCount > 0
-                      ? `${ch.practicedCount} Qs practiced`
-                      : "Not started yet"}
+                    {ch.completedCount} / {ch.questionsCount} solved
                   </span>
                   <span className="font-bold text-slate-800">{percent}%</span>
                 </div>
@@ -161,11 +152,14 @@ export default function ChapterPracticeTab({
                 </div>
 
                 <button
-                  type="button"
-                  onClick={() => onStartChapterDrill(activeSubject, ch.name)}
+                  onClick={() =>
+                    router.push(
+                      `/series/${examData.series[0]?.id || "mock-eng-1"}/ai-generator`
+                    )
+                  }
                   className="w-full mt-2 py-2 bg-slate-50 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 hover:border-blue-300 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5"
                 >
-                  <Play className="w-3 h-3 text-blue-600" /> Start Chapter Drill (15 Qs)
+                  <Play className="w-3 h-3 text-blue-600" /> Practice Drill
                 </button>
               </div>
             </div>
