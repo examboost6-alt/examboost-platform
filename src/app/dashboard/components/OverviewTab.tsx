@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   FileText,
   Layers,
@@ -10,96 +10,81 @@ import {
   BarChart3,
   ArrowRight,
   ChevronRight,
-  ChevronLeft,
   ChevronDown,
   Atom,
   FlaskConical,
-  BookOpen,
   Play,
   CheckCircle2,
   CheckSquare,
   GraduationCap,
   ShoppingBag,
+  BookOpen,
 } from "lucide-react";
 import { GlassIcon3D } from "./GlassIcon3D";
-import { ExamData } from "../dashboardData";
+import type { EntitledWorkspace, WorkspaceKey } from "@/lib/studentEntitlements";
+import type { LiveDashboardModel } from "../liveAdapter";
+import { type StudentProfileData, formatShortDate } from "../types";
 
 interface OverviewTabProps {
-  examData: ExamData;
-  student: {
-    name: string;
-    email: string;
-    targetExam: string;
-  };
-  onStartTest: (testId?: string) => void;
-  onSelectTab: (tabId: string) => void;
-  onOpenExamDropdown: () => void;
+  model: LiveDashboardModel;
+  profile: StudentProfileData;
+  workspaces: EntitledWorkspace[];
   examDropOpen: boolean;
-  onSelectExam: (examName: string) => void;
-  availableExams: string[];
+  onOpenExamDropdown: () => void;
+  onSelectWorkspace: (key: WorkspaceKey) => void;
+  onStartTest: (testId: string) => void;
+  onStartChapterDrill: (subject: string, chapterName: string) => void;
+  onSelectTab: (tabId: string) => void;
 }
 
 export default function OverviewTab({
-  examData,
-  student,
-  onStartTest,
-  onSelectTab,
-  onOpenExamDropdown,
+  model,
+  profile,
+  workspaces,
   examDropOpen,
-  onSelectExam,
-  availableExams,
+  onOpenExamDropdown,
+  onSelectWorkspace,
+  onStartTest,
+  onStartChapterDrill,
+  onSelectTab,
 }: OverviewTabProps) {
-  const router = useRouter();
+  const activeWs = model.activeWorkspace;
   const [activeSubject, setActiveSubject] = useState<string>(
-    examData.subjects[0] || "Physics"
+    model.subjects[0] || "Physics"
   );
 
   React.useEffect(() => {
-    if (examData.subjects.length > 0 && !examData.subjects.includes(activeSubject)) {
-      setActiveSubject(examData.subjects[0]);
+    if (model.subjects.length > 0 && !model.subjects.includes(activeSubject)) {
+      setActiveSubject(model.subjects[0]);
     }
-  }, [examData, activeSubject]);
+  }, [model.subjects, activeSubject]);
 
-  const currentChapters = examData.chapters[activeSubject] || [];
-
-  // Metrics for the 4 dashboard stat boxes
-  const completedMocksCount =
-    examData.mockPapers.filter((m) => m.status === "completed").length ||
-    examData.stats.testsTaken ||
-    3;
-
-  const totalMockCount = examData.stats.totalTests || 8;
-  const nextMockIndex = completedMocksCount + 1;
-  const nextMockItem =
-    [...examData.mockPapers]
-      .filter((m) => m.status !== "completed")
-      .sort((a, b) => (a.testNumber || 0) - (b.testNumber || 0))[0] ||
-    examData.nextMock;
-
-  const seriesProgressPercent = Math.min(
-    100,
-    Math.round((completedMocksCount / totalMockCount) * 100)
+  const currentChapters = model.chaptersBySubject[activeSubject] || [];
+  const totalChaptersCount = Object.values(model.chaptersBySubject).reduce(
+    (sum, arr) => sum + arr.length,
+    0
   );
 
-  const totalChaptersCount =
-    Object.values(examData.chapters).reduce(
-      (acc, arr) => acc + arr.length,
-      0
-    ) || 48;
+  const completedCount = model.stats.testsCompleted;
+  const totalMockCount = model.stats.totalMocks;
+  const seriesProgressPercent =
+    totalMockCount > 0
+      ? Math.min(100, Math.round((completedCount / totalMockCount) * 100))
+      : 0;
 
-  const totalQuestionsCount =
-    Object.values(examData.chapters).reduce(
-      (acc, arr) => acc + arr.reduce((sum, ch) => sum + ch.questionsCount, 0),
-      0
-    ) || 120;
+  const nextMockItem =
+    model.mockPapers.find((m) => m.status === "in_progress") ||
+    model.mockPapers.find((m) => m.status === "not_started") ||
+    model.mockPapers[0] ||
+    null;
 
-  return (
-    <div className="grid grid-cols-1 xl:grid-cols-[1fr_310px] 2xl:grid-cols-[1fr_330px] gap-6 items-start">
-      {/* ── LEFT / MAIN CONTENT ─────────────────────────────────── */}
+  const activeInProgress = model.inProgressList[0] || null;
+
+  // Empty state if student has NO active purchased packages yet
+  if (model.activePackages.length === 0 || !activeWs) {
+    return (
       <div className="space-y-6">
-        {/* 1. Hero Banner matching exact uploaded reference */}
-        <div className="relative rounded-2xl overflow-hidden border border-blue-100/80 bg-[#E8F2FF] min-h-[195px] sm:min-h-[220px] h-auto flex items-center px-5 sm:px-8 py-5 shadow-xs">
-          {/* Background image & gradient overlay */}
+        <div className="relative rounded-2xl overflow-hidden border border-blue-100/80 bg-[#E8F2FF] min-h-[210px] flex items-center px-6 sm:px-9 py-6 shadow-xs">
           <div className="absolute inset-0 overflow-hidden">
             <Image
               src="/studentdashboardbanner.png"
@@ -108,55 +93,104 @@ export default function OverviewTab({
               priority
               className="object-cover object-bottom"
             />
-            {/* Smooth left-to-right fade gradient */}
+            <div className="absolute inset-0 bg-gradient-to-r from-[#EBF3FF] via-[#EBF3FF]/92 via-45% to-transparent" />
+          </div>
+          <div className="relative z-10 max-w-lg space-y-2.5">
+            <p className="text-xs font-semibold text-[#2563EB] tracking-wide">
+              Welcome to ExamBoost,
+            </p>
+            <h2 className="text-2xl sm:text-[28px] font-extrabold text-[#0F172A] tracking-tight">
+              {profile.fullName}
+            </h2>
+            <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+              No active test series package is enrolled on your account yet. Choose an
+              exam test series to unlock mock tests, AI chapter practice, and analytics.
+            </p>
+            <div className="pt-2 flex flex-wrap gap-2.5">
+              <Link
+                href="/exams"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#104E9E] hover:bg-[#0D3E80] px-4 py-2 text-xs font-bold text-white shadow-xs"
+              >
+                Explore Test Series <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => onSelectTab("purchases")}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
+              >
+                Check My Purchases
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 xl:grid-cols-[1fr_310px] 2xl:grid-cols-[1fr_330px] gap-6 items-start">
+      {/* ── LEFT / MAIN CONTENT ─────────────────────────────────── */}
+      <div className="space-y-6">
+        {/* 1. Hero Banner matching classic ExamBoost layout */}
+        <div className="relative rounded-2xl overflow-hidden border border-blue-100/80 bg-[#E8F2FF] min-h-[195px] sm:min-h-[220px] h-auto flex items-center px-5 sm:px-8 py-5 shadow-xs">
+          <div className="absolute inset-0 overflow-hidden">
+            <Image
+              src="/studentdashboardbanner.png"
+              alt="Student preparing for exam"
+              fill
+              priority
+              className="object-cover object-bottom"
+            />
             <div className="absolute inset-0 bg-gradient-to-r from-[#EBF3FF] via-[#EBF3FF]/90 via-38% to-transparent" />
           </div>
 
-          {/* Banner text content */}
           <div className="relative z-10 max-w-sm sm:max-w-md space-y-2">
             <p className="text-xs sm:text-[13px] font-semibold text-[#2563EB] tracking-wide">
               Welcome back,
             </p>
             <h2 className="text-2xl sm:text-[28px] font-extrabold text-[#0F172A] tracking-tight leading-tight">
-              {student.name}
+              {profile.fullName}
             </h2>
             <p className="text-xs sm:text-[13px] text-slate-600 leading-normal">
               Your preparation for{" "}
               <strong className="text-slate-900 font-bold">
-                {student.targetExam}
+                {activeWs.examLabel} ({activeWs.planTier})
               </strong>{" "}
-              is on track. Keep going!
+              continues. Let&apos;s make today count!
             </p>
 
-            {/* Target Exam selector dropdown pill */}
+            {/* Target Exam Switcher (Strictly Enrolled Exams Only) */}
             <div className="relative pt-1">
               <button
+                type="button"
                 onClick={onOpenExamDropdown}
                 className="inline-flex items-center gap-2 px-3 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 hover:border-blue-300 transition-all shadow-2xs"
               >
                 <GraduationCap className="w-3.5 h-3.5 text-blue-600" />
-                <span>{student.targetExam}</span>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                <span>{activeWs.examLabel}</span>
+                {workspaces.length > 1 && (
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                )}
               </button>
 
-              {examDropOpen && (
-                <div className="absolute top-10 left-0 z-30 bg-white rounded-xl shadow-xl border border-slate-200/90 p-1.5 w-56 space-y-0.5 animate-in fade-in duration-150">
+              {examDropOpen && workspaces.length > 1 && (
+                <div className="absolute top-10 left-0 z-30 bg-white rounded-xl shadow-xl border border-slate-200/90 p-1.5 w-56 space-y-0.5">
                   <p className="text-[10px] uppercase font-bold text-slate-400 px-3 py-1.5 tracking-wider">
-                    Select Target Exam
+                    Enrolled Workspaces
                   </p>
-                  {availableExams.map((ex) => (
+                  {workspaces.map((ws) => (
                     <button
-                      key={ex}
-                      onClick={() => onSelectExam(ex)}
-                      className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center justify-between ${student.targetExam === ex
-                        ? "bg-blue-50 text-blue-600 font-bold"
-                        : "text-slate-700 hover:bg-slate-50"
-                        }`}
+                      key={ws.workspaceKey}
+                      type="button"
+                      onClick={() => onSelectWorkspace(ws.workspaceKey)}
+                      className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center justify-between ${
+                        activeWs.workspaceKey === ws.workspaceKey
+                          ? "bg-blue-50 text-blue-600 font-bold"
+                          : "text-slate-700 hover:bg-slate-50"
+                      }`}
                     >
-                      <span>{ex}</span>
-                      {student.targetExam === ex && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
-                      )}
+                      <span>{ws.examLabel}</span>
+                      <span className="text-[10px] opacity-75">{ws.planTier}</span>
                     </button>
                   ))}
                 </div>
@@ -164,7 +198,6 @@ export default function OverviewTab({
             </div>
           </div>
 
-          {/* Decorative script clearly in sky above student */}
           <div className="hidden sm:block absolute right-8 sm:right-12 xl:right-16 top-2 sm:top-2.5 z-10 text-center pointer-events-none select-none">
             <p className="font-handwriting font-bold text-slate-800 text-[15px] sm:text-[17px] leading-tight tracking-wide">
               Big dreams
@@ -190,55 +223,68 @@ export default function OverviewTab({
           </div>
         </div>
 
-        {/* 2. Four Student Action / Status Cards */}
+        {/* 2. Four Real Action / Status Cards */}
         <div className="grid grid-cols-1 min-[380px]:grid-cols-2 lg:grid-cols-4 gap-3.5">
-
-          {/* ── Card 1: Next Mock Paper ────────────────────────── */}
-          <div className="relative bg-white rounded-2xl border border-slate-200 p-4 flex flex-col gap-2 min-h-[164px] h-auto shadow-xs hover:shadow-sm hover:border-slate-300 transition-all group">
-            {/* Top: icon + label */}
+          {/* Card 1: Next Mock Paper */}
+          <div className="relative bg-white rounded-2xl border border-slate-200 p-4 flex flex-col gap-2 min-h-[164px] h-auto shadow-xs hover:shadow-sm hover:border-slate-300 transition-all">
             <div className="flex items-center gap-2 mb-3">
               <div className="w-8 h-8 rounded-lg bg-[#EFF6FF] flex items-center justify-center shrink-0">
                 <FileText className="w-4 h-4 text-[#2563EB]" strokeWidth={2} />
               </div>
-              <span className="text-[11px] font-semibold text-slate-500 tracking-wide uppercase">Next Mock</span>
+              <span className="text-[11px] font-semibold text-slate-500 tracking-wide uppercase">
+                {activeInProgress ? "Resume Mock" : "Next Mock"}
+              </span>
             </div>
 
-            {/* Middle: main metric */}
             <div className="flex-1 flex flex-col justify-center">
               <p className="text-[13px] font-bold text-slate-900 leading-snug line-clamp-1">
-                {nextMockItem.title || "JEE Main Full Mock 04"}
+                {activeInProgress
+                  ? activeInProgress.testTitle
+                  : nextMockItem?.title || `${activeWs.examLabel} Practice`}
               </p>
               <p className="text-[11px] text-slate-400 mt-0.5 font-medium">
-                {nextMockItem.duration || "180 Mins"} · {typeof nextMockItem.questions === "number" ? `${nextMockItem.questions} Qs` : "75 Qs"}
+                {nextMockItem
+                  ? `${nextMockItem.durationMinutes} Mins · ${nextMockItem.totalQuestions} Qs`
+                  : "Custom Practice Ready"}
               </p>
             </div>
 
-            {/* Bottom: CTA */}
             <button
-              onClick={() => onStartTest(nextMockItem.id || "mock-eng-1-test-4")}
+              type="button"
+              onClick={() =>
+                activeInProgress
+                  ? onStartTest(activeInProgress.testId)
+                  : nextMockItem
+                    ? onStartTest(nextMockItem.id)
+                    : onSelectTab("chapterwise")
+              }
               className="w-full bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-[0.98] text-white text-[11px] font-bold py-2 rounded-xl flex items-center justify-center gap-1.5 transition-all"
             >
-              Start Now <ArrowRight className="w-3 h-3" strokeWidth={2.5} />
+              {activeInProgress ? "Resume Now" : "Start Now"}{" "}
+              <ArrowRight className="w-3 h-3" strokeWidth={2.5} />
             </button>
           </div>
 
-          {/* ── Card 2: My Test Series ─────────────────────────── */}
+          {/* Card 2: Active Test Series Progress */}
           <div className="relative bg-white rounded-2xl border border-slate-200 p-4 flex flex-col gap-2 min-h-[164px] h-auto shadow-xs hover:shadow-sm hover:border-slate-300 transition-all">
-            {/* Top: icon + label */}
             <div className="flex items-center gap-2 mb-3">
               <div className="w-8 h-8 rounded-lg bg-[#EEF2FF] flex items-center justify-center shrink-0">
                 <CheckSquare className="w-4 h-4 text-[#4F46E5]" strokeWidth={2} />
               </div>
-              <span className="text-[11px] font-semibold text-slate-500 tracking-wide uppercase">Test Series</span>
+              <span className="text-[11px] font-semibold text-slate-500 tracking-wide uppercase">
+                Test Series
+              </span>
             </div>
 
-            {/* Middle: main metric */}
             <div className="flex-1 flex flex-col justify-center">
-              <p className="text-[13px] font-bold text-slate-900 leading-snug line-clamp-1">{student.targetExam}</p>
-              <p className="text-[11px] text-slate-400 mt-0.5 font-medium">{completedMocksCount} of {totalMockCount} completed</p>
+              <p className="text-[13px] font-bold text-slate-900 leading-snug line-clamp-1">
+                {activeWs.packages[0]?.title || activeWs.examLabel}
+              </p>
+              <p className="text-[11px] text-slate-400 mt-0.5 font-medium">
+                {completedCount} of {totalMockCount} mocks completed
+              </p>
             </div>
 
-            {/* Bottom: progress bar */}
             <div className="flex items-center gap-2.5">
               <div className="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
                 <div
@@ -246,81 +292,100 @@ export default function OverviewTab({
                   style={{ width: `${seriesProgressPercent}%` }}
                 />
               </div>
-              <span className="text-[11px] font-bold text-slate-700 w-7 text-right">{seriesProgressPercent}%</span>
+              <span className="text-[11px] font-bold text-slate-700 w-7 text-right">
+                {seriesProgressPercent}%
+              </span>
             </div>
           </div>
 
-          {/* ── Card 3: Mock Papers Attended ───────────────────── */}
+          {/* Card 3: Real Score / Accuracy Stat */}
           <div className="relative bg-white rounded-2xl border border-slate-200 p-4 flex flex-col gap-2 min-h-[164px] h-auto shadow-xs hover:shadow-sm hover:border-slate-300 transition-all">
-            {/* Top: icon + label */}
             <div className="flex items-center gap-2 mb-3">
               <div className="w-8 h-8 rounded-lg bg-[#FFF7ED] flex items-center justify-center shrink-0">
                 <CheckCircle2 className="w-4 h-4 text-[#EA580C]" strokeWidth={2} />
               </div>
-              <span className="text-[11px] font-semibold text-slate-500 tracking-wide uppercase">Mock Papers</span>
+              <span className="text-[11px] font-semibold text-slate-500 tracking-wide uppercase">
+                Accuracy &amp; Avg
+              </span>
             </div>
 
-            {/* Middle: big number */}
             <div className="flex-1 flex flex-col justify-center">
-              <div className="flex items-baseline gap-1">
-                <span className="text-[32px] font-black text-slate-900 leading-none">{completedMocksCount}</span>
-                <span className="text-[12px] font-semibold text-slate-400">/ {totalMockCount}</span>
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-[28px] font-black text-slate-900 leading-none">
+                  {model.stats.accuracy !== null ? `${model.stats.accuracy}%` : "—"}
+                </span>
+                <span className="text-[11px] font-semibold text-slate-400">
+                  {model.stats.avgScore !== null
+                    ? `Avg ${model.stats.avgScore}`
+                    : "No attempts"}
+                </span>
               </div>
-              <p className="text-[11px] text-slate-400 mt-0.5 font-medium">attended</p>
+              <p className="text-[11px] text-slate-400 mt-1 font-medium">
+                {model.stats.testsAttempted} tests attempted
+              </p>
             </div>
 
-            {/* Bottom: progress bar */}
             <div className="flex items-center gap-2.5">
               <div className="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-[#EA580C] rounded-full transition-all duration-700"
-                  style={{ width: `${seriesProgressPercent}%` }}
+                  style={{ width: `${model.stats.accuracy || 0}%` }}
                 />
               </div>
-              <span className="text-[11px] font-bold text-slate-700 w-7 text-right">{seriesProgressPercent}%</span>
+              <span className="text-[11px] font-bold text-slate-700 w-8 text-right">
+                {model.stats.accuracy !== null ? `${model.stats.accuracy}%` : "0%"}
+              </span>
             </div>
           </div>
 
-          {/* ── Card 4: Chapter Practice ───────────────────────── */}
+          {/* Card 4: Chapter Practice */}
           <div className="relative bg-white rounded-2xl border border-slate-200 p-4 flex flex-col gap-2 min-h-[164px] h-auto shadow-xs hover:shadow-sm hover:border-slate-300 transition-all">
-            {/* Top: icon + label */}
             <div className="flex items-center gap-2 mb-3">
               <div className="w-8 h-8 rounded-lg bg-[#ECFDF5] flex items-center justify-center shrink-0">
                 <Layers className="w-4 h-4 text-[#059669]" strokeWidth={2} />
               </div>
-              <span className="text-[11px] font-semibold text-slate-500 tracking-wide uppercase">Chapter Practice</span>
+              <span className="text-[11px] font-semibold text-slate-500 tracking-wide uppercase">
+                Chapter Practice
+              </span>
             </div>
 
-            {/* Middle: big number */}
             <div className="flex-1 flex flex-col justify-center">
               <div className="flex items-baseline gap-1">
-                <span className="text-[32px] font-black text-slate-900 leading-none">48</span>
-                <span className="text-[12px] font-semibold text-slate-400">papers</span>
+                <span className="text-[30px] font-black text-slate-900 leading-none">
+                  {totalChaptersCount}
+                </span>
+                <span className="text-[12px] font-semibold text-slate-400">
+                  chapters
+                </span>
               </div>
-              <p className="text-[11px] text-slate-400 mt-0.5 font-medium">Physics · Chem · Math</p>
+              <p className="text-[11px] text-slate-400 mt-0.5 font-medium truncate">
+                {model.subjects.join(" · ")}
+              </p>
             </div>
 
-            {/* Bottom: status */}
-            <div className="flex items-center gap-2.5">
-              <div className="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                <div className="h-full bg-[#059669] rounded-full w-full" />
-              </div>
-              <span className="text-[11px] font-bold text-[#059669] whitespace-nowrap">100%</span>
-            </div>
+            <button
+              type="button"
+              onClick={() => onSelectTab("chapterwise")}
+              className="w-full bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#059669] text-[11px] font-bold py-2 rounded-xl flex items-center justify-center gap-1 transition-colors"
+            >
+              Open Chapters <ArrowRight className="w-3 h-3" />
+            </button>
           </div>
-
         </div>
 
-        {/* 3. My Test Series Carousel / Grid */}
+        {/* 3. My Test Series Enrolled Packages */}
         <div>
           <div className="flex items-baseline justify-between mb-3.5">
             <div>
-              <h3 className="text-sm font-bold text-slate-900">My Test Series</h3>
+              <h3 className="text-sm font-bold text-slate-900">
+                My Enrolled Test Series ({model.activePackages.length})
+              </h3>
               <p className="text-[11px] text-slate-500 mt-0.5">
-                Access your purchased test series and track your progress
+                Access your verified test series packages and track mock completion
               </p>
             </div>
             <button
+              type="button"
               onClick={() => onSelectTab("series")}
               className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-0.5 shrink-0 ml-4 transition-colors"
             >
@@ -328,162 +393,77 @@ export default function OverviewTab({
             </button>
           </div>
 
-          <div className="relative">
-            {/* Left carousel navigation button */}
-            <button
-              onClick={() => onSelectTab("series")}
-              className="hidden xl:flex absolute -left-4 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white border border-slate-200 shadow-sm items-center justify-center text-slate-600 hover:text-blue-600 hover:border-blue-300 transition-all"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-2 2xl:grid-cols-3 gap-4">
-              {/* Card 1: Main Series */}
-              <div className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden hover:shadow-md transition-all flex flex-col group shadow-xs">
-                <div className="bg-gradient-to-r from-[#0C2456] to-[#1A4594] p-4 flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center backdrop-blur-sm">
-                      <Atom className="w-4 h-4 text-white" strokeWidth={2} />
-                    </div>
-                    <div>
-                      <p className="text-xs font-extrabold text-white leading-none">
-                        JEE
-                      </p>
-                      <p className="text-[10px] text-blue-200 mt-0.5">
-                        Main 2027
-                      </p>
-                    </div>
-                  </div>
-                  <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-slate-900">
-                    Premium
-                  </span>
-                </div>
-                <div className="p-4 flex flex-col gap-3 flex-1">
-                  <div>
-                    <p className="text-xs font-bold text-slate-900">JEE Main 2027</p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
-                      8 Mock Tests · 8 Chapterwise Tests
-                    </p>
-                  </div>
-                  <div>
-                    <div className="flex items-center justify-between text-[10px] mb-1">
-                      <span className="text-slate-500">2 / 8 completed</span>
-                      <span className="font-bold text-slate-700">25%</span>
-                    </div>
-                    <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                      <div className="w-1/4 h-full bg-blue-600 rounded-full" />
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => onStartTest(examData.mockPapers[0]?.id)}
-                    className="mt-auto w-full py-2 border border-blue-600 text-blue-600 rounded-xl text-xs font-semibold hover:bg-blue-50 transition-colors flex items-center justify-center gap-1"
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-2 2xl:grid-cols-3 gap-4">
+            {model.activePackages.map((pkg, idx) => {
+              const isMedical = pkg.workspaceKey === "neet";
+              return (
+                <div
+                  key={`${pkg.purchaseId}-${pkg.seriesId}`}
+                  className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden hover:shadow-md transition-all flex flex-col shadow-xs"
+                >
+                  <div
+                    className={`p-4 flex items-center justify-between ${
+                      isMedical
+                        ? "bg-gradient-to-r from-[#084A36] to-[#087C72]"
+                        : idx % 2 === 0
+                          ? "bg-gradient-to-r from-[#0C2456] to-[#1A4594]"
+                          : "bg-gradient-to-r from-[#16184A] to-[#232572]"
+                    }`}
                   >
-                    Continue <ArrowRight className="w-3 h-3" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Card 2: Advanced Series */}
-              <div className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden hover:shadow-md transition-all flex flex-col group shadow-xs">
-                <div className="bg-gradient-to-r from-[#16184A] to-[#232572] p-4 flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center backdrop-blur-sm">
-                      <Atom className="w-4 h-4 text-white" strokeWidth={2} />
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-8 h-8 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
+                        {isMedical ? (
+                          <FlaskConical className="w-4 h-4 text-white" />
+                        ) : (
+                          <Atom className="w-4 h-4 text-white" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-extrabold text-white leading-none truncate">
+                          {pkg.examName}
+                        </p>
+                        <p className="text-[10px] text-blue-100 mt-0.5 truncate">
+                          {pkg.validityLabel}
+                        </p>
+                      </div>
                     </div>
+                    <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 shrink-0">
+                      {pkg.planTier}
+                    </span>
+                  </div>
+
+                  <div className="p-4 flex flex-col gap-3 flex-1">
                     <div>
-                      <p className="text-xs font-extrabold text-white leading-none">
-                        JEE
+                      <p className="text-xs font-bold text-slate-900 truncate">
+                        {pkg.title}
                       </p>
-                      <p className="text-[10px] text-indigo-300 mt-0.5">
-                        Advanced 2027
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        {pkg.availableTestsCount > 0
+                          ? `${pkg.availableTestsCount} Tests Included`
+                          : "Custom AI & Mock Access"}
                       </p>
                     </div>
-                  </div>
-                  <span className="text-[9px] font-semibold px-2 py-0.5 rounded-full bg-slate-700/80 text-slate-300 border border-slate-600">
-                    Not Started
-                  </span>
-                </div>
-                <div className="p-4 flex flex-col gap-3 flex-1">
-                  <div>
-                    <p className="text-xs font-bold text-slate-900">
-                      JEE Advanced 2027
-                    </p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
-                      20 Mock Tests · 8 Chapterwise Tests
-                    </p>
-                  </div>
-                  <div>
-                    <div className="flex items-center justify-between text-[10px] mb-1">
-                      <span className="text-slate-500">0 / 20 completed</span>
-                      <span className="font-bold text-slate-700">0%</span>
-                    </div>
-                    <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                      <div className="w-0 h-full bg-indigo-600 rounded-full" />
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => onStartTest(examData.mockPapers[0]?.id)}
-                    className="mt-auto w-full py-2 border border-slate-300 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-50 transition-colors flex items-center justify-center gap-1"
-                  >
-                    Start Now <ArrowRight className="w-3 h-3" />
-                  </button>
-                </div>
-              </div>
 
-              {/* Card 3: Subject Chapter Practice */}
-              <div className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden hover:shadow-md transition-all flex flex-col group shadow-xs">
-                <div className="bg-gradient-to-r from-[#084A36] to-[#116A50] p-4 flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center backdrop-blur-sm">
-                      <FlaskConical className="w-4 h-4 text-white" strokeWidth={2} />
-                    </div>
-                    <div>
-                      <p className="text-xs font-extrabold text-white leading-none">
-                        Chemistry
-                      </p>
-                      <p className="text-[10px] text-emerald-200 mt-0.5">
-                        Chapter-wise Practice
-                      </p>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (pkg.workspaceKey !== "general") {
+                          onSelectWorkspace(pkg.workspaceKey);
+                        }
+                        onSelectTab("mocks");
+                      }}
+                      className="mt-auto w-full py-2 border border-blue-600 text-blue-600 rounded-xl text-xs font-semibold hover:bg-blue-50 transition-colors flex items-center justify-center gap-1"
+                    >
+                      Open Workspace <ArrowRight className="w-3 h-3" />
+                    </button>
                   </div>
                 </div>
-                <div className="p-4 flex flex-col gap-3 flex-1">
-                  <div>
-                    <p className="text-xs font-bold text-slate-900">Chemistry</p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
-                      12 Chapters · 120 Questions
-                    </p>
-                  </div>
-                  <div>
-                    <div className="flex items-center justify-between text-[10px] mb-1">
-                      <span className="text-slate-500">8 / 12 completed</span>
-                      <span className="font-bold text-slate-700">67%</span>
-                    </div>
-                    <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                      <div className="w-2/3 h-full bg-emerald-500 rounded-full" />
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => onSelectTab("chapterwise")}
-                    className="mt-auto w-full py-2 border border-slate-300 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-50 transition-colors flex items-center justify-center gap-1"
-                  >
-                    Continue <ArrowRight className="w-3 h-3" />
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Right carousel navigation button */}
-            <button
-              onClick={() => onSelectTab("series")}
-              className="hidden xl:flex absolute -right-4 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white border border-slate-200 shadow-sm items-center justify-center text-slate-600 hover:text-blue-600 hover:border-blue-300 transition-all"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* 4. Mock Papers + Chapter Practice split */}
+        {/* 4. Mock Papers + Chapter Practice Split */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {/* Mock Papers Column */}
           <div>
@@ -493,11 +473,12 @@ export default function OverviewTab({
                 <div>
                   <p className="text-xs font-bold text-slate-900">Mock Papers</p>
                   <p className="text-[10px] text-slate-500">
-                    Full length mock tests to boost your score
+                    Full length tests for {activeWs.examLabel}
                   </p>
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => onSelectTab("mocks")}
                 className="text-[11px] font-semibold text-slate-500 hover:text-blue-600 flex items-center gap-0.5 shrink-0 ml-3 transition-colors"
               >
@@ -506,60 +487,49 @@ export default function OverviewTab({
             </div>
 
             <div className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden divide-y divide-slate-100 shadow-xs">
-              {[
-                {
-                  label: "JEE Main Full Mock 05",
-                  badge: "Premium",
-                  badgeColor: "bg-amber-100 text-amber-700",
-                  testId: "mock-eng-1-test-5",
-                },
-                {
-                  label: "JEE Main Full Mock 04",
-                  badge: "Standard",
-                  badgeColor: "bg-blue-50 text-blue-700",
-                  testId: "mock-eng-1-test-4",
-                },
-                {
-                  label: "JEE Main Full Mock 03",
-                  badge: "Standard",
-                  badgeColor: "bg-blue-50 text-blue-700",
-                  testId: "mock-eng-1-test-3",
-                },
-              ].map(({ label, badge, badgeColor, testId }, i) => (
+              {model.mockPapers.slice(0, 3).map((paper, i) => (
                 <div
-                  key={i}
+                  key={paper.id}
                   className="flex items-center justify-between px-4 py-3 hover:bg-slate-50/80 transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1 mr-3">
-                    <GlassIcon3D
-                      icon={FileText}
-                      variant="blue"
-                      size="sm"
-                    />
+                    <GlassIcon3D icon={FileText} variant="blue" size="sm" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <p className="text-xs font-bold text-slate-900 truncate">
-                          {label}
+                          {paper.title}
                         </p>
-                        <span
-                          className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${badgeColor} shrink-0`}
-                        >
-                          {badge}
-                        </span>
+                        {paper.status === "completed" && (
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0">
+                            {paper.latestAttempt?.score}/{paper.maxMarks}
+                          </span>
+                        )}
+                        {paper.status === "in_progress" && (
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0">
+                            In Progress
+                          </span>
+                        )}
                       </div>
                       <p className="text-[10px] text-slate-400 mt-0.5">
-                        180 Questions · 180 Minutes
+                        {paper.totalQuestions} Questions · {paper.durationMinutes} Mins
                       </p>
                     </div>
                   </div>
                   <button
-                    onClick={() => onStartTest(testId)}
-                    className={`text-[11px] font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1 shrink-0 transition-colors ${i === 0
-                      ? "bg-[#104E9E] hover:bg-[#0C3F82] text-white shadow-xs"
-                      : "border border-slate-200 text-slate-700 hover:bg-slate-50"
-                      }`}
+                    type="button"
+                    onClick={() => onStartTest(paper.id)}
+                    className={`text-[11px] font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1 shrink-0 transition-colors ${
+                      i === 0
+                        ? "bg-[#104E9E] hover:bg-[#0C3F82] text-white shadow-xs"
+                        : "border border-slate-200 text-slate-700 hover:bg-slate-50"
+                    }`}
                   >
-                    Start Test <ArrowRight className="w-3 h-3" />
+                    {paper.status === "in_progress"
+                      ? "Resume"
+                      : paper.status === "completed"
+                        ? "Retake"
+                        : "Start Test"}{" "}
+                    <ArrowRight className="w-3 h-3" />
                   </button>
                 </div>
               ))}
@@ -576,11 +546,12 @@ export default function OverviewTab({
                     Chapter-wise Practice
                   </p>
                   <p className="text-[10px] text-slate-500">
-                    Choose subject and chapter to start practicing
+                    Click any chapter to start an instant NCERT practice drill
                   </p>
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => onSelectTab("chapterwise")}
                 className="text-[11px] font-semibold text-slate-500 hover:text-blue-600 flex items-center gap-0.5 shrink-0 ml-3 transition-colors"
               >
@@ -589,98 +560,93 @@ export default function OverviewTab({
             </div>
 
             <div className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs">
-              {/* Subject pill tabs */}
               <div className="flex items-center gap-2 px-4 pt-3 pb-2.5 border-b border-slate-100 overflow-x-auto flex-nowrap no-scrollbar">
-                {["Physics", "Chemistry", "Mathematics"].map((sub) => (
+                {model.subjects.map((sub) => (
                   <button
                     key={sub}
+                    type="button"
                     onClick={() => setActiveSubject(sub)}
-                    className={`px-3.5 py-1 rounded-full text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${activeSubject === sub
-                      ? "bg-[#104E9E] text-white shadow-xs"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                      }`}
+                    className={`px-3.5 py-1 rounded-full text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
+                      activeSubject === sub
+                        ? "bg-[#104E9E] text-white shadow-xs"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    }`}
                   >
                     {sub}
                   </button>
                 ))}
               </div>
 
-              {/* Chapter rows */}
               <div className="divide-y divide-slate-100">
-                {currentChapters.slice(0, 4).map((ch, i) => (
-                  <div
-                    key={i}
-                    onClick={() =>
-                      router.push(
-                        `/series/${examData.series[0]?.id || "mock-eng-1"}/ai-generator`
-                      )
-                    }
-                    className="flex items-center justify-between px-4 py-2.5 hover:bg-blue-50/50 cursor-pointer group transition-colors"
+                {currentChapters.slice(0, 4).map((ch) => (
+                  <button
+                    key={ch.name}
+                    type="button"
+                    onClick={() => onStartChapterDrill(activeSubject, ch.name)}
+                    className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-blue-50/50 cursor-pointer group transition-colors text-left"
                   >
                     <div className="flex items-center gap-2.5 min-w-0 flex-1 mr-2">
                       <div className="w-3.5 h-3.5 rounded-full border-[1.5px] border-blue-600 flex items-center justify-center shrink-0">
                         <div className="w-1.5 h-1.5 rounded-full bg-blue-600" />
                       </div>
-                      <p className="text-[11px] sm:text-xs font-medium text-slate-800 group-hover:text-blue-700 transition-colors">
+                      <p className="text-[11px] sm:text-xs font-medium text-slate-800 group-hover:text-blue-700 transition-colors truncate">
                         {ch.name}
                       </p>
                     </div>
                     <div className="flex items-center gap-1 text-[10px] text-slate-500 shrink-0">
-                      <span>{ch.questionsCount} Questions</span>
+                      <span>Class {ch.classLevel}</span>
                       <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all" />
                     </div>
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
           </div>
         </div>
 
-        {/* 5. Bottom AI Practice Paper Banner */}
-        <div className="relative bg-[#EEF4FF] border border-[#C7DEFE] rounded-2xl px-5 sm:px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 overflow-hidden shadow-xs">
-          <div className="flex items-center gap-3.5 z-10">
-            <GlassIcon3D icon={FileText} variant="blue" size="lg" />
-            <div>
-              <p className="text-xs sm:text-sm font-bold text-slate-900">
-                Create Your Own Practice Paper
-              </p>
-              <p className="text-[11px] text-slate-600 mt-0.5 max-w-sm leading-relaxed">
-                Use AI to generate custom test papers based on your preferred
-                topics, difficulty level and number of questions.
-              </p>
+        {/* 5. Bottom AI Practice Paper Banner (only shown if custom builder allowed) */}
+        {activeWs.allowCustomBuilder && (
+          <div className="relative bg-[#EEF4FF] border border-[#C7DEFE] rounded-2xl px-5 sm:px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 overflow-hidden shadow-xs">
+            <div className="flex items-center gap-3.5 z-10">
+              <GlassIcon3D icon={Sparkles} variant="blue" size="lg" />
+              <div>
+                <p className="text-xs sm:text-sm font-bold text-slate-900">
+                  Create Your Own Practice Paper
+                </p>
+                <p className="text-[11px] text-slate-600 mt-0.5 max-w-sm leading-relaxed">
+                  Use AI to generate custom {activeWs.examLabel} test papers based on your
+                  preferred chapters, difficulty level and question count.
+                </p>
+              </div>
             </div>
+
+            <svg
+              className="hidden md:block absolute right-44 top-1/2 -translate-y-1/2 opacity-35"
+              width="75"
+              height="24"
+              viewBox="0 0 70 22"
+              fill="none"
+            >
+              <path
+                d="M2 11C14 2 22 20 35 11C48 2 56 20 68 11"
+                stroke="#1D4ED8"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+            </svg>
+
+            <button
+              type="button"
+              onClick={() => onSelectTab("ai")}
+              className="bg-[#0C2456] hover:bg-[#071638] text-white text-xs font-bold px-5 py-2.5 rounded-xl flex items-center gap-1.5 transition-colors z-10 shrink-0 shadow-sm"
+            >
+              Generate Now <ArrowRight className="w-3.5 h-3.5" />
+            </button>
           </div>
-
-          {/* Decorative blue squiggle wave from screenshot */}
-          <svg
-            className="hidden md:block absolute right-44 top-1/2 -translate-y-1/2 opacity-35"
-            width="75"
-            height="24"
-            viewBox="0 0 70 22"
-            fill="none"
-          >
-            <path
-              d="M2 11C14 2 22 20 35 11C48 2 56 20 68 11"
-              stroke="#1D4ED8"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            />
-          </svg>
-
-          <button
-            onClick={() =>
-              router.push(
-                `/series/${examData.series[0]?.id || "mock-eng-1"}/ai-generator`
-              )
-            }
-            className="bg-[#0C2456] hover:bg-[#071638] text-white text-xs font-bold px-5 py-2.5 rounded-xl flex items-center gap-1.5 transition-colors z-10 shrink-0 shadow-sm"
-          >
-            Generate Now <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
+        )}
       </div>
 
-      {/* ── RIGHT COLUMN (STUDENT ACTIONS & ACTIVITY) ─────────────── */}
+      {/* ── RIGHT COLUMN (QUICK ACTIONS, CONTINUE LEARNING, ACTIVITY) */}
       <div className="space-y-6">
         {/* Quick Actions */}
         <div>
@@ -689,40 +655,56 @@ export default function OverviewTab({
             {[
               {
                 label: "Start Full Mock",
-                sub: "Take a complete mock test",
-                icon: ShoppingBag,
+                sub: "Take a timed mock examination",
+                icon: Play,
                 v: "orange" as const,
-                fn: () => onStartTest(examData.nextMock.id),
+                fn: () =>
+                  nextMockItem
+                    ? onStartTest(nextMockItem.id)
+                    : onSelectTab("mocks"),
               },
               {
                 label: "Chapter Practice",
-                sub: "Subject & chapter wise practice",
+                sub: "Targeted subject & chapter drills",
                 icon: Layers,
                 v: "blue" as const,
                 fn: () => onSelectTab("chapterwise"),
               },
+              ...(activeWs.allowCustomBuilder
+                ? [
+                    {
+                      label: "AI Paper Generator",
+                      sub: "Build custom NCERT practice papers",
+                      icon: Sparkles,
+                      v: "purple" as const,
+                      fn: () => onSelectTab("ai"),
+                    },
+                  ]
+                : []),
+              ...(activeWs.allowPyqs
+                ? [
+                    {
+                      label: "Previous Year Questions",
+                      sub: "Attempt included PYQ archives",
+                      icon: BookOpen,
+                      v: "indigo" as const,
+                      fn: () => onSelectTab("pyqs"),
+                    },
+                  ]
+                : []),
               {
-                label: "AI Paper Generator",
-                sub: "Create custom papers",
-                icon: Sparkles,
-                v: "purple" as const,
-                fn: () =>
-                  router.push(
-                    `/series/${examData.series[0]?.id || "mock-eng-1"}/ai-generator`
-                  ),
-              },
-              {
-                label: "View Results",
-                sub: "Check your performance",
+                label: "Results & Analysis",
+                sub: "Inspect scores & accuracy trends",
                 icon: BarChart3,
                 v: "emerald" as const,
                 fn: () => onSelectTab("perf"),
               },
             ].map(({ label, sub, icon, v, fn }, i) => (
-              <div
+              <button
                 key={i}
+                type="button"
                 onClick={fn}
-                className="flex items-center justify-between px-4 py-3 hover:bg-slate-50 cursor-pointer group transition-colors"
+                className="w-full flex items-center justify-between px-4 py-3 hover:bg-slate-50 cursor-pointer group transition-colors text-left"
               >
                 <div className="flex items-center gap-3">
                   <GlassIcon3D icon={icon} variant={v} size="md" />
@@ -734,7 +716,7 @@ export default function OverviewTab({
                   </div>
                 </div>
                 <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all shrink-0" />
-              </div>
+              </button>
             ))}
           </div>
         </div>
@@ -746,42 +728,63 @@ export default function OverviewTab({
               Continue Learning
             </h3>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Pick up from where you left off
+              {activeInProgress
+                ? "Resume where you left off"
+                : "Recommended next test"}
             </p>
           </div>
 
-          <div
-            onClick={() => onStartTest("mock-eng-1-test-4")}
-            className="bg-white rounded-2xl border border-slate-200/90 p-4 hover:border-blue-300 hover:shadow-md cursor-pointer group transition-all shadow-xs"
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <GlassIcon3D icon={BookOpen} variant="blue" size="md" />
-                <div>
-                  <p className="text-xs font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
-                    JEE Main Full Mock 04
-                  </p>
-                  <p className="text-[10px] text-slate-400 mt-0.5">
-                    Physics · Section 1
-                  </p>
+          {activeInProgress ? (
+            <button
+              type="button"
+              onClick={() => onStartTest(activeInProgress.testId)}
+              className="w-full text-left bg-white rounded-2xl border border-slate-200/90 p-4 hover:border-blue-300 hover:shadow-md cursor-pointer group transition-all shadow-xs"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3 min-w-0">
+                  <GlassIcon3D icon={BookOpen} variant="blue" size="md" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-slate-900 group-hover:text-blue-600 truncate">
+                      {activeInProgress.testTitle}
+                    </p>
+                    <p className="text-[10px] text-amber-600 font-bold mt-0.5">
+                      {Object.keys(activeInProgress.responses || {}).length} responses saved
+                    </p>
+                  </div>
                 </div>
+                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 shrink-0" />
               </div>
-              <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all shrink-0" />
-            </div>
-            <div className="mt-3.5 space-y-1">
-              <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                <div className="w-[30%] h-full bg-blue-600 rounded-full" />
+            </button>
+          ) : nextMockItem ? (
+            <button
+              type="button"
+              onClick={() => onStartTest(nextMockItem.id)}
+              className="w-full text-left bg-white rounded-2xl border border-slate-200/90 p-4 hover:border-blue-300 hover:shadow-md cursor-pointer group transition-all shadow-xs"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3 min-w-0">
+                  <GlassIcon3D icon={BookOpen} variant="blue" size="md" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-slate-900 group-hover:text-blue-600 truncate">
+                      {nextMockItem.title}
+                    </p>
+                    <p className="text-[10px] text-slate-400 mt-0.5">
+                      {nextMockItem.totalQuestions} Questions · {nextMockItem.durationMinutes}m
+                    </p>
+                  </div>
+                </div>
+                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 shrink-0" />
               </div>
-              <p className="text-[10px] text-slate-400">6 / 20 Questions</p>
-            </div>
-          </div>
+            </button>
+          ) : null}
         </div>
 
-        {/* Recent Activity */}
+        {/* Real Recent Activity */}
         <div>
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-bold text-slate-900">Recent Activity</h3>
             <button
+              type="button"
               onClick={() => onSelectTab("perf")}
               className="text-[11px] font-semibold text-slate-500 hover:text-blue-600 flex items-center gap-0.5 transition-colors"
             >
@@ -790,42 +793,30 @@ export default function OverviewTab({
           </div>
 
           <div className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden divide-y divide-slate-100 shadow-xs">
-            {[
-              {
-                icon: FileText,
-                v: "blue" as const,
-                title: "JEE Main Full Mock 04",
-                sub: "Started · 08 Apr 2025 · Physics",
-              },
-              {
-                icon: CheckCircle2,
-                v: "emerald" as const,
-                title: "Chapter Practice - Kinematics",
-                sub: "Completed · 08 Apr 2025",
-              },
-              {
-                icon: FileText,
-                v: "orange" as const,
-                title: "JEE Main Full Mock 03",
-                sub: "Completed · 05 Apr 2025",
-              },
-              {
-                icon: Sparkles,
-                v: "purple" as const,
-                title: "AI Paper Generated",
-                sub: "Created · 03 Apr 2025",
-              },
-            ].map(({ icon, v, title, sub }, i) => (
-              <div key={i} className="flex items-center gap-3 px-4 py-3">
-                <GlassIcon3D icon={icon} variant={v} size="sm" />
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-slate-900 truncate">
-                    {title}
-                  </p>
-                  <p className="text-[10px] text-slate-400 mt-0.5">{sub}</p>
-                </div>
+            {model.attempts.length === 0 ? (
+              <div className="p-5 text-center text-xs text-slate-500">
+                No completed attempts yet. Submit any mock or practice drill to log activity.
               </div>
-            ))}
+            ) : (
+              model.attempts.slice(0, 4).map((att) => (
+                <div key={att.attemptId} className="flex items-center gap-3 px-4 py-3">
+                  <GlassIcon3D
+                    icon={att.isCustom ? Sparkles : CheckCircle2}
+                    variant={att.isCustom ? "purple" : "emerald"}
+                    size="sm"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-bold text-slate-900 truncate">
+                      {att.testTitle}
+                    </p>
+                    <p className="text-[10px] text-slate-400 mt-0.5">
+                      Score {att.score}/{att.maxMarks} ({att.accuracy}%) ·{" "}
+                      {formatShortDate(att.completedAt)}
+                    </p>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </div>
