@@ -75,7 +75,7 @@ export default function AfmcPage() {
 
                         {/* Infographic Hero Image replacement - Military styled */}
                         <div className="flex-1 w-full max-w-lg lg:max-w-none">
-                            <div className="relative aspect-square sm:aspect-[4/3] rounded-[2rem] bg-gradient-to-br from-[#f2f4e8] to-[#e4e8d3] dark:from-[#2a2e12] dark:to-[#1a1c0b] border border-[#dce0c5] dark:border-[#383e18] overflow-hidden shadow-2xl flex flex-col items-center justify-center p-8">
+                            <div className="relative min-h-[320px] sm:min-h-[360px] h-auto rounded-3xl sm:rounded-[2rem] bg-gradient-to-br from-[#f2f4e8] to-[#e4e8d3] dark:from-[#2a2e12] dark:to-[#1a1c0b] border border-[#dce0c5] dark:border-[#383e18] overflow-hidden shadow-2xl flex flex-col items-center justify-center p-4 sm:p-8">
                                 {/* Decorative background grid */}
                                 <div className="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.03] dark:opacity-10"></div>
 
@@ -146,7 +146,7 @@ export default function AfmcPage() {
                         <p className="text-lg text-slate-600 dark:text-slate-400">After giving your standard NEET UG exam, shortlisted candidates undergo intense screening directly via military protocols.</p>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 max-w-6xl mx-auto">
                         {/* Step 1 */}
                         <div className="bg-white dark:bg-slate-900 p-8 rounded-2xl border border-slate-200 dark:border-slate-800 relative z-0 flex flex-col h-full shadow-sm hover:shadow-md transition-shadow">
                             <div className="absolute -top-5 -left-5 w-12 h-12 bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 font-black text-xl rounded-2xl flex items-center justify-center border-4 border-slate-50 dark:border-slate-950 z-10 shadow-sm">
@@ -274,7 +274,7 @@ export default function AfmcPage() {
                         <h2 className="text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white mb-6 tracking-tight">AFMC Interview & English Check</h2>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 max-w-6xl mx-auto">
                         <div className="bg-white dark:bg-slate-900 p-8 rounded-2xl border border-slate-200 dark:border-slate-800 hover:shadow-xl hover:-translate-y-1 transition-all">
                             <div className="w-12 h-12 rounded-xl bg-orange-100 text-orange-600 dark:bg-orange-900/30 flex items-center justify-center mb-6">
                                 <BookOpen className="w-6 h-6" />

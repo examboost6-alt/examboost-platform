@@ -81,8 +81,8 @@ export default function DashboardPreview() {
                     </div>
 
                     {/* Right Column: Compact Live Telemetry Card */}
-                    <div className="w-full lg:w-[42%] hidden md:flex justify-end">
-                        <div className="relative w-full max-w-[420px] bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 rounded-[20px] p-6 shadow-[0_14px_34px_-14px_rgba(20,43,80,0.12)]">
+                    <div className="w-full lg:w-[42%] hidden md:flex justify-start lg:justify-end">
+                        <div className="relative w-full lg:max-w-[420px] bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 rounded-[20px] p-5 sm:p-6 shadow-[0_14px_34px_-14px_rgba(20,43,80,0.12)]">
                             <div className="flex items-center justify-between mb-5">
                                 <div className="flex items-center gap-2.5">
                                     <span className="w-9 h-9 rounded-[10px] bg-[#E5F3FC] dark:bg-[#164A83]/30 border border-[#164A83]/15 text-[#164A83] dark:text-sky-300 flex items-center justify-center">
@@ -165,7 +165,7 @@ export default function DashboardPreview() {
                         </div>
 
                         {/* Top Stats Grid */}
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5 mb-7">
+                        <div className="grid grid-cols-1 min-[380px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mb-7">
                             {[
                                 {
                                     label: "Overall Score",

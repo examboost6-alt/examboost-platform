@@ -282,7 +282,7 @@ export default function Categories() {
                                     delay: prefersReducedMotion ? 0 : Math.min(idx, 2) * 0.07,
                                     ease: 'easeOut',
                                 }}
-                                className="category-card snap-start shrink-0 w-[84%] sm:w-[calc((100%-20px)/2)] lg:w-[calc((100%-48px)/3)]"
+                                className="category-card snap-start shrink-0 w-[88%] min-[400px]:w-[84%] sm:w-[calc((100%-20px)/2)] lg:w-[calc((100%-48px)/3)]"
                             >
                                 <Link
                                     href={cat.href}
@@ -294,7 +294,7 @@ export default function Categories() {
                                     className="group relative flex flex-col justify-between h-full rounded-[20px] overflow-hidden bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 hover:border-[#164A83]/35 dark:hover:border-sky-400/30 p-3.5 sm:p-4 shadow-[0_8px_26px_-12px_rgba(20,43,80,0.09)] hover:shadow-[0_18px_38px_-14px_rgba(20,43,80,0.16)] hover:-translate-y-1.5 transition-all duration-300"
                                 >
                                     {/* Top Framed Studio Visual Stage */}
-                                    <div className="relative h-[215px] sm:h-[235px] w-full rounded-[14px] overflow-hidden bg-gradient-to-b from-[#E5F3FC] via-[#EDF7FD] to-white dark:from-[#164A83]/25 dark:to-slate-800 border border-[#164A83]/10 dark:border-sky-400/15">
+                                    <div className="relative h-[185px] sm:h-[210px] xl:h-[235px] w-full rounded-[14px] overflow-hidden bg-gradient-to-b from-[#E5F3FC] via-[#EDF7FD] to-white dark:from-[#164A83]/25 dark:to-slate-800 border border-[#164A83]/10 dark:border-sky-400/15">
                                         <Image
                                             src={cat.image}
                                             alt={`${cat.name} - ${cat.categoryLabel}`}

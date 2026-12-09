@@ -40,7 +40,7 @@ export default function SBIClerkPage() {
                             <ShieldCheck className="w-4 h-4" /> Junior Associate Recruitment
                         </div>
 
-                        <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 dark:text-white leading-[1.15] tracking-tight">
+                        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 dark:text-white leading-[1.15] tracking-tight">
                             A Golden Opportunity <br /><span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 to-blue-500 dark:from-cyan-400 dark:to-blue-400">SBI Clerk</span> Mock Tests
                         </h1>
 

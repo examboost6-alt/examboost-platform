@@ -123,7 +123,7 @@ export default function WhyChooseExamBoost() {
                 </div>
 
                 {/* 4 Feature Cards in One Row on Desktop */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 xl:gap-6">
                     {features.map((item, idx) => (
                         <motion.div
                             key={item.title}
@@ -131,7 +131,7 @@ export default function WhyChooseExamBoost() {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ duration: 0.4, delay: idx * 0.06 }}
-                            className="group relative bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 hover:border-[#164A83]/30 dark:hover:border-sky-400/30 rounded-[18px] p-6 sm:p-7 shadow-[0_6px_24px_-10px_rgba(20,43,80,0.08)] hover:shadow-[0_18px_36px_-12px_rgba(20,43,80,0.14)] hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between overflow-hidden"
+                            className="group relative bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 hover:border-[#164A83]/30 dark:hover:border-sky-400/30 rounded-[18px] p-5 sm:p-6 xl:p-7 shadow-[0_6px_24px_-10px_rgba(20,43,80,0.08)] hover:shadow-[0_18px_36px_-12px_rgba(20,43,80,0.14)] hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between overflow-hidden"
                         >
                             {/* Subtle Top Orange Accent Line on Hover */}
                             <div className="absolute inset-x-0 top-0 h-[3px] bg-[#FF7014] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300" />

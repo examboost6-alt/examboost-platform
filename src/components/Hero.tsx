@@ -27,7 +27,7 @@ const examCategories = [
 
 export default function Hero() {
     return (
-        <section className="relative w-full bg-white dark:bg-[#060D1A] overflow-hidden pt-24 sm:pt-28 lg:pt-[116px] pb-12 sm:pb-16 border-b border-slate-200/70 dark:border-slate-800/70">
+        <section className="relative w-full bg-white dark:bg-[#060D1A] overflow-hidden pt-20 sm:pt-24 lg:pt-24 xl:pt-28 pb-10 sm:pb-12 lg:pb-14 border-b border-slate-200/70 dark:border-slate-800/70">
             {/* Subtle Architectural Grid Texture */}
             <div
                 className="absolute inset-0 pointer-events-none z-0 opacity-75 dark:opacity-20"
@@ -81,24 +81,24 @@ export default function Hero() {
 
             <div className="container mx-auto px-4 md:px-6 lg:px-8 max-w-[1320px] relative z-10">
                 {/* Main Two-Column Hero: 48% Left / 52% Right */}
-                <div className="flex flex-col lg:flex-row items-center gap-10 lg:gap-12">
+                <div className="flex flex-col lg:flex-row items-center gap-8 sm:gap-10 lg:gap-8 xl:gap-12">
                     {/* LEFT COLUMN (~48%): Headline, Value Prop, CTAs, Feature Labels */}
-                    <div className="w-full lg:w-[48%] flex flex-col items-start text-left">
+                    <div className="w-full lg:w-[48%] flex flex-col items-start sm:items-center lg:items-start text-left sm:text-center lg:text-left">
                         <motion.div
                             initial={{ opacity: 0, y: 12 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.35 }}
-                            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E5F3FC] dark:bg-[#164A83]/25 border border-[#164A83]/15 dark:border-sky-400/20 text-[#164A83] dark:text-sky-300 text-[11px] font-bold tracking-[0.14em] uppercase mb-5"
+                            className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#E5F3FC] dark:bg-[#164A83]/25 border border-[#164A83]/15 dark:border-sky-400/20 text-[#164A83] dark:text-sky-300 text-[10px] sm:text-[11px] font-bold tracking-[0.08em] sm:tracking-[0.14em] uppercase mb-4 sm:mb-5 max-w-full"
                         >
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#FF7014]" />
-                            YOUR EXAM. YOUR TARGET. YOUR SUCCESS.
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#FF7014] shrink-0" />
+                            <span className="truncate">YOUR EXAM. YOUR TARGET. YOUR SUCCESS.</span>
                         </motion.div>
 
                         <motion.h1
                             initial={{ opacity: 0, y: 14 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.4, delay: 0.05 }}
-                            className="text-[2.25rem] sm:text-5xl lg:text-[3.25rem] xl:text-[3.65rem] font-sans font-extrabold text-[#142B50] dark:text-white leading-[1.1] tracking-[-0.025em] mb-5"
+                            className="text-[1.95rem] min-[380px]:text-[2.25rem] sm:text-5xl lg:text-[2.75rem] xl:text-[3.35rem] 2xl:text-[3.65rem] font-sans font-extrabold text-[#142B50] dark:text-white leading-[1.1] tracking-[-0.025em] mb-4 sm:mb-5"
                         >
                             Prepare <span className="text-[#FF7014]">Smarter.</span>
                             <br />
@@ -111,7 +111,7 @@ export default function Hero() {
                             initial={{ opacity: 0, y: 14 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.4, delay: 0.1 }}
-                            className="text-base sm:text-[1.075rem] text-slate-600 dark:text-slate-300 max-w-[500px] leading-relaxed mb-7 font-medium"
+                            className="text-[15px] sm:text-base xl:text-[1.075rem] text-slate-600 dark:text-slate-300 max-w-[520px] leading-relaxed mb-6 sm:mb-7 font-medium"
                         >
                             Online mock tests, previous year questions and performance analytics to help you prepare smarter for competitive examinations.
                         </motion.p>
@@ -121,11 +121,11 @@ export default function Hero() {
                             initial={{ opacity: 0, y: 14 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.4, delay: 0.15 }}
-                            className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto mb-8"
+                            className="flex flex-col sm:flex-row items-stretch sm:items-center sm:justify-center lg:justify-start gap-3 sm:gap-3.5 w-full sm:w-auto mb-7 sm:mb-8"
                         >
                             <Link
                                 href="/exams"
-                                className="inline-flex items-center justify-center gap-2 bg-[#FF7014] hover:bg-[#E8600A] text-white font-bold text-[15px] px-7 py-3.5 rounded-[12px] shadow-[0_10px_24px_-10px_rgba(255,112,20,0.6)] hover:shadow-[0_14px_28px_-10px_rgba(255,112,20,0.7)] transition-all duration-200 hover:-translate-y-0.5 w-full sm:w-auto"
+                                className="inline-flex items-center justify-center gap-2 bg-[#FF7014] hover:bg-[#E8600A] text-white font-bold text-sm xl:text-[15px] px-6 xl:px-7 py-3.5 rounded-[12px] shadow-[0_10px_24px_-10px_rgba(255,112,20,0.6)] hover:shadow-[0_14px_28px_-10px_rgba(255,112,20,0.7)] transition-all duration-200 hover:-translate-y-0.5 w-full sm:w-auto"
                             >
                                 Explore Test Series
                                 <ChevronRight className="w-4 h-4" />
@@ -133,7 +133,7 @@ export default function Hero() {
 
                             <Link
                                 href="#exam-categories"
-                                className="inline-flex items-center justify-center gap-2 bg-white dark:bg-slate-900 hover:bg-[#E5F3FC] dark:hover:bg-slate-800 text-[#142B50] dark:text-white font-bold text-[15px] px-6 py-3.5 rounded-[12px] border border-slate-200 dark:border-slate-700 hover:border-[#164A83]/35 transition-all duration-200 w-full sm:w-auto"
+                                className="inline-flex items-center justify-center gap-2 bg-white dark:bg-slate-900 hover:bg-[#E5F3FC] dark:hover:bg-slate-800 text-[#142B50] dark:text-white font-bold text-sm xl:text-[15px] px-5 xl:px-6 py-3.5 rounded-[12px] border border-slate-200 dark:border-slate-700 hover:border-[#164A83]/35 transition-all duration-200 w-full sm:w-auto"
                             >
                                 Explore Exams
                             </Link>
@@ -144,7 +144,7 @@ export default function Hero() {
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             transition={{ duration: 0.45, delay: 0.2 }}
-                            className="flex flex-wrap items-center gap-x-4 xl:gap-x-5 gap-y-2.5 pt-5 border-t border-slate-200/80 dark:border-slate-800 w-full"
+                            className="flex flex-wrap items-center sm:justify-center lg:justify-start gap-x-3.5 xl:gap-x-5 gap-y-2.5 pt-4 sm:pt-5 border-t border-slate-200/80 dark:border-slate-800 w-full"
                         >
                             <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#142B50] dark:text-slate-300 whitespace-nowrap">
                                 <span className="w-6 h-6 rounded-[8px] bg-[#E5F3FC] dark:bg-[#164A83]/30 text-[#164A83] dark:text-sky-300 flex items-center justify-center shrink-0">
@@ -174,18 +174,18 @@ export default function Hero() {
                         initial={{ opacity: 0, y: 18 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.45, delay: 0.12 }}
-                        className="w-full lg:w-[52%] relative pt-4 sm:pt-6 pb-2 lg:px-4"
+                        className="w-full lg:w-[52%] relative pt-2 sm:pt-4 pb-2 lg:px-2 xl:px-4"
                     >
                         {/* Studio Stage with Soft Sky-Blue Backdrop & Grounded Desk Line */}
-                        <div className="relative mx-auto max-w-[580px] flex items-end justify-center pt-4 sm:pt-6">
+                        <div className="relative mx-auto max-w-[420px] sm:max-w-[500px] lg:max-w-[490px] xl:max-w-[580px] flex items-end justify-center pt-4 sm:pt-6">
                             {/* Soft curved sky-blue backdrop behind student */}
                             <div
-                                className="absolute inset-x-4 sm:inset-x-8 bottom-0 top-6 sm:top-8 rounded-t-[160px] rounded-b-[22px] bg-gradient-to-b from-[#E5F3FC] via-[#EDF7FD] to-white dark:from-[#164A83]/25 dark:via-[#164A83]/15 dark:to-slate-900/40 border border-[#164A83]/10 dark:border-sky-400/15 -z-10"
+                                className="absolute inset-x-3 sm:inset-x-8 bottom-0 top-5 sm:top-8 rounded-t-[120px] sm:rounded-t-[160px] rounded-b-[22px] bg-gradient-to-b from-[#E5F3FC] via-[#EDF7FD] to-white dark:from-[#164A83]/25 dark:via-[#164A83]/15 dark:to-slate-900/40 border border-[#164A83]/10 dark:border-sky-400/15 -z-10"
                             />
 
                             {/* Sticker 1: Looped Curly Arrow (Left of Student) */}
                             <svg
-                                className="absolute left-1 sm:left-3 top-14 sm:top-16 w-16 h-16 sm:w-24 sm:h-24 text-[#142B50] dark:text-slate-200 pointer-events-none select-none z-20"
+                                className="absolute left-0 sm:left-3 top-12 sm:top-16 w-12 h-12 min-[380px]:w-15 min-[380px]:h-15 sm:w-22 sm:h-22 xl:w-24 xl:h-24 text-[#142B50] dark:text-slate-200 pointer-events-none select-none z-20"
                                 viewBox="0 0 120 110"
                                 fill="none"
                                 aria-hidden="true"
@@ -208,7 +208,7 @@ export default function Hero() {
 
                             {/* Sticker 2: "Onwards & Upwards" Die-Cut Sticker with Orbit Star (Right of Student) */}
                             <div
-                                className="absolute right-1 sm:right-2 top-8 sm:top-10 pointer-events-none select-none z-20 -rotate-12"
+                                className="absolute right-0 sm:right-2 top-4 sm:top-9 pointer-events-none select-none z-20 -rotate-12 scale-[0.82] min-[380px]:scale-90 sm:scale-100 origin-top-right"
                                 aria-hidden="true"
                             >
                                 <div className="relative flex items-center justify-center px-3 py-2 sm:px-4 sm:py-2.5">
@@ -267,33 +267,33 @@ export default function Hero() {
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.45, delay: 0.25 }}
-                    className="mt-12 sm:mt-16 pt-8 border-t border-slate-200/80 dark:border-slate-800/80 scroll-mt-24"
+                    className="mt-9 sm:mt-12 lg:mt-11 xl:mt-14 pt-6 sm:pt-7 border-t border-slate-200/80 dark:border-slate-800/80 scroll-mt-24"
                 >
-                    <div className="flex items-center justify-between gap-4 mb-4">
-                        <span className="text-xs font-bold uppercase tracking-[0.12em] text-[#164A83] dark:text-sky-300">
+                    <div className="flex items-center justify-between gap-3 mb-4">
+                        <span className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.1em] sm:tracking-[0.12em] text-[#164A83] dark:text-sky-300">
                             Popular Exam Categories
                         </span>
                         <Link
                             href="/exams"
-                            className="inline-flex items-center gap-1 text-xs font-bold text-[#142B50] dark:text-slate-300 hover:text-[#FF7014] transition-colors"
+                            className="inline-flex items-center gap-1 text-xs font-bold text-[#142B50] dark:text-slate-300 hover:text-[#FF7014] transition-colors shrink-0"
                         >
                             View All Exams <ChevronRight className="w-3.5 h-3.5" />
                         </Link>
                     </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                    <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-3">
                         {examCategories.map((cat) => {
                             const Icon = cat.icon;
                             return (
                                 <Link
                                     key={cat.name}
                                     href={cat.href}
-                                    className="group bg-white dark:bg-slate-900/90 hover:bg-[#E5F3FC] dark:hover:bg-[#164A83]/25 border border-slate-200/90 dark:border-slate-800 hover:border-[#164A83]/30 dark:hover:border-sky-400/30 rounded-[14px] px-2.5 sm:px-3.5 py-3 flex items-center gap-2 sm:gap-3 transition-all duration-200 shadow-[0_2px_10px_-4px_rgba(20,43,80,0.05)] hover:-translate-y-0.5"
+                                    className="group bg-white dark:bg-slate-900/90 hover:bg-[#E5F3FC] dark:hover:bg-[#164A83]/25 border border-slate-200/90 dark:border-slate-800 hover:border-[#164A83]/30 dark:hover:border-sky-400/30 rounded-[14px] px-3 sm:px-3.5 py-3 flex items-center gap-2.5 sm:gap-3 transition-all duration-200 shadow-[0_2px_10px_-4px_rgba(20,43,80,0.05)] hover:-translate-y-0.5 min-w-0"
                                 >
                                     <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-[10px] bg-[#E5F3FC] dark:bg-[#164A83]/30 group-hover:bg-white dark:group-hover:bg-slate-900 text-[#164A83] dark:text-sky-300 flex items-center justify-center shrink-0 transition-colors">
                                         <Icon className="w-4 h-4" />
                                     </div>
-                                    <span className="text-[11px] sm:text-[13px] font-bold text-[#142B50] dark:text-white leading-tight">
+                                    <span className="text-xs sm:text-[13px] font-bold text-[#142B50] dark:text-white leading-tight truncate">
                                         {cat.name}
                                     </span>
                                 </Link>

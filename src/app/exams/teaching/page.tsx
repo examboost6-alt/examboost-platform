@@ -111,7 +111,7 @@ export default function TeachingExamsPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="text-5xl sm:text-6xl md:text-[5.5rem] font-black font-serif text-slate-900 dark:text-white leading-[1.1] mb-8 tracking-tighter relative z-10"
+            className="text-3xl sm:text-5xl lg:text-6xl font-black font-serif text-slate-900 dark:text-white leading-[1.1] mb-8 tracking-tighter relative z-10"
             >
             Shape the Future. <br className="hidden md:block" />
             <div className="mt-4 sm:mt-6 flex flex-col items-center justify-center">
@@ -145,10 +145,10 @@ export default function TeachingExamsPage() {
             transition={{ delay: 0.3 }}
             className="flex flex-col sm:flex-row gap-4 relative z-10 w-full sm:w-auto px-4"
             >
-            <Link href="#teaching-series" className="px-10 py-5 w-full sm:w-auto rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-teal-500 dark:text-slate-900 dark:hover:bg-teal-400 text-white font-black text-lg transition-transform flex items-center justify-center gap-3 shadow-[4px_4px_0px_#047857] dark:shadow-[4px_4px_0px_#10B981] active:translate-y-1 active:translate-x-1 active:shadow-none hover:-translate-y-1">
+            <Link href="#teaching-series" className="px-6 sm:px-9 py-4 sm:py-4.5 w-full sm:w-auto rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-teal-500 dark:text-slate-900 dark:hover:bg-teal-400 text-white font-black text-lg transition-transform flex items-center justify-center gap-3 shadow-[4px_4px_0px_#047857] dark:shadow-[4px_4px_0px_#10B981] active:translate-y-1 active:translate-x-1 active:shadow-none hover:-translate-y-1">
                 Explore Elite Pass <ArrowRight className="w-5 h-5" />
             </Link>
-            <button className="px-10 py-5 w-full sm:w-auto rounded-xl bg-white dark:bg-[#030d08] border-2 border-slate-300 dark:border-emerald-800 text-slate-800 dark:text-emerald-100 font-black text-lg hover:border-emerald-500 hover:text-emerald-700 dark:hover:border-teal-500 dark:hover:text-teal-400 transition-all flex items-center justify-center shadow-sm">
+            <button className="px-6 sm:px-9 py-4 sm:py-4.5 w-full sm:w-auto rounded-xl bg-white dark:bg-[#030d08] border-2 border-slate-300 dark:border-emerald-800 text-slate-800 dark:text-emerald-100 font-black text-lg hover:border-emerald-500 hover:text-emerald-700 dark:hover:border-teal-500 dark:hover:text-teal-400 transition-all flex items-center justify-center shadow-sm">
                 Take Diagnostic Mock
             </button>
             </motion.div>
@@ -225,7 +225,7 @@ export default function TeachingExamsPage() {
              </div>
              
              {/* Floating Authority Badge */}
-             <div className="absolute top-10 -left-4 lg:-left-12 bg-white dark:bg-[#051f14] p-4 lg:p-5 rounded-2xl shadow-xl flex items-center gap-4 border-[2px] border-slate-200 dark:border-emerald-800 z-20">
+             <div className="absolute top-10 left-2 sm:left-0 xl:-left-8 bg-white dark:bg-[#051f14] p-4 lg:p-5 rounded-2xl shadow-xl flex items-center gap-4 border-[2px] border-slate-200 dark:border-emerald-800 z-20">
                 <div className="w-12 h-12 bg-emerald-100 dark:bg-emerald-900/50 rounded-xl flex items-center justify-center text-emerald-600 dark:text-teal-400">
                     <Lightbulb className="w-6 h-6" />
                 </div>
@@ -285,7 +285,7 @@ export default function TeachingExamsPage() {
                </ul>
             </div>
 
-            <div className="flex-1 w-full max-w-lg aspect-square relative flex items-center justify-center">
+            <div className="flex-1 w-full max-w-lg relative flex items-center justify-center py-2">
                 {/* Tech Dashboard Window */}
                 <motion.div 
                   initial={{ x: 50, opacity: 0 }}
@@ -391,7 +391,7 @@ export default function TeachingExamsPage() {
       {/* 5. Free Mock Tests - HUGE SECOND AI IMAGE SECTION! */}
       <section className="py-24 bg-white dark:bg-[#030d08] border-y-[1.5px] border-slate-200 dark:border-emerald-900/50">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="bg-slate-900 dark:bg-slate-100 border-[3px] border-slate-800 dark:border-slate-300 rounded-[3rem] p-10 md:p-16 text-white dark:text-slate-900 relative overflow-hidden flex flex-col xl:flex-row gap-16 lg:gap-10 items-center shadow-sm">
+          <div className="bg-slate-900 dark:bg-slate-100 border-[3px] border-slate-800 dark:border-slate-300 rounded-3xl sm:rounded-[2.5rem] p-6 sm:p-10 lg:p-14 text-white dark:text-slate-900 relative overflow-hidden flex flex-col xl:flex-row gap-16 lg:gap-10 items-center shadow-sm">
             
             {/* Minimal Grid BG */}
             <div className="absolute inset-0 z-0 opacity-10 pointer-events-none" style={{ backgroundImage: 'linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
@@ -441,7 +441,7 @@ export default function TeachingExamsPage() {
           <h2 className="text-4xl md:text-[3.5rem] font-black font-serif text-slate-900 dark:text-white mb-6">Inspiring Educators.</h2>
           <p className="text-xl text-slate-600 dark:text-slate-400 font-medium max-w-2xl mx-auto">Join thousands who bypassed the overwhelming syllabus, cracked Child Psychology loops, and scored 125+ margins.</p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
           {reviews.map((r, i) => (
             <div key={i} className="bg-white dark:bg-[#030d08] border-[2px] border-slate-200 dark:border-emerald-900/40 p-8 rounded-[2rem] flex flex-col gap-8 hover:-translate-y-2 hover:border-emerald-500 transition-all duration-300 relative">
               <div className="absolute top-8 right-8 text-slate-200 dark:text-slate-800">

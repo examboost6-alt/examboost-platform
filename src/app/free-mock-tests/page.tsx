@@ -34,7 +34,7 @@ export default function FreeMockTestsPage() {
             
             {/* 1. Ultra Premium Hero Section (Flat Modern Orange/Black) */}
             {/* 1. Website-Aligned Professional Flat Modern Hero Section */}
-            <section className="relative pt-24 pb-24 w-full min-h-[90vh] bg-white dark:bg-[#06040A] overflow-hidden flex flex-col items-center border-b-[2px] border-slate-200 dark:border-orange-900/40">
+            <section className="relative pt-14 pb-16 sm:pt-20 sm:pb-24 w-full bg-white dark:bg-[#06040A] overflow-hidden flex flex-col items-center border-b-[2px] border-slate-200 dark:border-orange-900/40">
                 
                 {/* Advanced Flat Decorative Elements (Consistent with website) */}
                 <div className="absolute top-20 left-10 md:left-24 w-12 h-32 bg-orange-100/50 dark:bg-orange-900/30 rounded-full hidden md:flex border-[2px] border-orange-200 dark:border-orange-800"></div>
@@ -46,13 +46,13 @@ export default function FreeMockTestsPage() {
                 <div className="absolute inset-0 z-0 opacity-[0.03] dark:opacity-[0.05] pointer-events-none" style={{ backgroundImage: 'radial-gradient(#1e293b 2px, transparent 2px)', backgroundSize: '30px 30px' }}></div>
                 <div className="absolute top-1/4 left-1/4 w-[30rem] h-[30rem] bg-orange-400/10 dark:bg-orange-600/10 rounded-full blur-[100px] pointer-events-none -z-10"></div>
                 
-                <div className="max-w-7xl mx-auto px-6 relative z-10 flex flex-col items-center text-center mt-8 md:mt-12 w-full">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10 flex flex-col items-center text-center mt-4 md:mt-10 w-full">
                     <motion.div 
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="inline-flex items-center gap-3 px-6 py-2 rounded-full bg-orange-50 dark:bg-orange-950/80 text-orange-800 dark:text-orange-300 text-sm font-black tracking-widest uppercase mb-10 border-[2px] border-orange-200 dark:border-orange-800 shadow-sm"
+                        className="inline-flex items-center gap-2.5 px-4 sm:px-6 py-2 rounded-full bg-orange-50 dark:bg-orange-950/80 text-orange-800 dark:text-orange-300 text-xs sm:text-sm font-black tracking-widest uppercase mb-6 sm:mb-8 border-[2px] border-orange-200 dark:border-orange-800 shadow-sm"
                     >
-                        <ShieldCheck className="w-5 h-5 text-orange-600 dark:text-orange-400" />
+                        <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-orange-600 dark:text-orange-400 shrink-0" />
                         <span>The Ultimate Diagnostic Hub</span>
                     </motion.div>
                     
@@ -60,10 +60,10 @@ export default function FreeMockTestsPage() {
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ delay: 0.1, duration: 0.5 }}
-                        className="text-5xl sm:text-6xl md:text-[5.5rem] font-black font-serif text-slate-900 dark:text-white leading-[1.05] mb-8 tracking-tighter"
+                        className="text-3xl sm:text-5xl md:text-6xl lg:text-[4.5rem] font-black font-serif text-slate-900 dark:text-white leading-[1.08] mb-6 sm:mb-8 tracking-tighter"
                     >
                         Diagnose Before You <br className="hidden md:block"/>
-                        <span className="relative inline-block mx-1 text-orange-600 dark:text-orange-500 mt-2 md:mt-4">
+                        <span className="relative inline-block mx-1 text-orange-600 dark:text-orange-500 mt-1 md:mt-3">
                             Commit.
                             <svg className="absolute -bottom-1 md:-bottom-2 left-0 w-full h-3 md:h-4 text-orange-600/30 dark:text-orange-500/30" viewBox="0 0 100 20" preserveAspectRatio="none">
                                 <path fill="none" stroke="currentColor" strokeWidth="12" strokeLinecap="square" d="M0,10 L100,10" />
@@ -75,7 +75,7 @@ export default function FreeMockTestsPage() {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.2 }}
-                        className="text-lg md:text-2xl text-slate-600 dark:text-slate-400 max-w-3xl mb-12 font-medium leading-relaxed"
+                        className="text-base sm:text-lg md:text-xl text-slate-600 dark:text-slate-400 max-w-3xl mb-8 sm:mb-10 font-medium leading-relaxed"
                     >
                         Every core test series on our platform offers its first diagnostic mock completely free. Analyze and evaluate the precision of our engine simulation.
                     </motion.p>
@@ -84,51 +84,46 @@ export default function FreeMockTestsPage() {
                     <div className="absolute right-[5%] top-[15%] hidden xl:block w-px h-32 bg-gradient-to-b from-transparent via-orange-300 dark:via-orange-700 to-transparent"></div>
                     <div className="absolute left-[5%] top-[40%] hidden xl:block w-32 h-px bg-gradient-to-r from-transparent via-amber-300 dark:via-amber-700 to-transparent"></div>
 
-                    {/* Highly Professional Display Element (Organic Liquid Shape) */}
+                    {/* Highly Professional Display Element */}
                     <motion.div 
                         initial={{ opacity: 0, y: 40 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.4, duration: 0.8 }}
-                        className="w-full max-w-5xl mt-12 relative group"
+                        className="w-full max-w-5xl mt-4 sm:mt-8 relative group px-1 sm:px-4"
                     >
-                        {/* Liquid Morphing Decorative Underlay (Flat Modern Style) */}
+                        {/* Liquid Morphing Decorative Underlay (Hidden on small phones so it never overflows) */}
                         <div 
-                            className="absolute top-2 -right-4 md:top-8 md:-right-8 w-full h-full border-[3px] border-amber-300 dark:border-orange-500/60 z-0 transition-transform duration-700 group-hover:translate-x-4 group-hover:-translate-y-2 shadow-sm"
+                            className="hidden md:block absolute top-4 right-0 w-[calc(100%-2rem)] h-full border-[3px] border-amber-300 dark:border-orange-500/60 z-0 transition-transform duration-700 group-hover:translate-x-2 group-hover:-translate-y-2 shadow-sm"
                             style={{ borderRadius: '60% 40% 30% 70% / 60% 30% 70% 40%' }}
                         ></div>
-                        <div 
-                            className="absolute -bottom-4 -left-2 md:-bottom-8 md:-left-8 w-full h-full bg-orange-100 dark:bg-orange-900/30 z-0 hidden sm:block transition-transform duration-700 group-hover:-translate-x-4 group-hover:translate-y-2 border border-orange-200 dark:border-orange-800 backdrop-blur-sm"
-                            style={{ borderRadius: '30% 70% 70% 30% / 30% 30% 70% 70%' }}
-                        ></div>
 
-                        {/* Liquid Organic Image Container */}
+                        {/* Responsive Image Container */}
                         <div 
-                            className="relative z-10 w-full aspect-[21/9] border-[4px] border-slate-900 dark:border-white overflow-hidden shadow-2xl bg-slate-900 flex items-center justify-center p-1.5 focus-within:ring-0 transition-all duration-[1.5s] ease-in-out"
-                            style={{ borderRadius: '70% 30% 64% 36% / 46% 62% 38% 54%' }}
+                            className="relative z-10 w-full aspect-[16/10] sm:aspect-[21/9] rounded-3xl sm:rounded-[3rem] border-[3px] sm:border-[4px] border-slate-900 dark:border-white overflow-hidden shadow-2xl bg-slate-900 flex items-center justify-center p-1 sm:p-1.5 transition-all duration-700 ease-in-out"
                         >
                             <img 
                                 src="/free_mock_diagnostic.png" 
                                 alt="Advanced Diagnostics Dashboard" 
-                                className="w-full h-full object-cover transition-transform duration-[1.5s] ease-out group-hover:scale-110"
+                                className="w-full h-full object-cover rounded-[1.3rem] sm:rounded-[2.6rem] transition-transform duration-[1.5s] ease-out group-hover:scale-105"
                             />
                             
                             {/* Hover Overlay Gradient */}
                             <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                             
                             {/* Action Button inside image */}
-                            <Link href="#trial-grid" className="absolute bottom-12 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-all duration-500 translate-y-6 group-hover:translate-y-0 text-white font-black bg-orange-600 hover:bg-orange-500 px-10 py-5 rounded-full shadow-[0_10px_40px_rgba(234,88,12,0.6)] border-2 border-orange-400 flex items-center gap-3 w-max active:scale-95">
-                                Select A Diagnostic <ChevronRight className="w-6 h-6" />
+                            <Link href="#trial-grid" className="absolute bottom-6 sm:bottom-10 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-all duration-500 translate-y-4 group-hover:translate-y-0 text-white font-black bg-orange-600 hover:bg-orange-500 px-6 sm:px-9 py-3 sm:py-4 rounded-full shadow-[0_10px_40px_rgba(234,88,12,0.6)] border-2 border-orange-400 flex items-center gap-2 text-sm sm:text-base w-max active:scale-95">
+                                Select A Diagnostic <ChevronRight className="w-5 h-5" />
                             </Link>
                         </div>
                         
-                        {/* Floating Professional Stat Card */}
-                        <div className="absolute -left-2 md:-left-12 top-20 bg-white dark:bg-[#0A0711] p-5 md:p-6 rounded-[2rem] border-[3px] border-slate-200 dark:border-orange-900/50 flex items-center gap-5 shadow-[0_20px_40px_rgba(0,0,0,0.1)] z-20 transition-transform duration-500 group-hover:-translate-y-4">
-                            <div className="w-14 h-14 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center rounded-2xl border-2 border-emerald-200 dark:border-emerald-800">
-                                <PieChart className="w-7 h-7" />
+                        {/* Floating Professional Stat Card (Stacks cleanly below image on mobile so it never hides image) */}
+                        <div className="mt-4 sm:mt-0 sm:absolute sm:left-4 lg:-left-4 sm:top-6 bg-white dark:bg-[#0A0711] p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl border-2 border-slate-200 dark:border-orange-900/50 flex items-center gap-3.5 sm:gap-4 shadow-[0_16px_32px_rgba(0,0,0,0.1)] z-20 transition-transform duration-500 sm:group-hover:-translate-y-2 w-full sm:w-auto justify-center sm:justify-start">
+                            <div className="w-11 h-11 sm:w-12 sm:h-12 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center rounded-xl border border-emerald-200 dark:border-emerald-800 shrink-0">
+                                <PieChart className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="text-left">
-                                <p className="text-xs font-black text-slate-500 uppercase tracking-widest pl-1 mb-1">CBT Architecture</p>
-                                <p className="font-black font-serif text-slate-900 dark:text-white text-xl">100% Replication</p>
+                                <p className="text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-widest mb-0.5">CBT Architecture</p>
+                                <p className="font-black font-serif text-slate-900 dark:text-white text-base sm:text-lg">100% Replication</p>
                             </div>
                         </div>
                     </motion.div>
@@ -155,26 +150,26 @@ export default function FreeMockTestsPage() {
             </section>
 
             {/* 2. Interactive Test Library Grid */}
-            <section id="trial-grid" className="py-24 md:py-32 bg-[#F8FAFC] dark:bg-[#06040A] scroll-mt-20">
-                <div className="max-w-7xl mx-auto px-6">
-                    <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
+            <section id="trial-grid" className="py-16 sm:py-24 md:py-28 bg-[#F8FAFC] dark:bg-[#06040A] scroll-mt-20">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6">
+                    <div className="flex flex-col md:flex-row justify-between md:items-end mb-10 sm:mb-14 gap-6">
                         <div>
-                            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-100 dark:bg-orange-900/30 text-orange-800 dark:text-amber-400 text-sm font-black tracking-widest uppercase mb-6 border border-amber-300 dark:border-orange-800/50">
+                            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-100 dark:bg-orange-900/30 text-orange-800 dark:text-amber-400 text-xs sm:text-sm font-black tracking-widest uppercase mb-4 sm:mb-6 border border-amber-300 dark:border-orange-800/50">
                                 <LayoutGrid className="w-4 h-4" />
                                 <span>Complete Directory</span>
                             </div>
-                            <h2 className="text-4xl md:text-[3rem] font-black font-serif text-slate-900 dark:text-white leading-tight">Pick Your Free Diagnostic.</h2>
-                            <p className="text-xl text-slate-600 dark:text-slate-400 font-medium mt-4">Browse and attempt the First Mock Test from any premium series instantly.</p>
+                            <h2 className="text-3xl sm:text-4xl md:text-[3rem] font-black font-serif text-slate-900 dark:text-white leading-tight">Pick Your Free Diagnostic.</h2>
+                            <p className="text-base sm:text-lg md:text-xl text-slate-600 dark:text-slate-400 font-medium mt-3">Browse and attempt the First Mock Test from any premium series instantly.</p>
                         </div>
                     </div>
 
                     {/* Highly Styled Premium Filter Tabs */}
-                    <div className="flex flex-nowrap overflow-x-auto pb-6 mb-8 gap-4 no-scrollbar items-center">
+                    <div className="flex flex-nowrap overflow-x-auto pb-4 mb-6 sm:mb-8 gap-2.5 sm:gap-3.5 no-scrollbar items-center">
                         {categories.map((cat, idx) => (
                             <button 
                                 key={idx}
                                 onClick={() => setActiveTab(cat)}
-                                className={`whitespace-nowrap px-8 py-4 rounded-full font-black text-sm uppercase tracking-widest transition-all flex items-center gap-2 select-none border-2 shrink-0 ${
+                                className={`whitespace-nowrap px-4 sm:px-6 py-2.5 sm:py-3.5 rounded-full font-black text-xs sm:text-sm uppercase tracking-wider transition-all flex items-center gap-2 select-none border-2 shrink-0 ${
                                     activeTab === cat 
                                     ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-[0_4px_20px_rgba(0,0,0,0.2)] dark:shadow-[0_4px_20px_rgba(255,255,255,0.2)]' 
                                     : 'bg-white dark:bg-[#0f0914] text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:border-orange-400 hover:text-orange-600 dark:hover:border-orange-500 dark:hover:text-orange-400 shadow-sm'
@@ -187,7 +182,7 @@ export default function FreeMockTestsPage() {
                     </div>
 
                     {/* The Free Mock Flat Modern Cards */}
-                    <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
                         <AnimatePresence mode='popLayout'>
                             {filteredTests.map((test) => (
                                 <motion.div 
@@ -246,25 +241,25 @@ export default function FreeMockTestsPage() {
             </section>
 
             {/* 3. Value Proposition Section (Monochrome Flat Boxes) */}
-            <section className="py-24 max-w-7xl mx-auto px-6">
-                <div className="text-center mb-20 relative">
-                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-300 text-sm font-black tracking-widest uppercase mb-6 border border-slate-200 dark:border-slate-700 shadow-sm">
+            <section className="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6">
+                <div className="text-center mb-12 sm:mb-16 relative">
+                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-300 text-xs sm:text-sm font-black tracking-widest uppercase mb-5 border border-slate-200 dark:border-slate-700 shadow-sm">
                         <PieChart className="w-4 h-4" />
                         <span>Why evaluate?</span>
                     </div>
-                    <h2 className="text-4xl md:text-[3.5rem] leading-tight font-black font-serif text-slate-900 dark:text-white mb-6">More Than Just a Free Try.</h2>
-                    <p className="text-xl text-slate-600 dark:text-slate-400 font-medium max-w-2xl mx-auto">
+                    <h2 className="text-3xl sm:text-4xl md:text-5xl leading-tight font-black font-serif text-slate-900 dark:text-white mb-4 sm:mb-6">More Than Just a Free Try.</h2>
+                    <p className="text-base sm:text-lg md:text-xl text-slate-600 dark:text-slate-400 font-medium max-w-2xl mx-auto">
                         Every free attempt unlocks the exact same high-end analytics and detailed diagnostic reports as our paid dashboards. 
                     </p>
                 </div>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 border-[2px] border-slate-200 dark:border-slate-800 rounded-[2rem] p-6 bg-white dark:bg-[#0A0711] shadow-sm">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 border-[2px] border-slate-200 dark:border-slate-800 rounded-3xl sm:rounded-[2rem] p-4 sm:p-6 bg-white dark:bg-[#0A0711] shadow-sm">
                     {[
                         { icon: Award, title: "All India Ranking", desc: "See exactly where you stand against thousands of active serious aspirants instantly after submitting." },
                         { icon: Activity, title: "Actionable Analytics", desc: "We track exactly how many extra seconds you wasted on negatively marked questions so you can fix pacing." },
                         { icon: BookOpen, title: "Deep Solutions", desc: "Every tricky quant equation and logical trap comes fully solved with shortcut alternatives." }
                     ].map((feat, i) => (
-                        <div key={i} className="bg-[#F8FAFC] dark:bg-[#110B1A] border-[2px] border-slate-200 dark:border-slate-800/80 p-8 rounded-2xl hover:bg-orange-600 hover:text-white dark:hover:bg-amber-500 dark:hover:text-slate-900 transition-colors group">
+                        <div key={i} className="bg-[#F8FAFC] dark:bg-[#110B1A] border-[2px] border-slate-200 dark:border-slate-800/80 p-5 sm:p-7 rounded-2xl hover:bg-orange-600 hover:text-white dark:hover:bg-amber-500 dark:hover:text-slate-900 transition-colors group">
                             <div className="w-14 h-14 bg-white dark:bg-[#1C132B] border-2 border-slate-200 dark:border-slate-800/50 rounded-xl flex items-center justify-center text-orange-600 dark:text-amber-500 mb-6 group-hover:border-transparent group-hover:bg-orange-800 group-hover:text-orange-200 dark:group-hover:bg-amber-900 dark:group-hover:text-amber-100 transition-colors">
                                 <feat.icon className="w-7 h-7" />
                             </div>
@@ -278,18 +273,18 @@ export default function FreeMockTestsPage() {
             </section>
 
             {/* 4. Student Reviews */}
-            <section className="py-24 max-w-7xl mx-auto px-6">
-                <div className="text-center mb-16 relative">
-                    <h2 className="text-4xl md:text-[3.5rem] font-black font-serif text-slate-900 dark:text-white mb-6">Proven by Toppers.</h2>
-                    <p className="text-xl text-slate-600 dark:text-slate-400 font-medium max-w-2xl mx-auto">Thousands analyzed their weak points through our free diagnostics and cleared their target exams.</p>
+            <section className="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6">
+                <div className="text-center mb-12 sm:mb-16 relative">
+                    <h2 className="text-3xl sm:text-4xl md:text-5xl font-black font-serif text-slate-900 dark:text-white mb-4 sm:mb-6">Proven by Toppers.</h2>
+                    <p className="text-base sm:text-lg md:text-xl text-slate-600 dark:text-slate-400 font-medium max-w-2xl mx-auto">Thousands analyzed their weak points through our free diagnostics and cleared their target exams.</p>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
                     {[
                         { name: "Rahul S.", exam: "SSC CGL AIR 45", text: "I started with the Free Tier 1 diagnostic mock. The interface was so identical to TCS iON that it removed my exam phobia instantly." },
                         { name: "Meena K.", exam: "SBI PO Selected", text: "The free quant speed test showed me that I was taking 2 minutes per DI question. The analytics dashboard is an absolute eye-opener!" },
                         { name: "Ankit Y.", exam: "JEE Main 99.8%ile", text: "Most platforms give simple questions in free tests to trap you. ExamBoost gave an insane Rotational Mechanics paper for free. Pure respect." }
                     ].map((r, i) => (
-                        <div key={i} className="bg-white dark:bg-[#0A0711] border-[2px] border-slate-200 dark:border-orange-900/40 p-8 rounded-[2rem] flex flex-col gap-8 hover:-translate-y-2 hover:border-orange-500 transition-all duration-300 relative">
+                        <div key={i} className="bg-white dark:bg-[#0A0711] border-[2px] border-slate-200 dark:border-orange-900/40 p-6 sm:p-8 rounded-3xl sm:rounded-[2rem] flex flex-col gap-6 hover:-translate-y-2 hover:border-orange-500 transition-all duration-300 relative">
                             <div className="absolute top-8 right-8 text-slate-200 dark:text-slate-800">
                                 <Quote className="w-10 h-10 fill-current" />
                             </div>

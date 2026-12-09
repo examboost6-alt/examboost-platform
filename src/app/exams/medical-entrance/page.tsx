@@ -121,7 +121,7 @@ export default function MedicalEntrancePage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="text-5xl sm:text-6xl md:text-[5.5rem] font-black font-serif text-slate-900 dark:text-white leading-[1.05] mb-8 tracking-tighter"
+            className="text-3xl sm:text-5xl lg:text-6xl font-black font-serif text-slate-900 dark:text-white leading-[1.05] mb-8 tracking-tighter"
             >
             Secure Your <br className="hidden md:block" />
             <span className="text-[#14B8A6] relative inline-block">
@@ -148,10 +148,10 @@ export default function MedicalEntrancePage() {
             transition={{ delay: 0.3 }}
             className="flex flex-col sm:flex-row gap-4 relative z-10 w-full sm:w-auto px-4"
             >
-            <Link href="#medical-series" className="px-10 py-5 w-full sm:w-auto rounded-xl bg-[#14B8A6] hover:bg-[#0f766e] text-white font-black text-lg transition-colors flex items-center justify-center gap-3">
+            <Link href="#medical-series" className="px-6 sm:px-9 py-4 sm:py-4.5 w-full sm:w-auto rounded-xl bg-[#14B8A6] hover:bg-[#0f766e] text-white font-black text-lg transition-colors flex items-center justify-center gap-3">
                 Explore Series <ArrowRight className="w-5 h-5" />
             </Link>
-            <button className="px-10 py-5 w-full sm:w-auto rounded-xl bg-transparent border-[3px] border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 font-black text-lg hover:border-[#14B8A6] hover:text-[#14B8A6] transition-colors flex items-center justify-center gap-3">
+            <button className="px-6 sm:px-9 py-4 sm:py-4.5 w-full sm:w-auto rounded-xl bg-transparent border-[3px] border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 font-black text-lg hover:border-[#14B8A6] hover:text-[#14B8A6] transition-colors flex items-center justify-center gap-3">
                 Attempt Diagnostic Test <HeartPulse className="w-5 h-5" />
             </button>
             </motion.div>
@@ -179,7 +179,7 @@ export default function MedicalEntrancePage() {
         <div className="max-w-7xl mx-auto px-6 relative z-10 flex flex-col md:flex-row items-center gap-16 lg:gap-24">
           
           <div className="flex-[1.2] w-full items-center text-center md:text-left order-2 md:order-1">
-            <h2 className="text-4xl md:text-5xl lg:text-6xl font-black font-serif text-slate-900 dark:text-white mb-6 leading-[1.1] tracking-tight">Vetted by <br/><span className="text-[#14B8A6]">Top Medical</span> Faculty.</h2>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black font-serif text-slate-900 dark:text-white mb-6 leading-[1.1] tracking-tight">Vetted by <br/><span className="text-[#14B8A6]">Top Medical</span> Faculty.</h2>
             <p className="text-xl text-slate-600 dark:text-slate-400 font-medium mb-10 leading-relaxed max-w-xl mx-auto md:mx-0">
                Every paper is rigorously screened by a board of seasoned doctors and elite biology educators to ensure zero ambiguity and perfect syllabus correlation.
             </p>
@@ -296,7 +296,7 @@ export default function MedicalEntrancePage() {
                   <Activity className="w-5 h-5" />
                   <span>Clinical Precision</span>
                </div>
-               <h2 className="text-4xl md:text-6xl font-black font-serif text-slate-900 dark:text-white mb-8 leading-[1.1] tracking-tight">
+               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black font-serif text-slate-900 dark:text-white mb-8 leading-[1.1] tracking-tight">
                   Autopsy of Your <br/> Performance.
                </h2>
                <p className="text-slate-600 dark:text-slate-400 text-xl md:text-2xl font-medium mb-10 leading-relaxed">
@@ -324,7 +324,7 @@ export default function MedicalEntrancePage() {
       {/* 5. Free Mock Tests - Medical Section Solid Block */}
       <section className="py-24 bg-slate-100 dark:bg-[#0B1120] border-y-[1.5px] border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="bg-slate-900 dark:bg-[#060D1A] border-[4px] border-[#14B8A6] rounded-[3rem] p-10 md:p-16 text-white relative overflow-hidden flex flex-col xl:flex-row gap-10 xl:gap-16 items-center shadow-lg pt-16 xl:pt-16">
+          <div className="bg-slate-900 dark:bg-[#060D1A] border-[4px] border-[#14B8A6] rounded-3xl sm:rounded-[2.5rem] p-6 sm:p-10 lg:p-14 text-white relative overflow-hidden flex flex-col xl:flex-row gap-10 xl:gap-16 items-center shadow-lg pt-16 xl:pt-16">
             
             {/* Flat Geo Decors - Medical Crosses */}
             <div className="absolute -top-10 -right-10 w-40 h-40 border-[8px] border-[#14B8A6] rounded-[3rem] opacity-20 transform rotate-12"></div>
@@ -382,7 +382,7 @@ export default function MedicalEntrancePage() {
            </div>
           <h2 className="text-4xl md:text-5xl font-black font-serif text-slate-900 dark:text-white mb-6">Future Doctors Trust Us</h2>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
           {reviews.map((r, i) => (
             <div key={i} className="bg-white dark:bg-[#0F172A] border-[3px] border-slate-200 dark:border-slate-800 p-8 rounded-br-[3rem] rounded-tl-[3rem] rounded-bl-xl rounded-tr-xl flex flex-col gap-8 hover:-translate-y-2 hover:border-[#14B8A6]/50 transition-all duration-300">
               <div className="flex text-[#14B8A6] gap-2">

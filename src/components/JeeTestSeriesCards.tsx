@@ -65,10 +65,10 @@ export default function JeeTestSeriesCards({ examName = 'JEE Main' }: { examName
 
     return (
         <>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10 max-w-5xl mx-auto">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 lg:gap-10 max-w-5xl mx-auto">
                 {/* Essential Card */}
                 <div className="bg-white dark:bg-gray-900 rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm flex flex-col group hover:shadow-md transition-shadow">
-                    <div className="p-8 pb-0">
+                    <div className="p-5 sm:p-7 lg:p-8 pb-0">
                         <div className="inline-flex px-3 py-1 rounded bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 font-bold text-xs uppercase tracking-wider mb-4 border border-gray-200 dark:border-gray-700">
                             Starter Plan
                         </div>
@@ -76,13 +76,13 @@ export default function JeeTestSeriesCards({ examName = 'JEE Main' }: { examName
                         <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed mb-6 min-h-[3rem]">
                             {packages.essential.description}
                         </p>
-                        <div className="flex items-baseline gap-2 mb-8 border-b border-gray-100 dark:border-gray-800 pb-8">
+                        <div className="flex items-baseline gap-2 mb-8 border-b border-gray-100 dark:border-gray-800 pb-6 sm:pb-8">
                             <span className="text-4xl font-black text-gray-900 dark:text-white">{packages.essential.price}</span>
                             <span className="text-gray-500 font-medium">/ Complete Validity</span>
                         </div>
                     </div>
 
-                    <div className="px-8 flex flex-col flex-1">
+                    <div className="px-5 sm:px-7 lg:px-8 flex flex-col flex-1">
                         <ul className="space-y-4 mb-10 flex-1">
                             {packages.essential.testsIncluded.map((test, idx) => (
                                 <li key={idx} className="flex items-start gap-3 text-gray-700 dark:text-gray-300 text-sm font-medium">
@@ -100,7 +100,7 @@ export default function JeeTestSeriesCards({ examName = 'JEE Main' }: { examName
                             </li>
                         </ul>
 
-                        <div className="flex flex-col sm:grid sm:grid-cols-2 gap-3 pb-8">
+                        <div className="flex flex-col sm:grid sm:grid-cols-2 gap-3 pb-6 sm:pb-8">
                             <button
                                 onClick={() => setSelectedPackage('essential')}
                                 className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-bold bg-gray-100 text-gray-900 hover:bg-gray-200 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 transition-colors border border-gray-200 dark:border-gray-700 text-sm"
@@ -120,7 +120,7 @@ export default function JeeTestSeriesCards({ examName = 'JEE Main' }: { examName
                         <Award className="w-48 h-48 text-blue-600 dark:text-blue-500" />
                     </div>
 
-                    <div className="p-8 pb-0 relative z-10">
+                    <div className="p-5 sm:p-7 lg:p-8 pb-0 relative z-10">
                         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-400 font-bold text-xs uppercase tracking-wider mb-4 border border-amber-200 dark:border-amber-800/50">
                             <Target className="w-3.5 h-3.5" /> Recommended
                         </div>
@@ -128,13 +128,13 @@ export default function JeeTestSeriesCards({ examName = 'JEE Main' }: { examName
                         <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed mb-6 min-h-[3rem]">
                             {packages.ultimate.description}
                         </p>
-                        <div className="flex items-baseline gap-2 mb-8 border-b border-gray-100 dark:border-gray-800 pb-8">
+                        <div className="flex items-baseline gap-2 mb-8 border-b border-gray-100 dark:border-gray-800 pb-6 sm:pb-8">
                             <span className="text-4xl font-black text-gray-900 dark:text-white">{packages.ultimate.price}</span>
                             <span className="text-gray-500 font-medium">/ Complete Validity</span>
                         </div>
                     </div>
 
-                    <div className="px-8 flex flex-col flex-1 relative z-10">
+                    <div className="px-5 sm:px-7 lg:px-8 flex flex-col flex-1 relative z-10">
                         <ul className="space-y-4 mb-10 flex-1">
                             {packages.ultimate.testsIncluded.slice(0, 4).map((test, idx) => (
                                 <li key={idx} className="flex items-start gap-3 text-gray-700 dark:text-gray-300 text-sm font-medium">
@@ -148,7 +148,7 @@ export default function JeeTestSeriesCards({ examName = 'JEE Main' }: { examName
                             </li>
                         </ul>
 
-                        <div className="flex flex-col sm:grid sm:grid-cols-2 gap-3 pb-8">
+                        <div className="flex flex-col sm:grid sm:grid-cols-2 gap-3 pb-6 sm:pb-8">
                             <button
                                 onClick={() => setSelectedPackage('ultimate')}
                                 className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-bold bg-white text-gray-900 hover:bg-gray-50 border border-gray-200 dark:bg-gray-800 dark:text-white dark:border-gray-700 dark:hover:bg-gray-700 transition-colors text-sm"

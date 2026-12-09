@@ -43,7 +43,7 @@ export default function SSCCGLPage() {
                                 <Target className="w-4 h-4" /> Target SSC CGL 2024-25
                             </div>
 
-                            <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 dark:text-white leading-[1.15]">
+                            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 dark:text-white leading-[1.15]">
                                 Master the <span className="text-primary dark:text-accent">SSC CGL</span> with the Best SSC Preparation Delhi
                             </h1>
 
@@ -179,7 +179,7 @@ export default function SSCCGLPage() {
                         <p className="text-lg text-slate-600 dark:text-slate-400">Our platform is engineered specifically for SSC exams to give you a definitive edge.</p>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
                         {[
                             { icon: Presentation, title: "Exact TCS iON Interface", desc: "Our testing environment perfectly replicates the actual exam portal. Eliminate exam day anxiety by getting familiar with the exact UI, color codes, and navigation." },
                             { icon: Brain, title: "Smart Short Tricks", desc: "Stop doing long calculations. For Quantitative Aptitude and Reasoning, our detailed text and video solutions provide cutting-edge short tricks to solve questions in seconds." },

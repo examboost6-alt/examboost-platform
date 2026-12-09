@@ -39,7 +39,7 @@ export default function ViteeePage() {
                   <span className="bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400 px-3 py-1 rounded-md text-sm font-bold tracking-wide uppercase">Core Versatility</span>
                   <span className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-3 py-1 rounded-md text-sm font-bold tracking-wide uppercase">CBT Mode</span>
                 </div>
-                <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 dark:text-white leading-[1.15]">
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 dark:text-white leading-[1.15]">
                   Crack <span className="text-cyan-600 dark:text-cyan-400">VITEEE</span> 2026 Like a Pro
                 </h1>
                 <p className="text-lg md:text-xl text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
@@ -76,7 +76,7 @@ export default function ViteeePage() {
 
             {/* Infographic Hero Image replacement */}
             <div className="flex-1 w-full max-w-lg lg:max-w-none">
-              <div className="relative aspect-square sm:aspect-[4/3] rounded-[2rem] bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 overflow-hidden shadow-2xl flex flex-col items-center justify-center p-8">
+              <div className="relative min-h-[320px] sm:min-h-[360px] h-auto rounded-3xl sm:rounded-[2rem] bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 overflow-hidden shadow-2xl flex flex-col items-center justify-center p-4 sm:p-8">
                 {/* Decorative background grid */}
                 <div className="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-5"></div>
 

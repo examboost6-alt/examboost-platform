@@ -202,7 +202,7 @@ export default function StudentDashboard() {
       {/*  SIDEBAR                                                           */}
       {/* ═══════════════════════════════════════════════════════════════════ */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-[230px] xl:w-[240px] bg-white border-r border-slate-200 flex flex-col h-screen transition-transform duration-300 ${
+        className={`fixed inset-y-0 left-0 z-40 w-[230px] xl:w-[240px] bg-white border-r border-slate-200 flex flex-col h-[100dvh] transition-transform duration-300 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
@@ -270,7 +270,7 @@ export default function StudentDashboard() {
 
         {/* Bottom Mountain Inspiration Card matching uploaded screenshot exactly */}
         <div className="p-3.5 shrink-0 mt-auto">
-          <div className="relative rounded-2xl overflow-hidden h-[195px] w-full p-4 flex flex-col justify-start shadow-xs border border-slate-900/10">
+          <div className="relative rounded-2xl overflow-hidden h-[155px] xl:h-[185px] w-full p-3.5 xl:p-4 flex flex-col justify-start shadow-xs border border-slate-900/10">
             <Image
               src="/dashboardbottommountain.png"
               alt="Snowy mountain peaks"

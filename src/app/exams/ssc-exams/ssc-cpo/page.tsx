@@ -39,7 +39,7 @@ export default function SSCCPOPage() {
                             <ShieldCheck className="w-4 h-4" /> Target Delhi Police & CAPF SI
                         </div>
 
-                        <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 dark:text-white leading-[1.15] tracking-tight">
+                        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 dark:text-white leading-[1.15] tracking-tight">
                             Earn Your Stars with <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 to-orange-500 dark:from-amber-400 dark:to-orange-400">SSC CPO</span> Mock Tests
                         </h1>
 
@@ -130,7 +130,7 @@ export default function SSCCPOPage() {
                         <p className="text-lg text-slate-600 dark:text-slate-400">SSC CPO tests your physical endurance and your English grammar deeply. We take care of the heavy lifting for the written phases.</p>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
                         {[
                             { icon: Presentation, title: "TCS iON Simulation", desc: "Sitting for a 2-hour exam requires focus. Get used to the actual TCS exam player, palette management, and on-screen reading so you do not freeze on D-day." },
                             { icon: CheckCircle, title: "Paper 2 Mastery", desc: "With 200 full marks dedicated purely to English in Phase 2, this decides your rank. Our mocks provide highly curated vocabulary, comprehension, and error-spotting drills." },

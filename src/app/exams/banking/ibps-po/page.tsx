@@ -40,7 +40,7 @@ export default function IBPSPOPage() {
                             <ShieldCheck className="w-4 h-4" /> Probationary Officer / MT
                         </div>
 
-                        <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 dark:text-white leading-[1.15] tracking-tight">
+                        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 dark:text-white leading-[1.15] tracking-tight">
                             Master the Bank Exam with <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-cyan-500 dark:from-blue-400 dark:to-cyan-400">IBPS PO</span> Mock Tests
                         </h1>
 

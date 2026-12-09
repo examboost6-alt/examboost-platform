@@ -30,7 +30,7 @@ export default function FoundationClient() {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.1 }}
-                        className="text-4xl sm:text-5xl md:text-6xl lg:text-[4.5rem] font-black font-serif text-slate-900 dark:text-white mb-8 leading-[1.05] tracking-tight max-w-5xl mx-auto"
+                        className="text-3xl sm:text-5xl md:text-6xl lg:text-[4.25rem] font-black font-serif text-slate-900 dark:text-white mb-6 sm:mb-8 leading-[1.08] tracking-tight max-w-5xl mx-auto"
                     >
                         Build a Rock-Solid Foundation <br className="hidden md:block" />
                         <span className="text-[#F97316] relative inline-block">
@@ -61,10 +61,10 @@ export default function FoundationClient() {
                         transition={{ delay: 0.3 }}
                         className="flex flex-col sm:flex-row justify-center items-center gap-6"
                     >
-                        <Link href="/signup" className="px-10 py-5 bg-[#F97316] hover:bg-[#ea580c] text-white rounded-2xl font-black text-lg transition-all shadow-lg shadow-[#F97316]/20 flex items-center justify-center gap-2 w-full sm:w-auto hover:-translate-y-1">
+                        <Link href="/signup" className="px-7 sm:px-10 py-4 sm:py-5 bg-[#F97316] hover:bg-[#ea580c] text-white rounded-2xl font-black text-base sm:text-lg transition-all shadow-lg shadow-[#F97316]/20 flex items-center justify-center gap-2 w-full sm:w-auto hover:-translate-y-1">
                             Start Learning for Free <ChevronRight className="w-5 h-5" />
                         </Link>
-                        <a href="#offerings" className="px-10 py-5 bg-transparent border-[1.5px] border-slate-300 dark:border-slate-700 hover:border-[#F97316] dark:hover:border-[#F97316] text-slate-700 dark:text-slate-200 rounded-2xl font-black text-lg transition-all w-full sm:w-auto hover:-translate-y-1">
+                        <a href="#offerings" className="px-7 sm:px-10 py-4 sm:py-5 bg-transparent border-[1.5px] border-slate-300 dark:border-slate-700 hover:border-[#F97316] dark:hover:border-[#F97316] text-slate-700 dark:text-slate-200 rounded-2xl font-black text-base sm:text-lg transition-all w-full sm:w-auto hover:-translate-y-1">
                             Explore Study Material
                         </a>
                     </motion.div>
@@ -72,21 +72,21 @@ export default function FoundationClient() {
             </section>
 
             {/* 2. THE NEED FOR FOUNDATION (Stats/Boxes) */}
-            <section className="-mt-16 relative z-20 container mx-auto px-4 md:px-6 lg:px-8 mb-32">
-                <div className="bg-white dark:bg-[#0F172A] rounded-[3rem] border-[1.5px] border-slate-100 dark:border-slate-800 p-10 shadow-2xl shadow-slate-200/50 dark:shadow-none relative overflow-hidden">
+            <section className="-mt-14 sm:-mt-16 relative z-20 container mx-auto px-4 md:px-6 lg:px-8 mb-20 sm:mb-28">
+                <div className="bg-white dark:bg-[#0F172A] rounded-3xl sm:rounded-[3rem] border-[1.5px] border-slate-100 dark:border-slate-800 p-6 sm:p-10 shadow-2xl shadow-slate-200/50 dark:shadow-none relative overflow-hidden">
                     <div className="absolute top-0 right-0 w-64 h-64 bg-[#F97316]/5 blur-[80px] rounded-full pointer-events-none" />
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-10 divide-y md:divide-y-0 md:divide-x-2 divide-slate-100 dark:divide-slate-800 text-center relative z-10">
-                        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="pt-4 md:pt-0 pb-4 md:pb-0 px-4 group">
-                            <h3 className="text-5xl lg:text-6xl font-black font-serif text-slate-900 dark:text-white mb-3 tracking-tight group-hover:text-[#F97316] transition-colors">95%+</h3>
-                            <p className="text-sm font-black text-slate-500 uppercase tracking-widest">Board Exam Scores</p>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10 divide-y md:divide-y-0 md:divide-x-2 divide-slate-100 dark:divide-slate-800 text-center relative z-10">
+                        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="pt-2 md:pt-0 pb-4 md:pb-0 px-4 group">
+                            <h3 className="text-4xl sm:text-5xl lg:text-6xl font-black font-serif text-slate-900 dark:text-white mb-2 sm:mb-3 tracking-tight group-hover:text-[#F97316] transition-colors">95%+</h3>
+                            <p className="text-xs sm:text-sm font-black text-slate-500 uppercase tracking-widest">Board Exam Scores</p>
                         </motion.div>
-                        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }} className="pt-8 md:pt-0 pb-4 md:pb-0 px-4 group">
-                            <h3 className="text-5xl lg:text-6xl font-black font-serif text-slate-900 dark:text-white mb-3 tracking-tight group-hover:text-[#F97316] transition-colors">3x</h3>
-                            <p className="text-sm font-black text-slate-500 uppercase tracking-widest">Higher Success in JEE/NEET</p>
+                        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }} className="pt-6 md:pt-0 pb-4 md:pb-0 px-4 group">
+                            <h3 className="text-4xl sm:text-5xl lg:text-6xl font-black font-serif text-slate-900 dark:text-white mb-2 sm:mb-3 tracking-tight group-hover:text-[#F97316] transition-colors">3x</h3>
+                            <p className="text-xs sm:text-sm font-black text-slate-500 uppercase tracking-widest">Higher Success in JEE/NEET</p>
                         </motion.div>
-                        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 }} className="pt-8 md:pt-0 px-4 group">
-                            <h3 className="text-4xl lg:text-5xl font-black font-serif text-slate-900 dark:text-white mb-3 tracking-tight group-hover:text-[#F97316] transition-colors mt-2">Olympiads</h3>
-                            <p className="text-sm font-black text-slate-500 uppercase tracking-widest">Level Preparation</p>
+                        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 }} className="pt-6 md:pt-0 px-4 group">
+                            <h3 className="text-3xl sm:text-4xl lg:text-5xl font-black font-serif text-slate-900 dark:text-white mb-2 sm:mb-3 tracking-tight group-hover:text-[#F97316] transition-colors mt-1">Olympiads</h3>
+                            <p className="text-xs sm:text-sm font-black text-slate-500 uppercase tracking-widest">Level Preparation</p>
                         </motion.div>
                     </div>
                 </div>
@@ -142,7 +142,7 @@ export default function FoundationClient() {
                                 viewport={{ once: true }}
                                 transition={{ delay: i * 0.1 }}
                                 key={i} 
-                                className="bg-slate-50 dark:bg-[#0F172A] rounded-[2.5rem] border-[1.5px] border-slate-200/50 dark:border-slate-800 p-10 shadow-sm hover:border-[#F97316]/50 transition-all duration-300 group hover:-translate-y-2 hover:shadow-xl"
+                                className="bg-slate-50 dark:bg-[#0F172A] rounded-3xl sm:rounded-[2.5rem] border-[1.5px] border-slate-200/50 dark:border-slate-800 p-6 sm:p-8 xl:p-10 shadow-sm hover:border-[#F97316]/50 transition-all duration-300 group hover:-translate-y-2 hover:shadow-xl"
                             >
                                 <div className="w-16 h-16 bg-white dark:bg-[#060D1A] border-[1.5px] border-slate-200 dark:border-slate-800 rounded-2xl flex items-center justify-center text-slate-400 group-hover:text-[#F97316] group-hover:bg-[#F97316]/10 mb-8 group-hover:scale-110 transition-all">
                                     {feature.icon}
@@ -158,23 +158,23 @@ export default function FoundationClient() {
             </section>
 
             {/* 4. CLASS SEGMENTS */}
-            <section className="py-32 container mx-auto px-4 md:px-6 lg:px-8">
-                <div className="text-center max-w-3xl mx-auto mb-20">
-                    <h2 className="text-4xl md:text-5xl font-black font-serif text-slate-900 dark:text-white mb-6">Choose Your Grade</h2>
-                    <p className="text-xl text-slate-600 dark:text-slate-400 font-medium">
+            <section className="py-20 sm:py-28 container mx-auto px-4 md:px-6 lg:px-8">
+                <div className="text-center max-w-3xl mx-auto mb-14 sm:mb-20">
+                    <h2 className="text-3xl sm:text-4xl md:text-5xl font-black font-serif text-slate-900 dark:text-white mb-4 sm:mb-6">Choose Your Grade</h2>
+                    <p className="text-base sm:text-lg md:text-xl text-slate-600 dark:text-slate-400 font-medium">
                         Targeted preparation modules covering the complete syllabus of CBSE, ICSE, and major State Boards.
                     </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-10 max-w-7xl mx-auto">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 xl:gap-10 max-w-7xl mx-auto">
 
                     {/* Primary Foundation */}
-                    <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="flex flex-col bg-white dark:bg-[#0F172A] border-[1.5px] border-slate-200/80 dark:border-slate-800 rounded-[3rem] shadow-xl hover:-translate-y-2 transition-transform duration-300 overflow-hidden relative group">
-                        <div className="p-10 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 text-center group-hover:bg-blue-50/50 dark:group-hover:bg-blue-900/10 transition-colors">
-                            <h3 className="text-3xl font-black font-serif text-slate-900 dark:text-white mb-3">Class 5th <span className="opacity-50">to</span> 8th</h3>
-                            <p className="text-[#F97316] font-black text-sm tracking-widest uppercase">Early Edge</p>
+                    <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="flex flex-col bg-white dark:bg-[#0F172A] border-[1.5px] border-slate-200/80 dark:border-slate-800 rounded-3xl sm:rounded-[2.5rem] shadow-xl hover:-translate-y-2 transition-transform duration-300 overflow-hidden relative group">
+                        <div className="p-6 sm:p-8 xl:p-10 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 text-center group-hover:bg-blue-50/50 dark:group-hover:bg-blue-900/10 transition-colors">
+                            <h3 className="text-2xl sm:text-3xl font-black font-serif text-slate-900 dark:text-white mb-2">Class 5th <span className="opacity-50">to</span> 8th</h3>
+                            <p className="text-[#F97316] font-black text-xs sm:text-sm tracking-widest uppercase">Early Edge</p>
                         </div>
-                        <div className="p-10 flex-1">
+                        <div className="p-6 sm:p-8 xl:p-10 flex-1">
                             <ul className="space-y-6 mb-8">
                                 {[
                                     'Fun & Interactive Science/Math modules',
@@ -198,14 +198,14 @@ export default function FoundationClient() {
                     </motion.div>
 
                     {/* Secondary Foundation (Highlighted) */}
-                    <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} className="flex flex-col bg-white dark:bg-[#0F172A] border-2 border-[#F97316] rounded-[3rem] shadow-2xl shadow-[#F97316]/5 hover:-translate-y-3 transition-transform duration-300 overflow-hidden relative z-10 group">
+                    <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} className="flex flex-col bg-white dark:bg-[#0F172A] border-2 border-[#F97316] rounded-3xl sm:rounded-[2.5rem] shadow-2xl shadow-[#F97316]/5 hover:-translate-y-3 transition-transform duration-300 overflow-hidden relative z-10 group">
                         <div className="absolute top-0 inset-x-0 h-2 bg-[#F97316]"></div>
-                        <div className="p-10 border-b border-slate-100 dark:border-slate-800 bg-orange-50/50 dark:bg-[#F97316]/5 text-center">
-                            <div className="text-xs font-black bg-[#F97316] text-white rounded-full px-4 py-1.5 inline-block mb-5 shadow-sm">MOST POPULAR</div>
-                            <h3 className="text-3xl font-black font-serif text-slate-900 dark:text-white mb-3">Class 9th <span className="opacity-50">&</span> 10th</h3>
-                            <p className="text-[#F97316] font-black text-sm tracking-widest uppercase">Boards + NTSE</p>
+                        <div className="p-6 sm:p-8 xl:p-10 border-b border-slate-100 dark:border-slate-800 bg-orange-50/50 dark:bg-[#F97316]/5 text-center">
+                            <div className="text-xs font-black bg-[#F97316] text-white rounded-full px-4 py-1.5 inline-block mb-4 shadow-sm">MOST POPULAR</div>
+                            <h3 className="text-2xl sm:text-3xl font-black font-serif text-slate-900 dark:text-white mb-2">Class 9th <span className="opacity-50">&</span> 10th</h3>
+                            <p className="text-[#F97316] font-black text-xs sm:text-sm tracking-widest uppercase">Boards + NTSE</p>
                         </div>
-                        <div className="p-10 flex-1">
+                        <div className="p-6 sm:p-8 xl:p-10 flex-1">
                             <ul className="space-y-6 mb-8">
                                 {[
                                     'Strictly Board (CBSE/State) patterned Tests',
@@ -229,12 +229,12 @@ export default function FoundationClient() {
                     </motion.div>
 
                     {/* Senior Secondary Foundation */}
-                    <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="flex flex-col bg-white dark:bg-[#0F172A] border-[1.5px] border-slate-200/80 dark:border-slate-800 rounded-[3rem] shadow-xl hover:-translate-y-2 transition-transform duration-300 overflow-hidden relative group">
-                        <div className="p-10 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 text-center group-hover:bg-emerald-50/50 dark:group-hover:bg-emerald-900/10 transition-colors">
-                            <h3 className="text-3xl font-black font-serif text-slate-900 dark:text-white mb-3">Class 11th <span className="opacity-50">&</span> 12th</h3>
-                            <p className="text-[#F97316] font-black text-sm tracking-widest uppercase">Boards + JEE/NEET</p>
+                    <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="flex flex-col bg-white dark:bg-[#0F172A] border-[1.5px] border-slate-200/80 dark:border-slate-800 rounded-3xl sm:rounded-[2.5rem] shadow-xl hover:-translate-y-2 transition-transform duration-300 overflow-hidden relative group">
+                        <div className="p-6 sm:p-8 xl:p-10 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 text-center group-hover:bg-emerald-50/50 dark:group-hover:bg-emerald-900/10 transition-colors">
+                            <h3 className="text-2xl sm:text-3xl font-black font-serif text-slate-900 dark:text-white mb-2">Class 11th <span className="opacity-50">&</span> 12th</h3>
+                            <p className="text-[#F97316] font-black text-xs sm:text-sm tracking-widest uppercase">Boards + JEE/NEET</p>
                         </div>
-                        <div className="p-10 flex-1">
+                        <div className="p-6 sm:p-8 xl:p-10 flex-1">
                             <ul className="space-y-6 mb-8">
                                 {[
                                     'Subjective & Objective Combined Papers',
@@ -287,21 +287,21 @@ export default function FoundationClient() {
             </section>
 
             {/* 6. CALL TO ACTION (Premium Box) */}
-            <section className="py-24 bg-slate-50 dark:bg-[#0B1120] text-center">
+            <section className="py-16 sm:py-24 bg-slate-50 dark:bg-[#0B1120] text-center">
                 <div className="container mx-auto px-4">
-                    <div className="max-w-6xl mx-auto bg-[#0a1128] dark:bg-[#060D1A] rounded-[3rem] p-12 md:p-24 shadow-2xl border-[1.5px] border-slate-800 relative overflow-hidden">
+                    <div className="max-w-6xl mx-auto bg-[#0a1128] dark:bg-[#060D1A] rounded-3xl sm:rounded-[3rem] p-7 sm:p-14 lg:p-20 shadow-2xl border-[1.5px] border-slate-800 relative overflow-hidden">
                         <div className="absolute top-0 right-0 w-80 h-80 bg-[#F97316]/20 blur-[100px] rounded-full pointer-events-none" />
                         <div className="absolute bottom-0 left-0 w-80 h-80 bg-blue-500/10 blur-[100px] rounded-full pointer-events-none" />
                         
-                        <h2 className="text-4xl md:text-5xl lg:text-7xl font-black font-serif text-white mb-8 leading-tight relative z-10">Secure Your Child's<br/>Future Today!</h2>
-                        <p className="text-xl md:text-2xl text-slate-300 font-medium max-w-3xl mx-auto mb-16 relative z-10">
+                        <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black font-serif text-white mb-5 sm:mb-8 leading-tight relative z-10">Secure Your Child's<br/>Future Today!</h2>
+                        <p className="text-base sm:text-xl md:text-2xl text-slate-300 font-medium max-w-3xl mx-auto mb-10 sm:mb-14 relative z-10">
                             Join lakhs of students who are building a strong academic foundation with ExamBoost's premium digital resources.
                         </p>
-                        <div className="flex flex-col sm:flex-row justify-center items-center gap-6 relative z-10">
-                            <Link href="/signup" className="px-10 py-5 bg-[#F97316] hover:bg-[#ea580c] text-white rounded-2xl font-black text-lg transition-all shadow-lg shadow-[#F97316]/20 w-full sm:w-auto hover:-translate-y-1 flex items-center justify-center gap-2">
+                        <div className="flex flex-col sm:flex-row justify-center items-center gap-4 sm:gap-6 relative z-10">
+                            <Link href="/signup" className="px-8 sm:px-10 py-4 sm:py-5 bg-[#F97316] hover:bg-[#ea580c] text-white rounded-2xl font-black text-base sm:text-lg transition-all shadow-lg shadow-[#F97316]/20 w-full sm:w-auto hover:-translate-y-1 flex items-center justify-center gap-2">
                                 Create Free Account <ChevronRight className="w-5 h-5"/>
                             </Link>
-                            <Link href="/contact" className="px-10 py-5 bg-transparent border-[1.5px] border-slate-600 hover:border-slate-400 text-white rounded-2xl font-black text-lg transition-all w-full sm:w-auto hover:-translate-y-1 flex items-center justify-center">
+                            <Link href="/contact" className="px-8 sm:px-10 py-4 sm:py-5 bg-transparent border-[1.5px] border-slate-600 hover:border-slate-400 text-white rounded-2xl font-black text-base sm:text-lg transition-all w-full sm:w-auto hover:-translate-y-1 flex items-center justify-center">
                                 Talk to Us
                             </Link>
                         </div>

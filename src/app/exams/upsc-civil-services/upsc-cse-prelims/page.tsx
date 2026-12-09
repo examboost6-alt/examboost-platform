@@ -359,7 +359,7 @@ export default function UpscCsePrelimsPage() {
                         <span className="inline-block px-4 py-1.5 rounded-full bg-[#0e3b6d]/5 text-[#0e3b6d] dark:bg-[#4290e3]/10 dark:text-[#6ba1e8] font-bold tracking-widest uppercase text-xs mb-6 border border-[#0e3b6d]/10 dark:border-[#4290e3]/20">
                             UPSC CSE Test Programs
                         </span>
-                        <h2 className="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white mb-8 tracking-tight leading-tight">
+                        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white mb-8 tracking-tight leading-tight">
                             Evaluate Yourself Before <br className="hidden md:block" /> UPSC Evaluates You.
                         </h2>
                         <p className="text-lg md:text-xl text-slate-600 dark:text-slate-400 font-medium max-w-2xl mx-auto">

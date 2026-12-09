@@ -71,10 +71,10 @@ export default function JipmerTestSeriesCards({ examName = 'JIPMER Nursing & Par
 
     return (
         <>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 max-w-6xl mx-auto">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 lg:gap-12 max-w-6xl mx-auto">
                 {/* Essential Card */}
                 <div className="bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm transition-all hover:shadow-xl hover:-translate-y-1.5 flex flex-col group">
-                    <div className="p-8 pb-0">
+                    <div className="p-5 sm:p-7 lg:p-8 pb-0">
                         <div className="inline-flex px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs uppercase tracking-wider mb-4 border border-slate-200 dark:border-slate-700">
                             Starter Plan
                         </div>
@@ -82,13 +82,13 @@ export default function JipmerTestSeriesCards({ examName = 'JIPMER Nursing & Par
                         <p className="text-slate-600 dark:text-slate-400 text-base leading-relaxed mb-6 min-h-[3rem]">
                             {packages.essential.description}
                         </p>
-                        <div className="flex items-baseline gap-2 mb-8 border-b border-slate-100 dark:border-slate-800 pb-8">
+                        <div className="flex items-baseline gap-2 mb-8 border-b border-slate-100 dark:border-slate-800 pb-6 sm:pb-8">
                             <span className="text-4xl font-extrabold text-slate-900 dark:text-white">{packages.essential.price}</span>
                             <span className="text-slate-500 font-medium">/ Complete Validity</span>
                         </div>
                     </div>
 
-                    <div className="px-8 flex flex-col flex-1">
+                    <div className="px-5 sm:px-7 lg:px-8 flex flex-col flex-1">
                         <ul className="space-y-4 mb-10 flex-1">
                             {packages.essential.testsIncluded.map((test, idx) => (
                                 <li key={idx} className="flex items-start gap-3 text-slate-700 dark:text-slate-300 font-medium">
@@ -102,7 +102,7 @@ export default function JipmerTestSeriesCards({ examName = 'JIPMER Nursing & Par
                             </li>
                         </ul>
 
-                        <div className="flex flex-col sm:grid sm:grid-cols-2 gap-4 pb-8">
+                        <div className="flex flex-col sm:grid sm:grid-cols-2 gap-4 pb-6 sm:pb-8">
                             <button
                                 onClick={() => setSelectedPackage('essential')}
                                 className="w-full flex items-center justify-center gap-2 py-4 px-4 rounded-xl font-bold bg-slate-100 text-slate-900 hover:bg-slate-200 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700 transition-colors border border-slate-200 dark:border-slate-700 text-sm md:text-base shrink-0"
@@ -122,7 +122,7 @@ export default function JipmerTestSeriesCards({ examName = 'JIPMER Nursing & Par
                         <Award className="w-48 h-48 text-white" />
                     </div>
 
-                    <div className="p-8 pb-0 relative z-10">
+                    <div className="p-5 sm:p-7 lg:p-8 pb-0 relative z-10">
                         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-400 text-yellow-900 font-black text-xs uppercase tracking-wider mb-4 shadow-sm">
                             <Target className="w-3.5 h-3.5" /> Top Priority Status
                         </div>
@@ -130,13 +130,13 @@ export default function JipmerTestSeriesCards({ examName = 'JIPMER Nursing & Par
                         <p className="text-white/80 text-base leading-relaxed mb-6 min-h-[3rem]">
                             {packages.ultimate.description}
                         </p>
-                        <div className="flex items-baseline gap-2 mb-8 border-b border-white/20 pb-8">
+                        <div className="flex items-baseline gap-2 mb-8 border-b border-white/20 pb-6 sm:pb-8">
                             <span className="text-4xl font-extrabold text-white">{packages.ultimate.price}</span>
                             <span className="text-white/60 font-medium">/ Complete Validity</span>
                         </div>
                     </div>
 
-                    <div className="px-8 flex flex-col flex-1 relative z-10">
+                    <div className="px-5 sm:px-7 lg:px-8 flex flex-col flex-1 relative z-10">
                         <ul className="space-y-4 mb-10 flex-1">
                             {packages.ultimate.testsIncluded.slice(0, 4).map((test, idx) => (
                                 <li key={idx} className="flex items-start gap-3 text-white font-medium">
@@ -150,7 +150,7 @@ export default function JipmerTestSeriesCards({ examName = 'JIPMER Nursing & Par
                             </li>
                         </ul>
 
-                        <div className="flex flex-col sm:grid sm:grid-cols-2 gap-4 pb-8">
+                        <div className="flex flex-col sm:grid sm:grid-cols-2 gap-4 pb-6 sm:pb-8">
                             <button
                                 onClick={() => setSelectedPackage('ultimate')}
                                 className="w-full flex items-center justify-center gap-2 py-4 px-4 rounded-xl font-bold bg-white/10 text-white hover:bg-white/20 border border-white/20 backdrop-blur-sm transition-colors text-sm md:text-base shrink-0"

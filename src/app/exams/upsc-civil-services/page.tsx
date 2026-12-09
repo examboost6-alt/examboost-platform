@@ -126,7 +126,7 @@ export default function UPSCCivilServicesPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="text-5xl sm:text-6xl md:text-[5.5rem] font-black font-serif text-slate-900 dark:text-white leading-[1.05] mb-8 tracking-tighter"
+            className="text-3xl sm:text-5xl lg:text-6xl font-black font-serif text-slate-900 dark:text-white leading-[1.05] mb-8 tracking-tighter"
             >
             Shape The <br className="hidden md:block" />
             <span className="text-[#4F46E5] relative inline-block">
@@ -153,10 +153,10 @@ export default function UPSCCivilServicesPage() {
             transition={{ delay: 0.3 }}
             className="flex flex-col sm:flex-row gap-4 relative z-10 w-full sm:w-auto px-4"
             >
-            <Link href="#civil-series" className="px-10 py-5 w-full sm:w-auto rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-black text-lg transition-colors flex items-center justify-center gap-3">
+            <Link href="#civil-series" className="px-6 sm:px-9 py-4 sm:py-4.5 w-full sm:w-auto rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-black text-lg transition-colors flex items-center justify-center gap-3">
                 Explore Series <ArrowRight className="w-5 h-5" />
             </Link>
-            <button className="px-10 py-5 w-full sm:w-auto rounded-xl bg-transparent border-2 border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-black text-lg hover:border-[#4F46E5] hover:text-[#4F46E5] transition-colors flex items-center justify-center">
+            <button className="px-6 sm:px-9 py-4 sm:py-4.5 w-full sm:w-auto rounded-xl bg-transparent border-2 border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-black text-lg hover:border-[#4F46E5] hover:text-[#4F46E5] transition-colors flex items-center justify-center">
                 Attempt Diagnostic Mock
             </button>
             </motion.div>
@@ -233,7 +233,7 @@ export default function UPSCCivilServicesPage() {
              </div>
              
              {/* Floating badge */}
-             <div className="absolute bottom-10 -left-4 lg:-left-12 bg-white dark:bg-[#0B1120] p-4 lg:p-5 rounded-2xl shadow-xl flex items-center gap-4 border-[1.5px] border-slate-100 dark:border-slate-700 z-20">
+             <div className="absolute bottom-10 left-2 sm:left-0 xl:-left-8 bg-white dark:bg-[#0B1120] p-4 lg:p-5 rounded-2xl shadow-xl flex items-center gap-4 border-[1.5px] border-slate-100 dark:border-slate-700 z-20">
                 <div className="w-12 h-12 bg-indigo-100 dark:bg-[#4F46E5]/20 rounded-xl flex items-center justify-center text-[#4F46E5]">
                     <Award className="w-6 h-6" />
                 </div>
@@ -247,7 +247,7 @@ export default function UPSCCivilServicesPage() {
           </div>
 
           <div className="flex-[1.2] w-full items-center text-center md:text-left">
-            <h2 className="text-4xl md:text-5xl lg:text-6xl font-black font-serif text-slate-900 dark:text-white mb-6 leading-[1.1] tracking-tight">Structured by <br/><span className="text-[#4F46E5]">Eminent Experts.</span></h2>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black font-serif text-slate-900 dark:text-white mb-6 leading-[1.1] tracking-tight">Structured by <br/><span className="text-[#4F46E5]">Eminent Experts.</span></h2>
             <p className="text-xl text-slate-600 dark:text-slate-400 font-medium mb-10 leading-relaxed max-w-xl mx-auto md:mx-0">
                Every block test, case study, and ethics scenario is engineered and vetted meticulously by esteemed evaluators who have conquered the UPSC Mains themselves.
             </p>
@@ -278,7 +278,7 @@ export default function UPSCCivilServicesPage() {
                   <BarChart className="w-5 h-5" />
                   <span>Deep Analytics</span>
                </div>
-               <h2 className="text-4xl md:text-6xl font-black font-serif text-slate-900 dark:text-white mb-8 leading-[1.1] tracking-tight">
+               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black font-serif text-slate-900 dark:text-white mb-8 leading-[1.1] tracking-tight">
                   X-Ray Vision For<br/>Your Preparation.
                </h2>
                <p className="text-slate-600 dark:text-slate-400 text-xl md:text-2xl font-medium mb-10 leading-relaxed">
@@ -301,7 +301,7 @@ export default function UPSCCivilServicesPage() {
                </ul>
             </div>
 
-            <div className="flex-1 w-full max-w-lg aspect-square relative flex items-center justify-center">
+            <div className="flex-1 w-full max-w-lg relative flex items-center justify-center py-2">
                 {/* Main Performance Card - Flat styling no blur/shadow */}
                 <motion.div 
                   initial={{ x: 50, opacity: 0 }}
@@ -398,7 +398,7 @@ export default function UPSCCivilServicesPage() {
       {/* 5. Free Mock Tests - Flat solid card */}
       <section className="py-24 bg-slate-100 dark:bg-[#060D1A] border-y-[1.5px] border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="bg-slate-900 dark:bg-[#0F172A] border-4 border-[#4F46E5] rounded-[3rem] p-10 md:p-16 pb-0 md:pb-0 text-white relative overflow-hidden flex flex-col xl:flex-row gap-10 xl:gap-8 items-center shadow-lg pt-16 xl:pt-16">
+          <div className="bg-slate-900 dark:bg-[#0F172A] border-4 border-[#4F46E5] rounded-3xl sm:rounded-[2.5rem] p-6 sm:p-10 lg:p-14 pb-0 md:pb-0 text-white relative overflow-hidden flex flex-col xl:flex-row gap-10 xl:gap-8 items-center shadow-lg pt-16 xl:pt-16">
             
             {/* Flat Geo Decors */}
             <div className="absolute top-0 right-10 w-24 h-24 bg-[#4F46E5] rounded-b-full hidden xl:block z-0"></div>
@@ -449,7 +449,7 @@ export default function UPSCCivilServicesPage() {
           <h2 className="text-4xl md:text-5xl font-black font-serif text-slate-900 dark:text-white mb-6">Trusted by Achievers</h2>
           <p className="text-xl text-slate-600 dark:text-slate-400 font-medium">No fluff. Just raw verified results.</p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
           {reviews.map((r, i) => (
             <div key={i} className="bg-white dark:bg-[#0F172A] border-[1.5px] border-slate-200/80 dark:border-slate-800 p-8 rounded-[2rem] flex flex-col gap-8 shadow-sm scale-100 hover:-translate-y-2 hover:shadow-xl transition-all duration-300 hover:border-[#4F46E5]/30 group">
               <div className="flex text-[#4F46E5] gap-2">

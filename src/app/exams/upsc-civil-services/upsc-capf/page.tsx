@@ -324,7 +324,7 @@ export default function UpscCapfPage() {
                         <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400 font-bold tracking-widest uppercase text-xs mb-6 border border-emerald-200 dark:border-emerald-800/50">
                             UPSC CAPF Programs
                         </span>
-                        <h2 className="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white mb-8 tracking-tight leading-tight">
+                        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white mb-8 tracking-tight leading-tight">
                             Prepare For Total <br className="hidden md:block" /> Dominance.
                         </h2>
                         <p className="text-lg md:text-xl text-slate-600 dark:text-slate-400 font-medium max-w-2xl mx-auto">

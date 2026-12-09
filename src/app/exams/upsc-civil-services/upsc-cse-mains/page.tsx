@@ -281,7 +281,7 @@ export default function UpscCseMainsPage() {
                             </span>
                             Evaluation Open
                         </span>
-                        <h2 className="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white mb-8 tracking-tight leading-tight">
+                        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white mb-8 tracking-tight leading-tight">
                             Get Your Answers Evaluated by <br className="hidden md:block" /> Real Experts.
                         </h2>
                         <p className="text-lg md:text-xl text-slate-600 dark:text-slate-400 font-medium max-w-3xl mx-auto">

@@ -102,7 +102,7 @@ export default function StatePscTestSeriesCards({ examName }: PricingProps) {
 
     return (
         <div className="w-full">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 max-w-5xl mx-auto">
 
                 {/* Essential Package */}
                 <div className="bg-white dark:bg-[#0f172a] rounded-[2rem] p-8 md:p-10 border border-slate-200 dark:border-slate-800 relative flex flex-col hover:border-blue-500/50 dark:hover:border-blue-400/50 transition-colors shadow-lg hover:shadow-xl group">

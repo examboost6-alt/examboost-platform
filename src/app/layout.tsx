@@ -106,8 +106,6 @@ export const viewport = {
     themeColor: '#ffffff',
     width: 'device-width',
     initialScale: 1,
-    maximumScale: 1,
-    userScalable: false,
 };
 
 import dynamic from 'next/dynamic';
@@ -202,11 +200,11 @@ export default function RootLayout({
                     }}
                 />
             </head>
-            <body className={`antialiased font-sans ${inter.variable} overflow-x-hidden`}>
+            <body className={`antialiased font-sans ${inter.variable} overflow-x-clip`}>
                 <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
                     <AnalyticsTracker />
                     <Navbar />
-                    <main className="overflow-x-hidden flex-1">
+                    <main className="overflow-x-clip flex-1 w-full">
                     {children}
                 </main>
                     <Footer />

@@ -73,7 +73,7 @@ export default function CdsTestSeriesCards({ examName = 'UPSC CDS' }: { examName
 
     return (
         <>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 max-w-6xl mx-auto">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 lg:gap-12 max-w-6xl mx-auto">
                 {/* OTA Card */}
                 <div className="bg-white dark:bg-slate-900 rounded-[2rem] overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm transition-all hover:shadow-xl hover:-translate-y-1.5 flex flex-col group relative">
                     <div className="p-8 md:p-10 pb-0">
@@ -84,7 +84,7 @@ export default function CdsTestSeriesCards({ examName = 'UPSC CDS' }: { examName
                         <p className="text-slate-600 dark:text-slate-400 text-base leading-relaxed mb-6 min-h-[4rem]">
                             {packages.ota.description}
                         </p>
-                        <div className="flex items-baseline gap-2 mb-8 border-b border-slate-100 dark:border-slate-800 pb-8">
+                        <div className="flex items-baseline gap-2 mb-8 border-b border-slate-100 dark:border-slate-800 pb-6 sm:pb-8">
                             <span className="text-4xl font-black text-slate-900 dark:text-white">{packages.ota.price}</span>
                             <span className="text-slate-500 font-semibold tracking-wide uppercase text-xs">/ English + GK</span>
                         </div>
@@ -135,7 +135,7 @@ export default function CdsTestSeriesCards({ examName = 'UPSC CDS' }: { examName
                         <p className="text-white/80 text-base leading-relaxed mb-6 min-h-[4rem] font-medium">
                             {packages.ima.description}
                         </p>
-                        <div className="flex items-baseline gap-2 mb-8 border-b border-white/10 pb-8">
+                        <div className="flex items-baseline gap-2 mb-8 border-b border-white/10 pb-6 sm:pb-8">
                             <span className="text-4xl font-black text-white">{packages.ima.price}</span>
                             <span className="text-white/50 font-semibold tracking-wide uppercase text-xs">/ All 3 Papers</span>
                         </div>

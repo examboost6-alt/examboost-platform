@@ -262,7 +262,7 @@ export default function AIGenerator() {
               </div>
             </div>
 
-            <h2 className="text-5xl sm:text-6xl md:text-[4.5rem] font-black text-transparent bg-clip-text bg-gradient-to-br from-slate-900 via-slate-700 to-indigo-900 dark:from-white dark:via-slate-200 dark:to-indigo-300 mb-4 tracking-[-0.04em] leading-tight text-center relative z-10">
+            <h2 className="text-3xl sm:text-5xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-br from-slate-900 via-slate-700 to-indigo-900 dark:from-white dark:via-slate-200 dark:to-indigo-300 mb-4 tracking-[-0.04em] leading-tight text-center relative z-10">
               Exam Compiled.
             </h2>
             <p className="text-xl text-slate-500 dark:text-slate-400 font-medium mb-16 text-center max-w-2xl relative z-10">

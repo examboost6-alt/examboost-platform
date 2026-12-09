@@ -111,7 +111,7 @@ export default function MBAExamsPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="text-5xl sm:text-6xl md:text-[5.5rem] font-black text-slate-900 dark:text-white leading-[1.05] mb-8 tracking-tighter"
+            className="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white leading-[1.05] mb-8 tracking-tighter"
             >
             Target the <br className="hidden md:block" />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 to-blue-600 dark:from-cyan-400 dark:to-teal-400 relative inline-block pb-2">
@@ -138,10 +138,10 @@ export default function MBAExamsPage() {
             transition={{ delay: 0.3 }}
             className="flex flex-col sm:flex-row gap-4 relative z-10 w-full sm:w-auto px-4"
             >
-            <Link href="#mba-series" className="px-10 py-5 w-full sm:w-auto rounded-xl bg-cyan-600 hover:bg-cyan-700 dark:bg-cyan-500 dark:text-slate-900 dark:hover:bg-cyan-400 text-white font-black text-lg transition-transform flex items-center justify-center gap-3 shadow-[4px_4px_0px_#083344] dark:shadow-[4px_4px_0px_#164E63] active:translate-y-1 active:translate-x-1 active:shadow-none hover:-translate-y-1">
+            <Link href="#mba-series" className="px-6 sm:px-9 py-4 sm:py-4.5 w-full sm:w-auto rounded-xl bg-cyan-600 hover:bg-cyan-700 dark:bg-cyan-500 dark:text-slate-900 dark:hover:bg-cyan-400 text-white font-black text-lg transition-transform flex items-center justify-center gap-3 shadow-[4px_4px_0px_#083344] dark:shadow-[4px_4px_0px_#164E63] active:translate-y-1 active:translate-x-1 active:shadow-none hover:-translate-y-1">
                 Explore Elite Pass <ArrowRight className="w-5 h-5" />
             </Link>
-            <button className="px-10 py-5 w-full sm:w-auto rounded-xl bg-white dark:bg-[#071724] border-2 border-slate-300 dark:border-cyan-800 text-slate-800 dark:text-cyan-100 font-black text-lg hover:border-cyan-500 hover:text-cyan-700 dark:hover:border-cyan-500 dark:hover:text-cyan-400 transition-all flex items-center justify-center shadow-sm">
+            <button className="px-6 sm:px-9 py-4 sm:py-4.5 w-full sm:w-auto rounded-xl bg-white dark:bg-[#071724] border-2 border-slate-300 dark:border-cyan-800 text-slate-800 dark:text-cyan-100 font-black text-lg hover:border-cyan-500 hover:text-cyan-700 dark:hover:border-cyan-500 dark:hover:text-cyan-400 transition-all flex items-center justify-center shadow-sm">
                 Take Diagnostic Free Mock
             </button>
             </motion.div>
@@ -278,7 +278,7 @@ export default function MBAExamsPage() {
                </ul>
             </div>
 
-            <div className="flex-1 w-full max-w-lg aspect-square relative flex items-center justify-center">
+            <div className="flex-1 w-full max-w-lg relative flex items-center justify-center py-2">
                 {/* Tech Dashboard Window */}
                 <motion.div 
                   initial={{ x: 50, opacity: 0 }}
@@ -385,7 +385,7 @@ export default function MBAExamsPage() {
       {/* 5. Free Mock Tests - HUGE SECOND AI IMAGE SECTION! */}
       <section className="py-24 bg-white dark:bg-[#03090F] border-y-[1.5px] border-slate-200 dark:border-cyan-900/50">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="bg-slate-900 dark:bg-slate-100 border-[3px] border-slate-800 dark:border-slate-300 rounded-[3rem] p-10 md:p-16 text-white dark:text-slate-900 relative overflow-hidden flex flex-col xl:flex-row gap-16 lg:gap-10 items-center shadow-sm">
+          <div className="bg-slate-900 dark:bg-slate-100 border-[3px] border-slate-800 dark:border-slate-300 rounded-3xl sm:rounded-[2.5rem] p-6 sm:p-10 lg:p-14 text-white dark:text-slate-900 relative overflow-hidden flex flex-col xl:flex-row gap-16 lg:gap-10 items-center shadow-sm">
             
             {/* Minimal Grid BG */}
             <div className="absolute inset-0 z-0 opacity-10 pointer-events-none" style={{ backgroundImage: 'linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
@@ -435,7 +435,7 @@ export default function MBAExamsPage() {
           <h2 className="text-4xl md:text-[3.5rem] font-black text-slate-900 dark:text-white mb-6">The 99.9%ile Club.</h2>
           <p className="text-xl text-slate-600 dark:text-slate-400 font-medium max-w-2xl mx-auto">Hear from thousands of elite candidates who bypassed extreme DILR traps utilizing our selection algorithms.</p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
           {reviews.map((r, i) => (
             <div key={i} className="bg-white dark:bg-[#07111A] border-[2px] border-slate-200 dark:border-cyan-900/40 p-8 rounded-[2rem] flex flex-col gap-8 hover:-translate-y-2 hover:border-cyan-500 transition-all duration-300 relative">
               <div className="absolute top-8 right-8 text-slate-200 dark:text-slate-800">

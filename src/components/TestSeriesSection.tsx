@@ -194,7 +194,7 @@ export default function TestSeriesSection() {
                     animate={{ y: [0, -6, 0] }}
                     transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
                     aria-hidden="true"
-                    className="hidden lg:block absolute -top-4 right-[22%] pointer-events-none select-none z-0"
+                    className="hidden xl:block absolute -top-4 right-[24%] pointer-events-none select-none z-0"
                 >
                     <svg
                         viewBox="0 0 150 130"
@@ -344,7 +344,7 @@ export default function TestSeriesSection() {
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true, margin: '40px' }}
                                 transition={{ duration: 0.35, delay: Math.min(idx, 3) * 0.06 }}
-                                className="series-product-card snap-start shrink-0 w-[84%] sm:w-[calc((100%-16px)/2)] lg:w-[calc((100%-48px)/3)]"
+                                className="series-product-card snap-start shrink-0 w-[88%] min-[400px]:w-[84%] sm:w-[calc((100%-16px)/2)] lg:w-[calc((100%-48px)/3)]"
                             >
                                 <Link
                                     href={series.href}

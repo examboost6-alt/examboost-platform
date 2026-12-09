@@ -75,7 +75,7 @@ export default function AiimsNursingPage() {
 
                         {/* Infographic Hero Image replacement */}
                         <div className="flex-1 w-full max-w-lg lg:max-w-none">
-                            <div className="relative aspect-square sm:aspect-[4/3] rounded-[2rem] bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 overflow-hidden shadow-2xl flex flex-col items-center justify-center p-8">
+                            <div className="relative min-h-[320px] sm:min-h-[360px] h-auto rounded-3xl sm:rounded-[2rem] bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 overflow-hidden shadow-2xl flex flex-col items-center justify-center p-4 sm:p-8">
                                 {/* Decorative background grid */}
                                 <div className="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-5"></div>
 
@@ -248,7 +248,7 @@ export default function AiimsNursingPage() {
                         <h2 className="text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white mb-6 tracking-tight">AIIMS Nursing Action Plan</h2>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 max-w-6xl mx-auto">
                         <div className="bg-white dark:bg-slate-900 p-8 rounded-2xl border border-slate-200 dark:border-slate-800 hover:shadow-xl hover:-translate-y-1 transition-all">
                             <div className="w-12 h-12 rounded-xl bg-purple-100 text-purple-600 dark:bg-purple-900/30 flex items-center justify-center mb-6">
                                 <BookOpen className="w-6 h-6" />

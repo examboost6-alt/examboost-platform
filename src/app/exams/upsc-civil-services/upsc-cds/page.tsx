@@ -362,7 +362,7 @@ export default function UpscCdsPage() {
                         <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-900/20 dark:text-indigo-400 font-bold tracking-widest uppercase text-xs mb-6 border border-indigo-200 dark:border-indigo-800/50">
                             UPSC CDS Mock Programs
                         </span>
-                        <h2 className="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white mb-8 tracking-tight leading-tight">
+                        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white mb-8 tracking-tight leading-tight">
                             Test Before You <br className="hidden md:block" /> Get Tested.
                         </h2>
                         <p className="text-lg md:text-xl text-slate-600 dark:text-slate-400 font-medium max-w-2xl mx-auto">

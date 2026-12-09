@@ -15,7 +15,7 @@ const WhyChooseExamBoost = dynamic(() => import('@/components/WhyChooseExamBoost
 
 export default function Home() {
     return (
-        <div className="min-h-screen bg-white dark:bg-[#060D1A] font-sans selection:bg-[#164A83] selection:text-white relative overflow-hidden flex flex-col">
+        <div className="min-h-screen bg-white dark:bg-[#060D1A] font-sans selection:bg-[#164A83] selection:text-white relative overflow-x-clip flex flex-col">
             <Hero />
             <Testimonials />
             <Categories />

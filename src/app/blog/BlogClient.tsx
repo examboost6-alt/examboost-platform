@@ -31,7 +31,7 @@ export default function BlogClient() {
         <div className="min-h-screen w-full bg-slate-50 dark:bg-[#0B1120] pt-20 flex flex-col font-sans selection:bg-[#F97316]/30">
 
             {/* 1. HERO SECTION (Premium Header) */}
-            <header className="relative pt-24 pb-16 lg:pt-32 lg:pb-28 overflow-hidden bg-white dark:bg-[#060D1A] border-b border-slate-200 dark:border-slate-800/80">
+            <header className="relative pt-14 pb-14 sm:pt-20 sm:pb-20 lg:pt-24 lg:pb-24 overflow-hidden bg-white dark:bg-[#060D1A] border-b border-slate-200 dark:border-slate-800/80">
                 {/* Soft Flowing Academic Background */}
                 <div className="absolute inset-0 z-0 opacity-50 dark:opacity-10 pointer-events-none bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-50 via-white to-blue-50 dark:from-blue-900/10 dark:via-[#060D1A] dark:to-blue-900/10" />
 
@@ -59,7 +59,7 @@ export default function BlogClient() {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.1 }}
-                        className="text-4xl md:text-5xl lg:text-[4.5rem] font-serif font-black text-slate-900 dark:text-white mb-6 tracking-tight leading-[1.05]"
+                        className="text-3xl sm:text-5xl lg:text-6xl font-serif font-black text-slate-900 dark:text-white mb-5 sm:mb-6 tracking-tight leading-[1.08]"
                     >
                         Insights, Strategies & <br className="hidden md:block"/>
                         <span className="text-[#F97316] relative">
@@ -92,15 +92,15 @@ export default function BlogClient() {
                         transition={{ delay: 0.3 }}
                         className="max-w-2xl mx-auto relative group"
                     >
-                        <div className="absolute inset-y-0 left-0 pl-6 flex items-center pointer-events-none">
-                            <Search className="w-7 h-7 text-slate-400 group-focus-within:text-[#F97316] transition-colors" />
+                        <div className="absolute inset-y-0 left-0 pl-4 sm:pl-6 flex items-center pointer-events-none">
+                            <Search className="w-5 h-5 sm:w-6 sm:h-6 text-slate-400 group-focus-within:text-[#F97316] transition-colors" />
                         </div>
                         <input
                             type="text"
                             placeholder="Search 'JEE Tips', 'SSC Results'..."
-                            className="w-full bg-white dark:bg-slate-900 border-[3px] border-slate-100 dark:border-slate-800 rounded-full py-5 pl-16 pr-24 text-lg md:text-xl font-bold text-slate-900 dark:text-white placeholder:text-slate-400 placeholder:font-medium focus:outline-none focus:border-[#F97316] focus:ring-4 focus:ring-[#F97316]/10 transition-all shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] dark:shadow-none"
+                            className="w-full bg-white dark:bg-slate-900 border-[2px] sm:border-[3px] border-slate-200 dark:border-slate-800 rounded-full py-3.5 sm:py-4.5 pl-11 sm:pl-15 pr-6 sm:pr-32 text-sm sm:text-lg md:text-xl font-bold text-slate-900 dark:text-white placeholder:text-slate-400 placeholder:font-medium focus:outline-none focus:border-[#F97316] focus:ring-4 focus:ring-[#F97316]/10 transition-all shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] dark:shadow-none"
                         />
-                        <div className="absolute right-3 top-1/2 -translate-y-1/2 bg-[#F97316] text-white px-6 py-3 rounded-full hidden sm:flex items-center justify-center shadow-lg font-bold hover:bg-[#EA580C] transition-colors cursor-pointer">
+                        <div className="absolute right-3 top-1/2 -translate-y-1/2 bg-[#F97316] text-white px-5 py-2.5 rounded-full hidden sm:flex items-center justify-center shadow-lg font-bold hover:bg-[#EA580C] transition-colors cursor-pointer text-sm">
                             Search
                         </div>
                     </motion.div>
@@ -127,24 +127,24 @@ export default function BlogClient() {
                             </div>
 
                             <Link href="/blog/featured" className="block group">
-                                <div className="bg-white dark:bg-[#0F172A] rounded-[2rem] border-[1.5px] border-slate-100 dark:border-slate-700/80 overflow-hidden shadow-sm hover:shadow-2xl hover:border-[#F97316]/50 dark:hover:border-[#F97316]/50 hover:-translate-y-2 transition-all duration-300 flex flex-col md:flex-row h-auto md:h-80">
+                                <div className="bg-white dark:bg-[#0F172A] rounded-3xl sm:rounded-[2rem] border-[1.5px] border-slate-100 dark:border-slate-700/80 overflow-hidden shadow-sm hover:shadow-2xl hover:border-[#F97316]/50 dark:hover:border-[#F97316]/50 hover:-translate-y-2 transition-all duration-300 flex flex-col md:flex-row h-auto md:min-h-[20rem]">
                                     {/* Image Area */}
-                                    <div className="w-full md:w-5/12 bg-slate-200 dark:bg-slate-800 relative overflow-hidden flex-shrink-0">
+                                    <div className="w-full md:w-5/12 min-h-[200px] md:min-h-full bg-slate-200 dark:bg-slate-800 relative overflow-hidden flex-shrink-0">
                                         {/* Mocking an image with a solid color & icon for now */}
                                         <div className="absolute inset-0 bg-gradient-to-br from-orange-400 to-[#ea580c] flex flex-col items-center justify-center text-white p-6 text-center transform group-hover:scale-105 transition-transform duration-700">
-                                            <Target className="w-20 h-20 mb-4 opacity-90" />
-                                            <span className="font-black tracking-widest uppercase opacity-90 text-sm">SSC CGL Special</span>
+                                            <Target className="w-16 h-16 sm:w-20 sm:h-20 mb-3 opacity-90" />
+                                            <span className="font-black tracking-widest uppercase opacity-90 text-xs sm:text-sm">SSC CGL Special</span>
                                         </div>
                                     </div>
 
                                     {/* Content Area */}
-                                    <div className="w-full md:w-7/12 p-8 md:p-10 flex flex-col justify-between">
+                                    <div className="w-full md:w-7/12 p-6 sm:p-8 xl:p-10 flex flex-col justify-between gap-5">
                                         <div>
-                                            <div className="flex items-center gap-4 mb-5">
-                                                <span className="px-4 py-1.5 bg-orange-50 text-[#F97316] dark:bg-[#F97316]/10 font-bold text-xs rounded-full uppercase tracking-widest">{featuredPost.category}</span>
-                                                <span className="text-slate-500 dark:text-slate-400 text-sm font-bold flex items-center gap-1.5"><Clock className="w-4 h-4" /> {featuredPost.readTime}</span>
+                                            <div className="flex flex-wrap items-center gap-3 mb-4">
+                                                <span className="px-3.5 py-1 bg-orange-50 text-[#F97316] dark:bg-[#F97316]/10 font-bold text-xs rounded-full uppercase tracking-widest">{featuredPost.category}</span>
+                                                <span className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-bold flex items-center gap-1.5"><Clock className="w-4 h-4" /> {featuredPost.readTime}</span>
                                             </div>
-                                            <h3 className="text-3xl font-serif font-black text-slate-900 dark:text-white mb-4 group-hover:text-[#F97316] transition-colors leading-[1.2]">
+                                            <h3 className="text-xl sm:text-2xl xl:text-3xl font-serif font-black text-slate-900 dark:text-white mb-3 group-hover:text-[#F97316] transition-colors leading-[1.22]">
                                                 {featuredPost.title}
                                             </h3>
                                             <p className="text-slate-500 dark:text-slate-400 font-medium leading-relaxed line-clamp-2 md:line-clamp-3 mb-4">
@@ -289,10 +289,10 @@ export default function BlogClient() {
                 {/* Soft Flowing Academic Background */}
                 <div className="absolute inset-0 z-0 opacity-30 dark:opacity-10 pointer-events-none bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-orange-50 via-slate-50 to-orange-50 dark:from-orange-900/10 dark:via-[#060D1A] dark:to-orange-900/10" />
                 <div className="container mx-auto px-4 py-24 text-center relative z-10">
-                    <div className="max-w-4xl mx-auto bg-[#F97316] rounded-[3rem] p-10 md:p-16 shadow-2xl shadow-[#F97316]/20 relative overflow-hidden">
+                    <div className="max-w-4xl mx-auto bg-[#F97316] rounded-3xl sm:rounded-[3rem] p-7 sm:p-12 md:p-16 shadow-2xl shadow-[#F97316]/20 relative overflow-hidden">
                         <div className="absolute top-0 right-0 w-80 h-80 bg-white/20 blur-[80px] rounded-full pointer-events-none" />
                         
-                        <h2 className="text-4xl md:text-5xl font-serif font-black text-white mb-6 leading-tight relative z-10">Never Miss an Update!</h2>
+                        <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-black text-white mb-4 sm:mb-6 leading-tight relative z-10">Never Miss an Update!</h2>
                         <p className="text-orange-50/90 font-medium max-w-2xl mx-auto mb-10 text-lg md:text-xl relative z-10">
                             Get the latest exam notifications, preparation strategies, and exclusive study materials directly in your inbox.
                         </p>

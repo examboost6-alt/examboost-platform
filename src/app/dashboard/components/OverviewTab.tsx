@@ -98,7 +98,7 @@ export default function OverviewTab({
       {/* ── LEFT / MAIN CONTENT ─────────────────────────────────── */}
       <div className="space-y-6">
         {/* 1. Hero Banner matching exact uploaded reference */}
-        <div className="relative rounded-2xl overflow-hidden border border-blue-100/80 bg-[#E8F2FF] h-[215px] sm:h-[225px] flex items-center px-6 sm:px-8 py-5 shadow-xs">
+        <div className="relative rounded-2xl overflow-hidden border border-blue-100/80 bg-[#E8F2FF] min-h-[195px] sm:min-h-[220px] h-auto flex items-center px-5 sm:px-8 py-5 shadow-xs">
           {/* Background image & gradient overlay */}
           <div className="absolute inset-0 overflow-hidden">
             <Image
@@ -191,10 +191,10 @@ export default function OverviewTab({
         </div>
 
         {/* 2. Four Student Action / Status Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="grid grid-cols-1 min-[380px]:grid-cols-2 lg:grid-cols-4 gap-3.5">
 
           {/* ── Card 1: Next Mock Paper ────────────────────────── */}
-          <div className="relative bg-white rounded-2xl border border-slate-200 p-4 flex flex-col gap-0 h-[168px] shadow-xs hover:shadow-sm hover:border-slate-300 transition-all group">
+          <div className="relative bg-white rounded-2xl border border-slate-200 p-4 flex flex-col gap-2 min-h-[164px] h-auto shadow-xs hover:shadow-sm hover:border-slate-300 transition-all group">
             {/* Top: icon + label */}
             <div className="flex items-center gap-2 mb-3">
               <div className="w-8 h-8 rounded-lg bg-[#EFF6FF] flex items-center justify-center shrink-0">
@@ -223,7 +223,7 @@ export default function OverviewTab({
           </div>
 
           {/* ── Card 2: My Test Series ─────────────────────────── */}
-          <div className="relative bg-white rounded-2xl border border-slate-200 p-4 flex flex-col gap-0 h-[168px] shadow-xs hover:shadow-sm hover:border-slate-300 transition-all">
+          <div className="relative bg-white rounded-2xl border border-slate-200 p-4 flex flex-col gap-2 min-h-[164px] h-auto shadow-xs hover:shadow-sm hover:border-slate-300 transition-all">
             {/* Top: icon + label */}
             <div className="flex items-center gap-2 mb-3">
               <div className="w-8 h-8 rounded-lg bg-[#EEF2FF] flex items-center justify-center shrink-0">
@@ -251,7 +251,7 @@ export default function OverviewTab({
           </div>
 
           {/* ── Card 3: Mock Papers Attended ───────────────────── */}
-          <div className="relative bg-white rounded-2xl border border-slate-200 p-4 flex flex-col gap-0 h-[168px] shadow-xs hover:shadow-sm hover:border-slate-300 transition-all">
+          <div className="relative bg-white rounded-2xl border border-slate-200 p-4 flex flex-col gap-2 min-h-[164px] h-auto shadow-xs hover:shadow-sm hover:border-slate-300 transition-all">
             {/* Top: icon + label */}
             <div className="flex items-center gap-2 mb-3">
               <div className="w-8 h-8 rounded-lg bg-[#FFF7ED] flex items-center justify-center shrink-0">
@@ -282,7 +282,7 @@ export default function OverviewTab({
           </div>
 
           {/* ── Card 4: Chapter Practice ───────────────────────── */}
-          <div className="relative bg-white rounded-2xl border border-slate-200 p-4 flex flex-col gap-0 h-[168px] shadow-xs hover:shadow-sm hover:border-slate-300 transition-all">
+          <div className="relative bg-white rounded-2xl border border-slate-200 p-4 flex flex-col gap-2 min-h-[164px] h-auto shadow-xs hover:shadow-sm hover:border-slate-300 transition-all">
             {/* Top: icon + label */}
             <div className="flex items-center gap-2 mb-3">
               <div className="w-8 h-8 rounded-lg bg-[#ECFDF5] flex items-center justify-center shrink-0">
@@ -337,7 +337,7 @@ export default function OverviewTab({
               <ChevronLeft className="w-4 h-4" />
             </button>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-2 2xl:grid-cols-3 gap-4">
               {/* Card 1: Main Series */}
               <div className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden hover:shadow-md transition-all flex flex-col group shadow-xs">
                 <div className="bg-gradient-to-r from-[#0C2456] to-[#1A4594] p-4 flex items-center justify-between">
@@ -590,12 +590,12 @@ export default function OverviewTab({
 
             <div className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs">
               {/* Subject pill tabs */}
-              <div className="flex items-center gap-2 px-4 pt-3 pb-2.5 border-b border-slate-100">
+              <div className="flex items-center gap-2 px-4 pt-3 pb-2.5 border-b border-slate-100 overflow-x-auto flex-nowrap no-scrollbar">
                 {["Physics", "Chemistry", "Mathematics"].map((sub) => (
                   <button
                     key={sub}
                     onClick={() => setActiveSubject(sub)}
-                    className={`px-3.5 py-1 rounded-full text-xs font-semibold transition-all ${activeSubject === sub
+                    className={`px-3.5 py-1 rounded-full text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${activeSubject === sub
                       ? "bg-[#104E9E] text-white shadow-xs"
                       : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                       }`}

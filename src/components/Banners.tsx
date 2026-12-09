@@ -48,15 +48,15 @@ export default function Banners() {
 
             {/* Infinite Scrolling Banner Track */}
             <div className="relative w-full overflow-hidden group pb-4 z-10">
-                <div className="absolute top-0 left-0 w-12 sm:w-28 h-full bg-gradient-to-r from-white dark:from-[#060D1A] to-transparent z-20 pointer-events-none" />
-                <div className="absolute top-0 right-0 w-12 sm:w-28 h-full bg-gradient-to-l from-white dark:from-[#060D1A] to-transparent z-20 pointer-events-none" />
+                <div className="absolute top-0 left-0 w-8 sm:w-24 h-full bg-gradient-to-r from-white dark:from-[#060D1A] to-transparent z-20 pointer-events-none" />
+                <div className="absolute top-0 right-0 w-8 sm:w-24 h-full bg-gradient-to-l from-white dark:from-[#060D1A] to-transparent z-20 pointer-events-none" />
 
-                <div className="flex w-max animate-marquee group-hover:[animation-play-state:paused] gap-5 sm:gap-6 px-4">
+                <div className="flex w-max animate-marquee group-hover:[animation-play-state:paused] gap-4 sm:gap-6 px-4">
                     {[...banners, ...banners, ...banners].map((banner, index) => (
                         <Link
                             href={banner.link}
                             key={`${banner.id}-${index}`}
-                            className="block w-[300px] sm:w-[440px] md:w-[560px] xl:w-[640px] aspect-[21/9] shrink-0 rounded-[18px] overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#164A83]/35 shadow-[0_8px_24px_-12px_rgba(20,43,80,0.1)] hover:shadow-[0_18px_36px_-14px_rgba(20,43,80,0.18)] transition-all duration-300 hover:scale-[1.015]"
+                            className="block w-[265px] min-[380px]:w-[310px] sm:w-[430px] md:w-[520px] xl:w-[620px] aspect-[21/9] shrink-0 rounded-[18px] overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#164A83]/35 shadow-[0_8px_24px_-12px_rgba(20,43,80,0.1)] hover:shadow-[0_18px_36px_-14px_rgba(20,43,80,0.18)] transition-all duration-300 hover:scale-[1.015]"
                         >
                             <img src={banner.src} alt={banner.alt} className="w-full h-full object-cover" />
                         </Link>

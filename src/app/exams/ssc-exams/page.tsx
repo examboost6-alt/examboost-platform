@@ -115,7 +115,7 @@ export default function SSCExamsPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="text-5xl sm:text-6xl md:text-[6.5rem] font-black text-slate-900 dark:text-white leading-[1.05] mb-8 tracking-tighter uppercase"
+              className="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white leading-[1.05] mb-8 tracking-tighter uppercase"
             >
               Precision <br className="hidden md:block" />
               <span className="text-[#E11D48] relative inline-block">
@@ -142,10 +142,10 @@ export default function SSCExamsPage() {
               transition={{ delay: 0.3 }}
               className="flex flex-col sm:flex-row gap-5 relative z-10 w-full sm:w-auto px-4"
             >
-              <Link href="#ssc-series" className="px-10 py-5 w-full sm:w-auto bg-[#E11D48] hover:bg-[#BE123C] text-white font-black text-lg transition-transform flex items-center justify-center gap-3 relative group rounded-xl shadow-[6px_6px_0px_#9F1239] active:translate-y-1 active:shadow-none hover:-translate-y-1">
+              <Link href="#ssc-series" className="px-6 sm:px-9 py-4 sm:py-4.5 w-full sm:w-auto bg-[#E11D48] hover:bg-[#BE123C] text-white font-black text-lg transition-transform flex items-center justify-center gap-3 relative group rounded-xl shadow-[6px_6px_0px_#9F1239] active:translate-y-1 active:shadow-none hover:-translate-y-1">
                   Exploit The Dashboard <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </Link>
-              <button className="px-10 py-5 w-full sm:w-auto bg-slate-100 dark:bg-slate-800 border-[2px] border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold text-lg hover:border-[#E11D48] hover:text-[#E11D48] transition-colors flex items-center justify-center rounded-xl shadow-sm">
+              <button className="px-6 sm:px-9 py-4 sm:py-4.5 w-full sm:w-auto bg-slate-100 dark:bg-slate-800 border-[2px] border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold text-lg hover:border-[#E11D48] hover:text-[#E11D48] transition-colors flex items-center justify-center rounded-xl shadow-sm">
                   Attempt Live Test
               </button>
             </motion.div>
@@ -231,7 +231,7 @@ export default function SSCExamsPage() {
                   <Target className="w-5 h-5" />
                   <span>Real-time Telemetry</span>
                </div>
-               <h2 className="text-4xl md:text-6xl font-black mb-8 leading-[1.1] tracking-tight uppercase">
+               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black mb-8 leading-[1.1] tracking-tight uppercase">
                   SSC is purely a <br className="hidden md:block"/>
                   <span className="text-[#E11D48]">Game of Speed.</span>
                </h2>
@@ -358,7 +358,7 @@ export default function SSCExamsPage() {
       {/* 5. Free Mock Tests - Aggressive Card */}
       <section className="py-24 bg-slate-100 dark:bg-[#060D1A] border-y-[2px] border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="bg-[#E11D48] border-b-[8px] border-[#BE123C] p-10 md:p-16 text-white relative flex flex-col xl:flex-row gap-12 xl:gap-16 items-center shadow-xl">
+          <div className="bg-[#E11D48] border-b-[8px] border-[#BE123C] p-6 sm:p-10 lg:p-14 text-white relative flex flex-col xl:flex-row gap-12 xl:gap-16 items-center shadow-xl">
             
             {/* Caution tape styled stripes bg */}
             <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: 'repeating-linear-gradient(45deg, transparent, transparent 10px, #000 10px, #000 20px)' }}></div>
@@ -403,7 +403,7 @@ export default function SSCExamsPage() {
           <h2 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white mb-6 uppercase tracking-tight">Verified Achievers</h2>
           <p className="text-xl text-slate-600 dark:text-slate-400 font-semibold">Thousands have secured reputed government ministries utilizing our platform.</p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
           {reviews.map((r, i) => (
             <div key={i} className="bg-white dark:bg-[#0F172A] border-[2px] border-slate-200 dark:border-slate-800 p-8 flex flex-col gap-8 shadow-sm scale-100 hover:-translate-y-2 hover:shadow-[8px_8px_0px_#E11D48] transition-all duration-300 relative group">
               <div className="absolute top-0 right-8 w-8 h-12 bg-[#E11D48] opacity-0 group-hover:opacity-100 transition-opacity -mt-2 skew-x-12"></div>

@@ -42,7 +42,7 @@ export default function NeetUgStudentHubPage() {
             <span className="text-gray-900 dark:text-gray-100 font-semibold">NEET UG 2026</span>
           </div>
           
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-gray-900 dark:text-white leading-[1.2] mb-6 tracking-tight">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 dark:text-white leading-[1.2] mb-6 tracking-tight">
             Score 680+ in NEET UG <br className="hidden sm:block" />
             <span className="text-rose-600 dark:text-rose-500 mt-2 block">With India's Top Test Series</span>
           </h1>

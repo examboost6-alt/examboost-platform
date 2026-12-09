@@ -26,7 +26,7 @@ export default function AppPromo() {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true, amount: 0.05 }}
                             transition={{ duration: 0.45 }}
-                            className="flex flex-col items-start"
+                            className="flex flex-col items-start sm:items-center lg:items-start text-left sm:text-center lg:text-left"
                         >
                             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E5F3FC] dark:bg-[#164A83]/25 border border-[#164A83]/15 dark:border-sky-400/20 text-[11px] font-bold tracking-[0.14em] uppercase mb-5 text-[#164A83] dark:text-sky-300">
                                 <span className="w-1.5 h-1.5 rounded-full bg-[#FF7014]" />
@@ -42,7 +42,7 @@ export default function AppPromo() {
                                 Practice mock tests, review detailed solutions, and track AI performance reports anytime, anywhere.
                             </p>
 
-                            <ul className="space-y-3 mb-8">
+                            <ul className="space-y-3 mb-8 text-left">
                                 {[
                                     'Daily Current Affairs PDF',
                                     'Instant Post-Exam Notifications',
@@ -59,7 +59,7 @@ export default function AppPromo() {
                                 ))}
                             </ul>
 
-                            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto">
+                            <div className="flex flex-col sm:flex-row items-stretch sm:items-center sm:justify-center lg:justify-start gap-3.5 w-full sm:w-auto">
                                 <Link
                                     href="/free-mock-tests"
                                     className="bg-[#FF7014] hover:bg-[#E8600A] text-white px-6 py-3.5 rounded-[12px] shadow-[0_10px_24px_-10px_rgba(255,112,20,0.6)] hover:shadow-[0_14px_28px_-10px_rgba(255,112,20,0.7)] transition-all duration-200 hover:-translate-y-0.5 flex items-center justify-center gap-3 min-w-[195px] group"
@@ -98,16 +98,16 @@ export default function AppPromo() {
                     </div>
 
                     {/* Right Column: Hero-Matched Studio Arch Stage + Sleek Mobile App UI Mockup */}
-                    <div className="w-full lg:w-[46%] flex justify-center lg:justify-end relative">
+                    <div className="w-full lg:w-[46%] flex justify-center lg:justify-end relative px-3 sm:px-0">
                         <motion.div
                             initial={{ opacity: 0, y: 24 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true, amount: 0.05 }}
                             transition={{ duration: 0.5 }}
-                            className="relative w-full max-w-[330px] sm:max-w-[350px] pb-3"
+                            className="relative w-full max-w-[295px] min-[380px]:max-w-[325px] sm:max-w-[350px] pb-3"
                         >
                             {/* Soft Curved Sky-Blue Studio Stage Behind Phone (Matches Hero 1:1) */}
-                            <div className="absolute -inset-x-6 top-8 bottom-0 rounded-t-[160px] rounded-b-[22px] bg-gradient-to-b from-[#E5F3FC] via-[#EDF7FD] to-white dark:from-[#164A83]/25 dark:via-[#164A83]/15 dark:to-slate-900/40 border border-[#164A83]/10 dark:border-sky-400/15 -z-10" />
+                            <div className="absolute -inset-x-3 sm:-inset-x-6 top-8 bottom-0 rounded-t-[140px] sm:rounded-t-[160px] rounded-b-[22px] bg-gradient-to-b from-[#E5F3FC] via-[#EDF7FD] to-white dark:from-[#164A83]/25 dark:via-[#164A83]/15 dark:to-slate-900/40 border border-[#164A83]/10 dark:border-sky-400/15 -z-10" />
 
                             {/* Phone Frame */}
                             <div className="relative border-[7px] border-[#142B50] dark:border-slate-800 rounded-[2.5rem] shadow-[0_20px_44px_-14px_rgba(20,43,80,0.22)] bg-white dark:bg-[#0B1222] overflow-hidden">
@@ -191,11 +191,11 @@ export default function AppPromo() {
                             {/* Clean Grounded Horizon Line matching Hero */}
                             <div className="absolute -inset-x-4 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-[#164A83]/25 to-transparent z-10" />
 
-                            {/* Die-Cut White Floating Badge matching Hero Sticker */}
+                            {/* Die-Cut White Floating Badge matching Hero Sticker (safe xl+ position so it never collides on 1024px laptops) */}
                             <motion.div
                                 animate={{ y: [0, -7, 0] }}
                                 transition={{ repeat: Infinity, duration: 4.2, ease: 'easeInOut', delay: 0.4 }}
-                                className="hidden lg:flex absolute -left-28 xl:-left-32 bottom-10 bg-white dark:bg-slate-900 p-3 rounded-[16px] items-center gap-3 shadow-[0_6px_18px_-4px_rgba(20,43,80,0.14)] border border-slate-200/90 dark:border-slate-700 z-30"
+                                className="hidden xl:flex absolute -left-16 2xl:-left-24 bottom-10 bg-white dark:bg-slate-900 p-3 rounded-[16px] items-center gap-3 shadow-[0_6px_18px_-4px_rgba(20,43,80,0.14)] border border-slate-200/90 dark:border-slate-700 z-30"
                             >
                                 <div className="w-9 h-9 bg-[#E5F3FC] dark:bg-[#164A83]/35 border border-[#164A83]/15 rounded-[10px] flex items-center justify-center text-[#164A83] dark:text-sky-300">
                                     <CheckCircle2 className="w-4 h-4" />

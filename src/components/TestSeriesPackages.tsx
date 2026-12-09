@@ -55,9 +55,9 @@ export default function TestSeriesPackages({ examName }: TestSeriesPackagesProps
                     </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 max-w-5xl mx-auto">
                     {/* Essential Plan */}
-                    <div className={`bg-white dark:bg-[#0f172a] rounded-3xl p-8 border ${examName === 'BITSAT' ? 'border-emerald-200 dark:border-emerald-800' : 'border-slate-200 dark:border-slate-800'} shadow-xl hover:shadow-2xl transition-all duration-300 relative overflow-hidden group`}>
+                    <div className={`bg-white dark:bg-[#0f172a] rounded-3xl p-5 sm:p-7 lg:p-8 border ${examName === 'BITSAT' ? 'border-emerald-200 dark:border-emerald-800' : 'border-slate-200 dark:border-slate-800'} shadow-xl hover:shadow-2xl transition-all duration-300 relative overflow-hidden group`}>
                         <div className={`absolute top-0 right-0 w-32 h-32 ${examName === 'BITSAT' ? 'bg-emerald-500/10 dark:bg-emerald-500/5' : 'bg-blue-500/10 dark:bg-blue-500/5'} rounded-bl-full -z-10 group-hover:scale-110 transition-transform`}></div>
 
                         <div className="flex justify-between items-start mb-6">
@@ -107,7 +107,7 @@ export default function TestSeriesPackages({ examName }: TestSeriesPackagesProps
                     </div>
 
                     {/* Ultimate Plan */}
-                    <div className={`${examName === 'BITSAT' ? 'bg-gradient-to-b from-emerald-500/10 to-teal-500/5 dark:from-emerald-900/20 dark:to-teal-900/10 border-emerald-500/30 dark:border-emerald-500/20' : 'bg-gradient-to-b from-primary/5 to-secondary/5 dark:from-accent/10 dark:to-primary/10 border-primary/20 dark:border-accent/30'} rounded-3xl p-8 border-2 shadow-2xl relative overflow-hidden group`}>
+                    <div className={`${examName === 'BITSAT' ? 'bg-gradient-to-b from-emerald-500/10 to-teal-500/5 dark:from-emerald-900/20 dark:to-teal-900/10 border-emerald-500/30 dark:border-emerald-500/20' : 'bg-gradient-to-b from-primary/5 to-secondary/5 dark:from-accent/10 dark:to-primary/10 border-primary/20 dark:border-accent/30'} rounded-3xl p-5 sm:p-7 lg:p-8 border-2 shadow-2xl relative overflow-hidden group`}>
                         <div className={`absolute top-0 right-0 w-32 h-32 ${examName === 'BITSAT' ? 'bg-emerald-500/20 dark:bg-emerald-500/10' : 'bg-primary/10 dark:bg-accent/10'} rounded-bl-full -z-10 group-hover:scale-110 transition-transform`}></div>
                         <div className="absolute -top-4 -right-4 bg-gradient-to-r from-amber-400 to-orange-500 text-white font-bold text-xs py-1 px-10 rotate-45 shadow-lg flex items-center gap-1">
                             <Star className="w-3 h-3 fill-current" /> BEST VALUE

@@ -40,7 +40,7 @@ export default function IBPSClerkPage() {
                             <Target className="w-4 h-4" /> State-Wise Banking Recruitment
                         </div>
 
-                        <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 dark:text-white leading-[1.15] tracking-tight">
+                        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 dark:text-white leading-[1.15] tracking-tight">
                             Beat the Speed Game with <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-emerald-500 dark:from-blue-400 dark:to-emerald-400">IBPS Clerk</span> Mocks
                         </h1>
 

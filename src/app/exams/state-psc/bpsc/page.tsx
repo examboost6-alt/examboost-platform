@@ -62,7 +62,7 @@ export default function BPSCPage() {
                             <ShieldCheck className="w-4 h-4" /> Bihar Elite Administration
                         </div>
 
-                        <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 dark:text-white leading-[1.15] tracking-tight">
+                        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 dark:text-white leading-[1.15] tracking-tight">
                             Dominate the <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-600 to-orange-500">BPSC Combine Services</span> Exam
                         </h1>
 
@@ -190,7 +190,7 @@ export default function BPSCPage() {
                         <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white mb-4">Crucial BPSC Subjects</h2>
                         <p className="text-lg text-slate-600 dark:text-slate-400">These specific topic areas are consistent high-weightage sections in BPSC.</p>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
                         {syllabusTopics.map((topic, idx) => (
                             <div key={idx} className="bg-slate-50 dark:bg-slate-900/50 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 hover:border-amber-500/30 transition-colors">
                                 <div className="w-12 h-12 bg-white dark:bg-slate-800 rounded-xl flex items-center justify-center text-amber-600 dark:text-amber-400 mb-6 shadow-sm border border-slate-200 dark:border-slate-700">
@@ -264,7 +264,7 @@ export default function BPSCPage() {
                         <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white mb-4">Aspirant Success Stories</h2>
                         <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">Hear how proper strategy and state-aligned evaluation helped them secure elite BPSC allocations.</p>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
                         {testimonials.map((test, idx) => (
                             <div key={idx} className="bg-white dark:bg-slate-900 p-8 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col h-full hover:-translate-y-1 hover:shadow-lg transition-all">
                                 <div className="flex text-amber-500 mb-6">

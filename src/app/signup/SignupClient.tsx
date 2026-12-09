@@ -137,10 +137,10 @@ export default function SignupClient() {
     };
 
     return (
-        <div className="w-full min-h-screen bg-white dark:bg-[#060D1A] flex flex-col lg:flex-row font-sans overflow-x-hidden">
+        <div className="w-full min-h-[100dvh] bg-white dark:bg-[#060D1A] flex flex-col lg:flex-row font-sans overflow-x-clip">
             
             {/* Left Form Area - Ultra Clean Senior Developer Layout */}
-            <div className="w-full lg:w-1/2 xl:w-[45%] min-h-screen flex flex-col justify-between p-6 sm:p-10 lg:p-14 bg-white dark:bg-[#0B1120] relative z-10 order-2 lg:order-1">
+            <div className="w-full lg:w-1/2 xl:w-[46%] min-h-[100dvh] flex flex-col justify-between p-5 sm:p-8 lg:p-8 xl:p-12 bg-white dark:bg-[#0B1120] relative z-10 order-2 lg:order-1">
                 
                 {/* Header Navigation */}
                 <div className="flex items-center justify-between w-full mb-6 shrink-0">
@@ -333,7 +333,7 @@ export default function SignupClient() {
             </div>
 
             {/* Right Side Full-Bleed Banner */}
-            <div className="hidden lg:flex flex-col justify-between w-1/2 xl:w-[55%] min-h-screen bg-slate-900 dark:bg-[#080D1A] text-white p-10 xl:p-14 relative overflow-hidden border-l border-slate-800/80 shrink-0 order-1 lg:order-2">
+            <div className="hidden lg:flex flex-col justify-between w-1/2 xl:w-[54%] min-h-[100dvh] bg-slate-900 dark:bg-[#080D1A] text-white p-8 xl:p-12 2xl:p-14 relative overflow-hidden border-l border-slate-800/80 shrink-0 order-1 lg:order-2">
                 {/* Soft Gradient Lighting */}
                 <div className="absolute top-0 left-0 w-[500px] h-[500px] bg-orange-500/10 rounded-full blur-[120px] pointer-events-none" />
                 <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-blue-600/10 rounded-full blur-[120px] pointer-events-none" />
@@ -346,12 +346,12 @@ export default function SignupClient() {
                 </div>
 
                 {/* Middle Content */}
-                <div className="relative z-10 max-w-xl my-auto py-8">
+                <div className="relative z-10 max-w-xl my-auto py-5 xl:py-8">
                     <motion.div
                         initial={{ opacity: 0, y: 15 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.4 }}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-orange-400 text-xs font-bold uppercase tracking-widest mb-6 shadow-sm"
+                        className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-orange-400 text-xs font-bold uppercase tracking-widest mb-5 shadow-sm"
                     >
                         <Sparkles className="w-4 h-4 text-orange-400" /> Free Registration
                     </motion.div>
@@ -360,7 +360,7 @@ export default function SignupClient() {
                         initial={{ opacity: 0, y: 15 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.1, duration: 0.4 }}
-                        className="text-4xl xl:text-5xl font-black font-serif text-white leading-[1.15] mb-6 tracking-tight"
+                        className="text-3xl xl:text-[2.65rem] 2xl:text-5xl font-black font-serif text-white leading-[1.15] mb-4 xl:mb-6 tracking-tight"
                     >
                         Join 50 Lakh+ Students <br />
                         <span className="text-[#F97316] inline-block mt-1">Cracking Exams Daily.</span>
@@ -370,12 +370,12 @@ export default function SignupClient() {
                         initial={{ opacity: 0, y: 15 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.2, duration: 0.4 }}
-                        className="text-slate-300 font-medium text-base xl:text-lg leading-relaxed mb-8 max-w-lg"
+                        className="text-slate-300 font-medium text-sm xl:text-base 2xl:text-lg leading-relaxed mb-6 xl:mb-8 max-w-lg"
                     >
                         Get absolute access to India's most powerful test series platform. Your target rank is just one free sign-up away.
                     </motion.p>
 
-                    <div className="space-y-4">
+                    <div className="space-y-3 xl:space-y-4">
                         {[
                             { icon: <Sparkles className="w-5 h-5" />, title: '100% Free Mock Tests', desc: 'Experience actual exam standard full-length test series at zero cost.' },
                             { icon: <Trophy className="w-5 h-5" />, title: 'Real Time AIR Ranking', desc: 'Know your exact national standing among lakhs of serious aspirants.' },

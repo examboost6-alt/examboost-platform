@@ -62,7 +62,7 @@ export default function RPSCRASPage() {
                             <ShieldCheck className="w-4 h-4" /> Rajasthan Administrative Service
                         </div>
 
-                        <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 dark:text-white leading-[1.15] tracking-tight">
+                        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 dark:text-white leading-[1.15] tracking-tight">
                             Master the Complex <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-600 to-pink-500">RPSC RAS</span> Exam Strategy
                         </h1>
 
@@ -190,7 +190,7 @@ export default function RPSCRASPage() {
                         <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white mb-4">Crucial RAS Subject Areas</h2>
                         <p className="text-lg text-slate-600 dark:text-slate-400">Master these distinct Rajasthan factors to secure a top 100 rank safely.</p>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
                         {syllabusTopics.map((topic, idx) => (
                             <div key={idx} className="bg-slate-50 dark:bg-slate-900/50 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 hover:border-rose-500/30 transition-colors">
                                 <div className="w-12 h-12 bg-white dark:bg-slate-800 rounded-xl flex items-center justify-center text-rose-600 dark:text-rose-400 mb-6 shadow-sm border border-slate-200 dark:border-slate-700">
@@ -264,7 +264,7 @@ export default function RPSCRASPage() {
                         <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white mb-4">Aspirant Success Stories</h2>
                         <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">See how localized data structuring helped aspirants clear the fierce cutoff in Rajasthan.</p>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
                         {testimonials.map((test, idx) => (
                             <div key={idx} className="bg-white dark:bg-slate-900 p-8 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col h-full hover:-translate-y-1 hover:shadow-lg transition-all">
                                 <div className="flex text-amber-500 mb-6">

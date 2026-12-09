@@ -40,7 +40,7 @@ export default function JeeAdvancedPage() {
                   <span className="bg-primary text-white dark:bg-accent dark:text-slate-900 px-3 py-1 text-xs font-bold tracking-wider uppercase">Engineering</span>
                   <span className="bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-3 py-1 text-xs font-bold tracking-wider uppercase border border-slate-300 dark:border-slate-700">IIT Admission</span>
                 </div>
-                <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 dark:text-white leading-[1.15]">
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 dark:text-white leading-[1.15]">
                   Secure Your Seat in <span className="text-primary dark:text-accent">Top IITs</span>
                 </h1>
                 <p className="text-lg md:text-xl text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
@@ -77,7 +77,7 @@ export default function JeeAdvancedPage() {
 
             {/* Nice Clean Infographic Hero Image replacement */}
             <div className="flex-1 w-full max-w-lg lg:max-w-none">
-              <div className="relative aspect-square sm:aspect-[4/3] rounded-[2rem] bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 overflow-hidden shadow-2xl flex flex-col items-center justify-center p-8">
+              <div className="relative min-h-[320px] sm:min-h-[360px] h-auto rounded-3xl sm:rounded-[2rem] bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 overflow-hidden shadow-2xl flex flex-col items-center justify-center p-4 sm:p-8">
 
                 {/* Decorative background grid */}
                 <div className="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-5"></div>

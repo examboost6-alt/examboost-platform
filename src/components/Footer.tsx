@@ -85,9 +85,9 @@ export default function Footer() {
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 mb-14">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-8 mb-12 sm:mb-14">
                     {/* Brand & About */}
-                    <div className="lg:col-span-4 pr-0 lg:pr-6">
+                    <div className="sm:col-span-2 lg:col-span-4 pr-0 lg:pr-6">
                         <Link href="/" className="inline-flex items-center gap-2 mb-5 group">
                             <div className="w-32 md:w-36 h-9 flex items-center justify-start group-hover:scale-[1.02] transition-transform duration-200 origin-left relative">
                                 <Image
@@ -134,7 +134,7 @@ export default function Footer() {
                     </div>
 
                     {/* Links Sections */}
-                    <div className="lg:col-span-2 lg:col-start-6">
+                    <div className="lg:col-span-2">
                         <h4 className="text-[#142B50] dark:text-white font-extrabold mb-5 text-xs uppercase tracking-[0.14em] flex items-center gap-2">
                             <span className="w-1.5 h-1.5 rounded-full bg-[#FF7014] inline-block" />
                             Company
@@ -147,7 +147,7 @@ export default function Footer() {
                         </ul>
                     </div>
 
-                    <div className="lg:col-span-2">
+                    <div className="lg:col-span-3">
                         <h4 className="text-[#142B50] dark:text-white font-extrabold mb-5 text-xs uppercase tracking-[0.14em] flex items-center gap-2">
                             <span className="w-1.5 h-1.5 rounded-full bg-[#FF7014] inline-block" />
                             Exams
@@ -161,7 +161,7 @@ export default function Footer() {
                         </ul>
                     </div>
 
-                    <div className="lg:col-span-3">
+                    <div className="sm:col-span-2 lg:col-span-3">
                         <h4 className="text-[#142B50] dark:text-white font-extrabold mb-5 text-xs uppercase tracking-[0.14em] flex items-center gap-2">
                             <span className="w-1.5 h-1.5 rounded-full bg-[#FF7014] inline-block" />
                             Reach Us

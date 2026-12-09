@@ -76,7 +76,7 @@ export default function Pricing() {
                 </div>
 
                 {/* 4 Benefit Cards */}
-                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6 mb-12 sm:mb-14">
+                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 xl:gap-6 mb-12 sm:mb-14">
                     {benefits.map((benefit, i) => {
                         const Icon = benefit.icon;
                         return (
@@ -86,7 +86,7 @@ export default function Pricing() {
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true }}
                                 transition={{ delay: i * 0.06, duration: 0.35 }}
-                                className="relative overflow-hidden bg-white dark:bg-slate-900/90 rounded-[18px] p-6 sm:p-7 border border-slate-200/90 dark:border-slate-800 hover:border-[#164A83]/30 dark:hover:border-sky-400/30 shadow-[0_8px_24px_-12px_rgba(20,43,80,0.08)] hover:shadow-[0_18px_36px_-14px_rgba(20,43,80,0.15)] hover:-translate-y-1 transition-all duration-300 flex flex-col group"
+                                className="relative overflow-hidden bg-white dark:bg-slate-900/90 rounded-[18px] p-5 sm:p-6 xl:p-7 border border-slate-200/90 dark:border-slate-800 hover:border-[#164A83]/30 dark:hover:border-sky-400/30 shadow-[0_8px_24px_-12px_rgba(20,43,80,0.08)] hover:shadow-[0_18px_36px_-14px_rgba(20,43,80,0.15)] hover:-translate-y-1 transition-all duration-300 flex flex-col group"
                             >
                                 <div className="absolute inset-x-0 top-0 h-[3px] bg-[#FF7014] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300" />
 

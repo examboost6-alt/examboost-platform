@@ -247,7 +247,7 @@ export default function SeriesPage() {
 
   return (
     <>
-      <div className="min-h-screen bg-slate-50 dark:bg-[#070B14] text-slate-900 dark:text-slate-100 font-sans pt-16 md:pt-20 lg:pt-24 pb-20 transition-colors duration-150">
+      <div className="min-h-screen bg-slate-50 dark:bg-[#070B14] text-slate-900 dark:text-slate-100 font-sans pt-16 md:pt-20 lg:pt-24 pb-28 lg:pb-20 transition-colors duration-150">
         <script src="https://checkout.razorpay.com/v1/checkout.js" async />
 
         {/* Premium Dark Hero Banner */}
@@ -630,19 +630,19 @@ export default function SeriesPage() {
         </main>
 
         {/* Mobile Sticky Bottom Bar */}
-        <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-[#0C1220]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between gap-3 shadow-lg">
-          <div>
+        <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-[#0C1220]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-3.5 sm:px-5 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-2.5 shadow-lg">
+          <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <span className="text-lg font-black text-slate-900 dark:text-white">₹{courseData.price}</span>
-              <span className="text-xs text-slate-400 line-through">₹{courseData.originalPrice}</span>
+              <span className="text-base sm:text-lg font-black text-slate-900 dark:text-white whitespace-nowrap">₹{courseData.price}</span>
+              <span className="text-xs text-slate-400 line-through whitespace-nowrap">₹{courseData.originalPrice}</span>
             </div>
-            <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400">{discountPercent}% OFF • {courseData.testCount} Mocks</span>
+            <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 block truncate">{discountPercent}% OFF • {courseData.testCount} Mocks</span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => startTestDirectly(tests[0].id)}
-              className="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold"
+              className="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold whitespace-nowrap"
             >
               Start Free
             </button>
@@ -651,7 +651,7 @@ export default function SeriesPage() {
               <button
                 onClick={initiatePayment}
                 disabled={isCheckoutLoading}
-                className="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold transition-colors shadow-sm"
+                className="px-3.5 sm:px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold transition-colors shadow-sm whitespace-nowrap"
               >
                 {isCheckoutLoading ? 'Wait...' : `Buy ₹${courseData.price}`}
               </button>
