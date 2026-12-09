@@ -20,11 +20,13 @@ import { useRouter } from "next/navigation";
 interface TestSeriesTabProps {
   examData: ExamData;
   onStartTest: (testId?: string) => void;
+  livePurchases?: any[];
 }
 
 export default function TestSeriesTab({
   examData,
   onStartTest,
+  livePurchases = [],
 }: TestSeriesTabProps) {
   const router = useRouter();
   const [filterType, setFilterType] = useState<"all" | "completed" | "unattempted">("all");
@@ -54,12 +56,53 @@ export default function TestSeriesTab({
             </p>
           </div>
           <button
-            onClick={() => router.push("/pricing")}
+            onClick={() => router.push("/exams")}
             className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1"
           >
             Explore More Packs <ArrowRight className="w-3 h-3" />
           </button>
         </div>
+
+        {livePurchases.filter((p) => p.series_id > 0 && p.series).length > 0 && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-2">
+            {livePurchases
+              .filter((p) => p.series_id > 0 && p.series)
+              .map((p: any) => (
+                <div
+                  key={`purchased-series-${p.id}`}
+                  className="bg-white rounded-2xl border border-emerald-200 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col"
+                >
+                  <div className="bg-gradient-to-r from-[#0F2249] to-[#1A5EA1] p-4 text-white flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-[10px] text-sky-200 uppercase tracking-wider font-bold">
+                        {p.series.exam || p.series.category || "Purchased Package"}
+                      </p>
+                      <p className="text-sm font-black text-white mt-0.5 leading-snug truncate">
+                        {p.series.title}
+                      </p>
+                    </div>
+                    <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 shrink-0">
+                      Unlocked
+                    </span>
+                  </div>
+                  <div className="p-4 flex flex-col gap-3 flex-1">
+                    <p className="text-[11px] text-slate-500 leading-relaxed">
+                      {p.series.description || "Verified test series package active on your account."}
+                    </p>
+                    <div className="mt-auto text-[11px] font-bold text-slate-700">
+                      {p.series.total_tests || p.tests?.length || 0} Tests Included
+                    </div>
+                    <button
+                      onClick={() => onStartTest(p.tests?.[0]?.id ? String(p.tests[0].id) : examData.mockPapers[0]?.id)}
+                      className="w-full py-2 bg-[#FF7014] hover:bg-[#E8600A] text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5"
+                    >
+                      Start Test <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {examData.series.map((item) => (

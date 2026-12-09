@@ -32,8 +32,17 @@ function getFriendlyAuthError(rawError: string | null | undefined): string | nul
     return rawError;
 }
 
+function getSafeRedirectPath(): string | null {
+    if (typeof window === 'undefined') return null;
+    const raw = new URLSearchParams(window.location.search).get('redirect');
+    if (!raw) return null;
+    if (!raw.startsWith('/') || raw.startsWith('//')) return null;
+    return raw;
+}
+
 export default function LoginClient() {
     const router = useRouter();
+    const [redirectParam] = useState<string | null>(() => getSafeRedirectPath());
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -74,7 +83,9 @@ export default function LoginClient() {
 
             // If email not confirmed, AUTOMATICALLY trigger background verification link resend!
             if (signInError.message?.toLowerCase().includes('not confirmed') || signInError.message?.toLowerCase().includes('email_not_confirmed')) {
-                const emailRedirectTo = `${window.location.origin}/auth/callback`;
+                const emailRedirectTo = redirectParam
+                    ? `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(redirectParam)}`
+                    : `${window.location.origin}/auth/callback`;
                 supabase.auth.resend({
                     type: 'signup',
                     email: email.trim(),
@@ -91,7 +102,7 @@ export default function LoginClient() {
         const userId = signInData.user?.id;
         if (!userId) {
             setLoading(false);
-            router.replace('/onboarding');
+            router.replace(redirectParam || '/onboarding');
             router.refresh();
             return;
         }
@@ -107,6 +118,12 @@ export default function LoginClient() {
         const role = (profileData as any)?.role;
         const userEmail = signInData.user?.email?.toLowerCase();
         const isAdminUser = role === 'admin' || Boolean(userEmail && ['harshbudhauliya892@gmail.com', 'pokicrazyyz@gmail.com'].includes(userEmail));
+
+        if (redirectParam) {
+            router.replace(redirectParam);
+            router.refresh();
+            return;
+        }
 
         if (isAdminUser) {
             router.replace('/admin');
@@ -390,8 +407,11 @@ export default function LoginClient() {
 
                 {/* Footer Link Box */}
                 <div className="w-full max-w-md xl:max-w-lg mx-auto pt-6 border-t border-slate-200 dark:border-slate-800 shrink-0 text-center font-medium text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-                    Don't have an account yet?{' '}
-                    <Link href="/signup" className="text-[#F97316] dark:text-orange-400 hover:underline font-bold">
+                    Don&apos;t have an account yet?{' '}
+                    <Link
+                        href={redirectParam ? `/signup?redirect=${encodeURIComponent(redirectParam)}` : '/signup'}
+                        className="text-[#F97316] dark:text-orange-400 hover:underline font-bold"
+                    >
                         Create a free account
                     </Link>
                 </div>

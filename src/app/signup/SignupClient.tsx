@@ -26,8 +26,17 @@ function getFriendlyAuthError(rawError: string | null | undefined): string | nul
     return rawError;
 }
 
+function getSafeRedirectPath(): string | null {
+    if (typeof window === 'undefined') return null;
+    const raw = new URLSearchParams(window.location.search).get('redirect');
+    if (!raw) return null;
+    if (!raw.startsWith('/') || raw.startsWith('//')) return null;
+    return raw;
+}
+
 export default function SignupClient() {
     const router = useRouter();
+    const [redirectParam] = useState<string | null>(() => getSafeRedirectPath());
     const [firstName, setFirstName] = useState('');
     const [lastName, setLastName] = useState('');
     const [email, setEmail] = useState('');
@@ -75,7 +84,9 @@ export default function SignupClient() {
 
         setLoading(true);
 
-        const emailRedirectTo = `${window.location.origin}/auth/callback`;
+        const emailRedirectTo = redirectParam
+            ? `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(redirectParam)}`
+            : `${window.location.origin}/auth/callback`;
 
         const { error: signUpError } = await supabase.auth.signUp({
             email: email.trim(),
@@ -117,7 +128,9 @@ export default function SignupClient() {
         }
 
         setResending(true);
-        const emailRedirectTo = `${window.location.origin}/auth/callback`;
+        const emailRedirectTo = redirectParam
+            ? `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(redirectParam)}`
+            : `${window.location.origin}/auth/callback`;
         const { error: resendErr } = await supabase.auth.resend({
             type: 'signup',
             email: email.trim(),
@@ -326,7 +339,10 @@ export default function SignupClient() {
                 {/* Footer Link Box */}
                 <div className="w-full max-w-md xl:max-w-lg mx-auto pt-6 border-t border-slate-200 dark:border-slate-800 shrink-0 text-center font-medium text-xs sm:text-sm text-slate-600 dark:text-slate-400">
                     Already have an account?{' '}
-                    <Link href="/login" className="text-[#F97316] dark:text-orange-400 hover:underline font-bold">
+                    <Link
+                        href={redirectParam ? `/login?redirect=${encodeURIComponent(redirectParam)}` : '/login'}
+                        className="text-[#F97316] dark:text-orange-400 hover:underline font-bold"
+                    >
                         Login instead
                     </Link>
                 </div>

@@ -1,0 +1,15 @@
+export type InferenceCategorySlug =
+  | 'engineering'
+  | 'medical'
+  | 'upsc'
+  | 'ssc'
+  | 'banking'
+  | 'railways'
+  | 'state-psc'
+  | 'police'
+  | 'law'
+  | 'mba'
+  | 'teaching'
+  | 'cuet'
+  | 'finance-accounting'
+  | 'other';

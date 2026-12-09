@@ -33,6 +33,13 @@ export default function AdminTests() {
 
   const [showCreator, setShowCreator] = useState(false);
 
+  const [editingRow, setEditingRow] = useState<TestSeriesRow | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editExam, setEditExam] = useState("");
+  const [editCategory, setEditCategory] = useState("");
+  const [editPrice, setEditPrice] = useState<number | "">("");
+  const [savingEdit, setSavingEdit] = useState(false);
+
   const supabase = useMemo(() => getSupabaseClient(), []);
 
   const fetchSeries = async () => {
@@ -81,6 +88,7 @@ export default function AdminTests() {
       title: newTitle.trim(),
       exam: newExam.trim() || null,
       category: newCategory.trim() || null,
+      price: Number.isFinite(priceVal) ? priceVal : 0,
       price_inr: Number.isFinite(priceVal) ? priceVal : 0,
       is_active: !!newActive,
     });
@@ -98,6 +106,59 @@ export default function AdminTests() {
     setNewActive(true);
     setShowCreator(false);
     await fetchSeries();
+  };
+
+  const openEditModal = (row: TestSeriesRow) => {
+    setEditingRow(row);
+    setEditTitle(row.title);
+    setEditExam(row.exam || "");
+    setEditCategory(row.category || "");
+    setEditPrice(row.price_inr);
+    setError(null);
+  };
+
+  const onSaveEdit = async () => {
+    if (!supabase || !editingRow) return;
+    if (!editTitle.trim()) {
+      setError("Title is required.");
+      return;
+    }
+    const priceVal = typeof editPrice === "string" ? parseFloat(editPrice) || 0 : editPrice;
+    const safePrice = Number.isFinite(priceVal) && priceVal >= 0 ? priceVal : 0;
+
+    setSavingEdit(true);
+    setError(null);
+    const { error: e } = await supabase
+      .from("test_series")
+      .update({
+        title: editTitle.trim(),
+        exam: editExam.trim() || null,
+        category: editCategory.trim() || null,
+        price: safePrice,
+        price_inr: safePrice,
+      })
+      .eq("id", editingRow.id);
+    setSavingEdit(false);
+
+    if (e) {
+      setError(e.message);
+      return;
+    }
+
+    setRows((prev) =>
+      prev.map((r) =>
+        r.id === editingRow.id
+          ? {
+              ...r,
+              title: editTitle.trim(),
+              exam: editExam.trim() || null,
+              category: editCategory.trim() || null,
+              price_inr: safePrice,
+            }
+          : r
+      )
+    );
+    setEditingRow(null);
   };
 
   const toggleActive = async (id: string, next: boolean) => {
@@ -381,7 +442,7 @@ export default function AdminTests() {
                     </td>
                     <td className="p-4 pr-6 lg:pr-8">
                         <div className="flex items-center justify-end gap-2">
-                        <button className="text-slate-400 hover:text-primary transition-colors p-2 rounded-lg hover:bg-white dark:hover:bg-slate-700 shadow-sm border border-transparent hover:border-slate-200 dark:hover:border-slate-600" title="Manage Structure">
+                        <button onClick={() => openEditModal(series)} className="text-slate-400 hover:text-primary transition-colors p-2 rounded-lg hover:bg-white dark:hover:bg-slate-700 shadow-sm border border-transparent hover:border-slate-200 dark:hover:border-slate-600" title="Edit Price & Details">
                             <Edit className="w-4 h-4" />
                         </button>
                         <button className="text-slate-400 hover:text-rose-500 transition-colors p-2 rounded-lg hover:bg-white dark:hover:bg-slate-700 shadow-sm border border-transparent hover:border-slate-200 dark:hover:border-slate-600" title="Decommission">
@@ -438,6 +499,50 @@ export default function AdminTests() {
           </div>
         </div>
       </motion.div>
+
+      {/* Edit Package Modal */}
+      {editingRow && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+          <div className="bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-lg p-6 shadow-2xl space-y-5">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+              <div>
+                <h3 className="text-lg font-black text-slate-900 dark:text-white">Edit Test Series</h3>
+                <p className="text-xs text-slate-500">ID #{editingRow.id} • Updates live storefront & checkout price</p>
+              </div>
+              <button onClick={() => setEditingRow(null)} className="text-xs font-bold text-slate-500 hover:text-slate-900 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">Close</button>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-1">Series Title</label>
+                <input value={editTitle} onChange={(e) => setEditTitle(e.target.value)} className="w-full px-4 py-2.5 bg-slate-50 dark:bg-[#020617] border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-1">Exam</label>
+                  <input value={editExam} onChange={(e) => setEditExam(e.target.value)} className="w-full px-4 py-2.5 bg-slate-50 dark:bg-[#020617] border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold" />
+                </div>
+                <div>
+                  <label className="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-1">Category</label>
+                  <input value={editCategory} onChange={(e) => setEditCategory(e.target.value)} className="w-full px-4 py-2.5 bg-slate-50 dark:bg-[#020617] border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold" />
+                </div>
+              </div>
+              <div>
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-1">Selling Price (INR ₹)</label>
+                <input type="number" min={0} value={editPrice} onChange={(e) => setEditPrice(e.target.value === "" ? "" : Number(e.target.value))} className="w-full px-4 py-2.5 bg-slate-50 dark:bg-[#020617] border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold" />
+              </div>
+              {error && <p className="text-xs font-bold text-rose-600">{error}</p>}
+            </div>
+
+            <div className="flex justify-end gap-3 pt-2">
+              <button onClick={() => setEditingRow(null)} className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">Cancel</button>
+              <button onClick={onSaveEdit} disabled={savingEdit} className="px-6 py-2.5 rounded-xl bg-primary hover:bg-secondary text-white text-xs font-black disabled:opacity-50">
+                {savingEdit ? "Saving..." : "Save Changes"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

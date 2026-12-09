@@ -17,6 +17,7 @@ import {
     Sparkles,
     BarChart3,
     BookOpen,
+    Bookmark,
     Share2,
     Check,
     Layers,
@@ -24,6 +25,7 @@ import {
     Award
 } from 'lucide-react';
 import { getJeeMockQuestions, getNeetMockQuestions, QuestionType, jeeSubjectsList, neetSubjectsList } from '../mockData';
+import { getSupabaseClient } from '@/lib/supabaseClient';
 
 function AnalysisContent() {
     const searchParams = useSearchParams();
@@ -48,6 +50,7 @@ function AnalysisContent() {
     // Filter states for solution review
     const [filterStatus, setFilterStatus] = useState<'all' | 'correct' | 'incorrect' | 'skipped'>('all');
     const [filterSubject, setFilterSubject] = useState<string>('all');
+    const [bookmarkedKeys, setBookmarkedKeys] = useState<string[]>([]);
 
     useEffect(() => {
         const queryAttemptId = searchParams.get('attemptId');
@@ -82,6 +85,34 @@ function AnalysisContent() {
             } catch (e) {
                 console.error("Could not load from history");
             }
+        }
+
+        if (useFallback && queryAttemptId) {
+            (async () => {
+                try {
+                    const sb = getSupabaseClient();
+                    const sessionRes = sb ? await sb.auth.getSession() : null;
+                    const token = sessionRes?.data?.session?.access_token;
+                    if (!token) return;
+                    const res = await fetch(`/api/student/attempts?attemptId=${encodeURIComponent(queryAttemptId)}`, {
+                        headers: { Authorization: `Bearer ${token}` },
+                    });
+                    const json = await res.json();
+                    if (res.ok && json?.success && json.attempt) {
+                        const att = json.attempt;
+                        setStats({
+                            score: att.score,
+                            correct: att.correctCount,
+                            incorrect: att.incorrectCount,
+                            unattempted: att.unattemptedCount,
+                            isNeet: att.workspaceKey === 'neet',
+                            timeTaken: att.timeTakenSeconds || 0,
+                        });
+                        setResponses(att.responses || {});
+                        setQuestions(att.workspaceKey === 'neet' ? getNeetMockQuestions(testId) : getJeeMockQuestions(testId));
+                    }
+                } catch {}
+            })();
         }
 
         if (useFallback) {
@@ -583,8 +614,48 @@ function AnalysisContent() {
                                                 </span>
                                             </div>
 
-                                            {/* Status Badge */}
-                                            <div>
+                                            {/* Status & Bookmark */}
+                                            <div className="flex items-center gap-2">
+                                                <button
+                                                    type="button"
+                                                    onClick={async () => {
+                                                        const sb = getSupabaseClient();
+                                                        const sRes = sb ? await sb.auth.getSession() : null;
+                                                        const tok = sRes?.data?.session?.access_token;
+                                                        if (!tok) return;
+                                                        const qKey = `${testId}::${q.id}`;
+                                                        const r = await fetch('/api/student/bookmarks', {
+                                                            method: 'POST',
+                                                            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` },
+                                                            body: JSON.stringify({
+                                                                bookmark: {
+                                                                    questionKey: qKey,
+                                                                    testId,
+                                                                    workspaceKey: stats.isNeet ? 'neet' : testId.includes('mock-eng-2') ? 'jee-advanced' : 'jee-main',
+                                                                    examLabel: stats.isNeet ? 'NEET UG' : 'JEE',
+                                                                    subject: q.subject,
+                                                                    chapter: testId,
+                                                                    questionText: q.textEn,
+                                                                    options: (q.options || []).map(o => ({ id: o.id, text: o.textEn })),
+                                                                    correctOption: q.correctOption,
+                                                                    correctAnswer: q.correctAnswer,
+                                                                },
+                                                            }),
+                                                        });
+                                                        const j = await r.json().catch(() => null);
+                                                        if (j?.success) {
+                                                            setBookmarkedKeys(prev => j.action === 'added' ? [...prev, qKey] : prev.filter(k => k !== qKey));
+                                                        }
+                                                    }}
+                                                    className={`p-1.5 rounded-lg border text-xs transition-colors ${
+                                                        bookmarkedKeys.includes(`${testId}::${q.id}`)
+                                                            ? 'bg-amber-50 border-amber-300 text-amber-600'
+                                                            : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'
+                                                    }`}
+                                                    title="Bookmark question"
+                                                >
+                                                    <Bookmark className={`w-3.5 h-3.5 ${bookmarkedKeys.includes(`${testId}::${q.id}`) ? 'fill-amber-500' : ''}`} />
+                                                </button>
                                                 {!isAttempted ? (
                                                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">
                                                         <AlertCircle className="w-3 h-3" />

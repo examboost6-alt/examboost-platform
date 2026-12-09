@@ -59,6 +59,17 @@ export default function AuthCallbackClient() {
                     .eq('id', userId)
                     .maybeSingle();
 
+                const rawRedirect = url.searchParams.get('redirect');
+                const safeRedirect =
+                    rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
+                        ? rawRedirect
+                        : null;
+
+                if (safeRedirect) {
+                    router.replace(safeRedirect);
+                    return;
+                }
+
                 const role = (profileData as any)?.role;
                 const userEmail = data.session.user?.email?.toLowerCase();
                 const isAdminUser = role === 'admin' || Boolean(userEmail && ['harshbudhauliya892@gmail.com', 'pokicrazyyz@gmail.com'].includes(userEmail));

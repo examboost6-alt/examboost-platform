@@ -83,12 +83,26 @@ export default function SeriesPage() {
   const router = useRouter();
   const seriesId = (params.id as string) || 'mock-eng-1';
   
-  const courseData = MOCK_DB[seriesId] || {
-    title: 'Premium Mock Test Series',
+  const [dbCourseData, setDbCourseData] = useState<{
+    title: string;
+    exam: string;
+    price: number;
+    originalPrice: number | null;
+    description: string;
+    features: string[];
+    testCount: number;
+    imageUrl: string;
+    rating: number;
+    ratingCount: string;
+  } | null>(null);
+  const [isNumericDbId] = useState(() => /^\d+$/.test(seriesId));
+
+  const courseData = dbCourseData || MOCK_DB[seriesId] || {
+    title: isNumericDbId ? 'Loading Test Series...' : 'Premium Mock Test Series',
     exam: 'Preparation',
-    price: 1299,
-    originalPrice: 2499,
-    description: 'Full-length mock tests designed by expert educators with real NTA exam simulation.',
+    price: isNumericDbId ? 0 : 1299,
+    originalPrice: isNumericDbId ? null : 2499,
+    description: 'Full-length mock tests designed by expert educators with real exam simulation.',
     features: [
       'Full-Length Examination Mocks',
       'Detailed Step-by-Step Solutions',
@@ -96,7 +110,7 @@ export default function SeriesPage() {
       'Unlimited Re-attempts'
     ],
     imageUrl: '',
-    testCount: 15,
+    testCount: 0,
     rating: 4.8,
     ratingCount: '1,200+'
   };
@@ -113,6 +127,32 @@ export default function SeriesPage() {
     setIsClient(true);
     // Ensure page always starts at the top
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+
+    if (isNumericDbId) {
+      fetch('/api/test-series', { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((json) => {
+          if (!json?.success || !Array.isArray(json.products)) return;
+          const match = json.products.find((p: any) => String(p.id) === seriesId);
+          if (match) {
+            setDbCourseData({
+              title: match.title,
+              exam: match.examDisplay || match.categoryDisplay || 'Competitive Exam',
+              price: Number(match.sellingPrice),
+              originalPrice: match.originalPrice !== null ? Number(match.originalPrice) : null,
+              description: match.description || 'Official ExamBoost test series package.',
+              features: match.features?.length
+                ? match.features
+                : [`${match.totalTests} Tests Included`, 'Instant Account Unlock on Purchase'],
+              testCount: Number(match.totalTests || 0),
+              imageUrl: match.thumbnailUrl || '',
+              rating: 4.8,
+              ratingCount: 'Verified',
+            });
+          }
+        })
+        .catch(() => {});
+    }
 
     const checkPurchase = async () => {
       const supabase = getSupabaseClient();
@@ -151,10 +191,21 @@ export default function SeriesPage() {
         return;
       }
 
+      const supabase = getSupabaseClient();
+      const sessionRes = supabase ? await supabase.auth.getSession() : null;
+      const accessToken = sessionRes?.data?.session?.access_token;
+
       const orderRes = await fetch('/api/razorpay/create-order', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount: courseData.price, courseId: seriesId }),
+        headers: {
+          'Content-Type': 'application/json',
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        },
+        body: JSON.stringify(
+          isNumericDbId
+            ? { seriesId: Number(seriesId), currency: 'INR' }
+            : { amount: courseData.price, courseId: seriesId }
+        ),
       });
       const orderData = await orderRes.json();
       if (!orderData.success) {
@@ -179,13 +230,16 @@ export default function SeriesPage() {
         handler: async function (response: any) {
           const verifyRes = await fetch('/api/razorpay/verify', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+            },
             body: JSON.stringify({
               razorpay_order_id: response.razorpay_order_id,
               razorpay_payment_id: response.razorpay_payment_id,
               razorpay_signature: response.razorpay_signature,
               userId: userId,
-              seriesId: seriesId,
+              seriesId: isNumericDbId ? Number(seriesId) : seriesId,
               amount: courseData.price
             })
           });
@@ -241,7 +295,24 @@ export default function SeriesPage() {
     };
   });
 
-  const discountPercent = Math.round(((courseData.originalPrice - courseData.price) / courseData.originalPrice) * 100);
+  const discountPercent =
+    courseData.originalPrice && courseData.originalPrice > courseData.price
+      ? Math.round(((courseData.originalPrice - courseData.price) / courseData.originalPrice) * 100)
+      : 0;
+
+  const isJeeAdvancedSeries = /advanced/i.test(`${courseData.title} ${courseData.exam}`);
+  const isMedicalSeries = /neet|medical/i.test(`${courseData.title} ${courseData.exam}`);
+  const freeDiagnosticTestId = isMedicalSeries
+    ? 'mock-med-1-test-1'
+    : isJeeAdvancedSeries
+      ? 'mock-eng-2-test-1'
+      : 'mock-eng-1-test-1';
+  const freeSeriesPageHref = isMedicalSeries
+    ? '/series/mock-med-1'
+    : isJeeAdvancedSeries
+      ? '/series/mock-eng-2'
+      : '/series/mock-eng-1';
+  const hasFixedTests = tests.length > 0;
 
   if (!isClient) return null;
 
@@ -264,7 +335,7 @@ export default function SeriesPage() {
                 {courseData.exam} 2026
               </span>
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/80 text-slate-300 text-xs font-semibold">
-                {courseData.testCount} Full Mocks
+                {courseData.testCount > 0 ? `${courseData.testCount} Full Mocks` : 'AI Custom & Mock Series'}
               </span>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs font-semibold">
                 <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
@@ -328,11 +399,11 @@ export default function SeriesPage() {
             {/* Clear Visual Hierarchy Action Buttons */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3.5 max-w-xl">
               <button
-                onClick={() => startTestDirectly(tests[0].id)}
+                onClick={() => startTestDirectly(tests[0] ? tests[0].id : freeDiagnosticTestId)}
                 className="w-full sm:w-auto px-5 py-2.5 sm:py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-950/40 flex items-center justify-center gap-2 transition-all"
               >
                 <PlayCircle className="w-4 h-4 shrink-0" />
-                <span>Start Free Mock (Test 01)</span>
+                <span>{tests[0] ? 'Start Free Mock (Test 01)' : 'Start Free Diagnostic Mock'}</span>
               </button>
 
               {!isPurchased && (
@@ -342,7 +413,12 @@ export default function SeriesPage() {
                   className="w-full sm:w-auto px-5 py-2.5 sm:py-3 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700/90 active:scale-[0.98] text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-60 shadow-sm"
                 >
                   <Lock className="w-3.5 h-3.5 text-orange-400 shrink-0" />
-                  <span>Unlock All {courseData.testCount} Tests • <span className="text-orange-400 font-bold">₹{courseData.price}</span></span>
+                  <span>
+                    {courseData.testCount > 0
+                      ? `Unlock All ${courseData.testCount} Tests`
+                      : 'Unlock Full Package'}{' '}
+                    • <span className="text-orange-400 font-bold">₹{courseData.price}</span>
+                  </span>
                 </button>
               )}
             </div>
@@ -368,7 +444,7 @@ export default function SeriesPage() {
                         : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
-                    All {courseData.testCount} Mock Tests
+                    {courseData.testCount > 0 ? `All ${courseData.testCount} Mock Tests` : 'Free Trial & AI Tests'}
                   </button>
 
                   <button
@@ -391,6 +467,56 @@ export default function SeriesPage() {
               {/* TAB 1: Tests List */}
               {activeTab === 'tests' && (
                 <div className="space-y-3.5 sm:space-y-4">
+                  {!hasFixedTests && (
+                    <div className="p-5 sm:p-6 rounded-2xl border border-emerald-500/60 bg-gradient-to-br from-emerald-50/60 via-white to-sky-50/40 dark:from-emerald-950/30 dark:via-[#0C1220] dark:to-slate-900 space-y-4">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 text-[11px] font-black uppercase tracking-wider mb-2">
+                            100% Free Sample Test
+                          </span>
+                          <h3 className="font-bold text-base sm:text-lg text-slate-900 dark:text-white">
+                            Try Free {courseData.exam} Diagnostic Mock Test
+                          </h3>
+                          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+                            Experience the real NTA CBT test interface right away—or explore the full free test series catalog before unlocking this package.
+                          </p>
+                        </div>
+                        <div className="flex flex-col sm:flex-row gap-2 shrink-0">
+                          <button
+                            onClick={() => startTestDirectly(freeDiagnosticTestId)}
+                            className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2"
+                          >
+                            <PlayCircle className="w-4 h-4" />
+                            <span>Start Free Mock</span>
+                          </button>
+                          <Link
+                            href={freeSeriesPageHref}
+                            className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 text-slate-800 dark:text-slate-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5"
+                          >
+                            <span>Open Free Series Page</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </Link>
+                        </div>
+                      </div>
+
+                      <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="text-xs text-slate-600 dark:text-slate-400">
+                          <strong className="text-slate-900 dark:text-white">AI Custom Test Builder:</strong>{' '}
+                          Generate chapter-wise Physics, Chemistry &amp; Maths tests dynamically after enrollment.
+                        </div>
+                        {isPurchased && (
+                          <Link
+                            href={`/series/${seriesId}/ai-generator`}
+                            className="px-4 py-2 rounded-xl bg-[#102C63] hover:bg-[#193D82] text-white font-bold text-xs flex items-center justify-center gap-1.5 shrink-0"
+                          >
+                            <span>Launch AI Generator</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </Link>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
                   {tests.map((test) => (
                     <div
                       key={test.id}
@@ -484,7 +610,7 @@ export default function SeriesPage() {
               {activeTab === 'syllabus' && (
                 <div className="space-y-4">
                   <div className="p-5 rounded-2xl bg-white dark:bg-[#0C1220] border border-slate-200 dark:border-slate-800">
-                    <h3 className="font-bold text-base text-slate-900 dark:text-white mb-2">Exam Pattern ({tests[0].questions} Questions • {tests[0].marks} Marks)</h3>
+                    <h3 className="font-bold text-base text-slate-900 dark:text-white mb-2">Exam Pattern ({tests[0]?.questions || 100} Questions • {tests[0]?.marks || 100} Marks)</h3>
                     <p className="text-slate-600 dark:text-slate-400 text-sm mb-4 leading-relaxed">
                       Follows the official NTA CBT interface strictly with real examination timer, color-coded question palette, and instant answer submission.
                     </p>
@@ -535,14 +661,20 @@ export default function SeriesPage() {
                   <div className="flex items-baseline justify-between gap-2 mb-1">
                     <div className="flex items-baseline gap-2">
                       <span className="text-3xl font-black text-slate-900 dark:text-white">₹{courseData.price}</span>
-                      <span className="text-sm font-bold text-slate-400 line-through">₹{courseData.originalPrice}</span>
+                      {courseData.originalPrice && courseData.originalPrice > courseData.price && (
+                        <span className="text-sm font-bold text-slate-400 line-through">₹{courseData.originalPrice}</span>
+                      )}
                     </div>
-                    <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2.5 py-0.5 rounded-full">
-                      Save {discountPercent}%
-                    </span>
+                    {discountPercent > 0 && (
+                      <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2.5 py-0.5 rounded-full">
+                        Save {discountPercent}%
+                      </span>
+                    )}
                   </div>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Full access to all {courseData.testCount} Mock Tests with solutions till exam date
+                    {courseData.testCount > 0
+                      ? `Full access to all ${courseData.testCount} Mock Tests with solutions`
+                      : 'AI Custom Test Generation, Chapter-wise Tests & Full Mocks'}
                   </p>
                 </div>
 
@@ -550,7 +682,7 @@ export default function SeriesPage() {
                 <div className="space-y-2.5 mb-5">
                   {isPurchased ? (
                     <div className="w-full py-3.5 px-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 font-bold text-center text-sm flex items-center justify-center gap-2">
-                      <Check className="w-4 h-4" /> Enrolled • All Tests Unlocked
+                      <Check className="w-4 h-4" /> Enrolled • Package Unlocked
                     </div>
                   ) : (
                     <button
@@ -563,14 +695,18 @@ export default function SeriesPage() {
                       ) : (
                         <>
                           <Lock className="w-4 h-4" />
-                          <span>Buy Now • Unlock All {courseData.testCount} Mocks</span>
+                          <span>
+                            {courseData.testCount > 0
+                              ? `Buy Now • Unlock All ${courseData.testCount} Mocks`
+                              : `Buy Now • ₹${courseData.price}`}
+                          </span>
                         </>
                       )}
                     </button>
                   )}
 
                   <button
-                    onClick={() => startTestDirectly(tests[0].id)}
+                    onClick={() => startTestDirectly(tests[0] ? tests[0].id : freeDiagnosticTestId)}
                     className="w-full py-2.5 px-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs transition-colors flex items-center justify-center gap-1.5"
                   >
                     <PlayCircle className="w-4 h-4 text-emerald-600" />
@@ -634,14 +770,19 @@ export default function SeriesPage() {
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               <span className="text-base sm:text-lg font-black text-slate-900 dark:text-white whitespace-nowrap">₹{courseData.price}</span>
-              <span className="text-xs text-slate-400 line-through whitespace-nowrap">₹{courseData.originalPrice}</span>
+              {courseData.originalPrice && courseData.originalPrice > courseData.price && (
+                <span className="text-xs text-slate-400 line-through whitespace-nowrap">₹{courseData.originalPrice}</span>
+              )}
             </div>
-            <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 block truncate">{discountPercent}% OFF • {courseData.testCount} Mocks</span>
+            <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 block truncate">
+              {discountPercent > 0 ? `${discountPercent}% OFF • ` : ''}
+              {courseData.testCount > 0 ? `${courseData.testCount} Mocks` : 'Free Mock + AI'}
+            </span>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             <button
-              onClick={() => startTestDirectly(tests[0].id)}
+              onClick={() => startTestDirectly(tests[0] ? tests[0].id : freeDiagnosticTestId)}
               className="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold whitespace-nowrap"
             >
               Start Free

@@ -64,6 +64,11 @@ function UltraModernTestEngine() {
     const isNeet = testId.includes('med');
 
     const [isCoreLoading, setIsCoreLoading] = useState(true);
+    const [accessError, setAccessError] = useState<string | null>(null);
+    const [authToken, setAuthToken] = useState<string | null>(null);
+    const [savedBookmarkKeys, setSavedBookmarkKeys] = useState<string[]>([]);
+    const [saveNotice, setSaveNotice] = useState<string | null>(null);
+    const [totalDurationSeconds, setTotalDurationSeconds] = useState(180 * 60);
     const [mockQuestions, setMockQuestions] = useState<QuestionType[]>([]);
     const [subjectsList, setSubjectsList] = useState<string[]>([]);
     const [examName, setExamName] = useState(isNeet ? 'NEET UG' : 'JEE MAIN');
@@ -76,6 +81,7 @@ function UltraModernTestEngine() {
 
     const [timeLeft, setTimeLeft] = useState(180 * 60); // 180 mins
     const [isSubmitted, setIsSubmitted] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const [isPaletteOpen, setIsPaletteOpen] = useState(false);
     const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
     const [isFullscreen, setIsFullscreen] = useState(false);
@@ -89,62 +95,163 @@ function UltraModernTestEngine() {
 
     const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-    // Initialize Questions
+    // Initialize Questions, Verify Backend Access & Restore Auto-Saved Progress
     useEffect(() => {
-        let qs: QuestionType[] = [];
-        let subs: string[] = [];
-        let ename = isNeet ? 'NEET UG' : 'JEE MAIN';
-        let epaper = isNeet ? 'NEET Full Mock Test' : 'JEE Main Full Mock';
+        let active = true;
 
-        if ((testId.includes('ai-mock') || testId.includes('daily-challenge')) && typeof sessionStorage !== 'undefined') {
-            const paramsStr = sessionStorage.getItem('aiMockParams');
-            if (paramsStr) {
-                const aiParams = JSON.parse(paramsStr);
-                const generated = generateAIMockQuestions(aiParams);
-                qs = generated.qs;
-                subs = generated.subs;
-                if (testId.includes('daily-challenge')) {
-                    epaper = "Today's JEE Daily Challenge (18 Qs)";
-                    setTimeLeft(20 * 60);
+        (async () => {
+            try {
+                const supabase = getSupabaseClient();
+                let token: string | null = null;
+                if (supabase) {
+                    const { data: authData } = await supabase.auth.getSession();
+                    token = authData?.session?.access_token || null;
+                    if (active) setAuthToken(token);
+                    if (authData?.session?.user) {
+                        const uid = authData.session.user.id;
+                        const { data } = await supabase.from('profiles').select('full_name, photo_path').eq('id', uid).maybeSingle();
+                        if (active && data?.full_name) setUserName(data.full_name);
+                        if (active && data?.photo_path) {
+                            const { data: publicData } = supabase.storage.from('student-photos').getPublicUrl(data.photo_path);
+                            if (publicData?.publicUrl) setAvatarUrl(publicData.publicUrl);
+                        }
+                    }
+                }
+
+                // Server-side entitlement verification
+                const accessRes = await fetch(
+                    `/api/student/test-access?testId=${encodeURIComponent(testId)}`,
+                    {
+                        headers: token ? { Authorization: `Bearer ${token}` } : {},
+                        cache: 'no-store',
+                    }
+                );
+                const accessJson = await accessRes.json().catch(() => ({}));
+                if (!active) return;
+
+                if (!accessRes.ok || !accessJson?.authorized) {
+                    setAccessError(
+                        accessJson?.error ||
+                            'You do not have an active purchased entitlement for this test.'
+                    );
+                    setIsCoreLoading(false);
+                    return;
+                }
+
+                let qs: QuestionType[] = [];
+                let subs: string[] = [];
+                const ename = isNeet ? 'NEET UG' : testId.includes('mock-eng-2') ? 'JEE ADVANCED' : 'JEE MAIN';
+                let epaper = isNeet
+                    ? 'NEET Full Mock Test'
+                    : testId.includes('mock-eng-2')
+                      ? 'JEE Advanced Full Mock'
+                      : 'JEE Main Full Mock';
+                let initDuration = 180 * 60;
+
+                if ((testId.includes('ai-mock') || testId.includes('daily-challenge')) && typeof sessionStorage !== 'undefined') {
+                    const paramsStr = sessionStorage.getItem('aiMockParams');
+                    if (paramsStr) {
+                        const aiParams = JSON.parse(paramsStr);
+                        const generated = generateAIMockQuestions(aiParams);
+                        qs = generated.qs;
+                        subs = generated.subs;
+                        if (testId.includes('daily-challenge')) {
+                            epaper = "Today's JEE Daily Challenge (18 Qs)";
+                            initDuration = 20 * 60;
+                        } else {
+                            epaper = 'AI Custom Practice Test';
+                            initDuration = Math.max(15, qs.length) * 60;
+                        }
+                    }
+                }
+
+                if (qs.length === 0) {
+                    qs = isNeet ? getNeetMockQuestions(testId) : getJeeMockQuestions(testId);
+                    subs = isNeet ? neetSubjectsList : jeeSubjectsList;
+                }
+
+                setTotalDurationSeconds(initDuration);
+
+                // Restore progress from server checkpoint or localStorage
+                let restored = accessJson?.resumeState || null;
+                if (!restored && typeof localStorage !== 'undefined') {
+                    try {
+                        const rawLocal = localStorage.getItem(`exam_progress_${testId}`);
+                        if (rawLocal) restored = JSON.parse(rawLocal);
+                    } catch {}
+                }
+
+                setMockQuestions(qs);
+                setSubjectsList(subs);
+                setExamName(ename);
+                setExamPaperName(epaper);
+
+                if (restored && restored.responses) {
+                    setResponses(restored.responses);
+                    setStatus(restored.status || { [qs[0]?.id || 1]: 'not_answered' });
+                    if (Number(restored.timeLeftSeconds) > 10 && Number(restored.timeLeftSeconds) <= initDuration) {
+                        setTimeLeft(Number(restored.timeLeftSeconds));
+                    } else {
+                        setTimeLeft(initDuration);
+                    }
+                    const restoredIdx = Number(restored.currentQuestionIndex || 0);
+                    setCurrentQuestionIndex(restoredIdx < qs.length ? restoredIdx : 0);
+                    setActiveSubject(qs[restoredIdx]?.subject || subs[0] || 'Physics');
+                    setSaveNotice('Previous session resumed');
+                    setTimeout(() => setSaveNotice(null), 3000);
                 } else {
-                    epaper = 'AI Custom Mock Test';
-                    setTimeLeft(Math.max(15, qs.length) * 60);
+                    setTimeLeft(initDuration);
+                    setStatus({ [qs[0]?.id || 1]: 'not_answered' });
+                    setActiveSubject(qs[0]?.subject || (subs[0] || 'Physics'));
+                }
+
+                setIsCoreLoading(false);
+            } catch {
+                if (active) {
+                    setAccessError('Unable to verify examination session. Check your connection and retry.');
+                    setIsCoreLoading(false);
                 }
             }
-        }
+        })();
 
-        if (qs.length === 0) {
-            qs = isNeet ? getNeetMockQuestions(testId) : getJeeMockQuestions(testId);
-            subs = isNeet ? neetSubjectsList : jeeSubjectsList;
-        }
-
-        setMockQuestions(qs);
-        setSubjectsList(subs);
-        setExamName(ename);
-        setExamPaperName(epaper);
-        setStatus({ [qs[0]?.id || 1]: 'not_answered' });
-        setActiveSubject(qs[0]?.subject || (subs[0] || 'Physics'));
-        setIsCoreLoading(false);
+        return () => {
+            active = false;
+        };
     }, [testId, isNeet]);
 
-    // Fetch User Profile
+    // Auto-Save to localStorage immediately & sync checkpoint to backend
     useEffect(() => {
-        const fetchUser = async () => {
-            const supabase = getSupabaseClient();
-            if (!supabase) return;
-            const { data: authData } = await supabase.auth.getSession();
-            if (authData?.session?.user) {
-                const uid = authData.session.user.id;
-                const { data } = await supabase.from('profiles').select('full_name, photo_path').eq('id', uid).maybeSingle();
-                if (data?.full_name) setUserName(data.full_name);
-                if (data?.photo_path) {
-                    const { data: publicData } = supabase.storage.from('student-photos').getPublicUrl(data.photo_path);
-                    if (publicData?.publicUrl) setAvatarUrl(publicData.publicUrl);
-                }
-            }
+        if (isCoreLoading || isSubmitted || accessError || mockQuestions.length === 0) return;
+
+        const payload = {
+            testId,
+            testTitle: examPaperName,
+            workspaceKey: isNeet ? 'neet' : testId.includes('mock-eng-2') ? 'jee-advanced' : 'jee-main',
+            responses,
+            status,
+            timeLeftSeconds: timeLeft,
+            currentQuestionIndex,
+            updatedAt: new Date().toISOString(),
         };
-        fetchUser();
-    }, []);
+
+        try {
+            localStorage.setItem(`exam_progress_${testId}`, JSON.stringify(payload));
+        } catch {}
+
+        if (!authToken) return;
+        const timer = setTimeout(() => {
+            fetch('/api/student/attempts', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${authToken}`,
+                },
+                body: JSON.stringify(payload),
+            }).catch(() => {});
+        }, 4500);
+
+        return () => clearTimeout(timer);
+    }, [responses, status, currentQuestionIndex, isCoreLoading, isSubmitted, accessError, mockQuestions.length, testId, examPaperName, isNeet, authToken]);
 
     // Sync active subject when navigating
     useEffect(() => {
@@ -348,95 +455,155 @@ function UltraModernTestEngine() {
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [currentQuestion, goToPrevQuestion, handleSaveNext, goToNextQuestion]);
 
-    // Submit Logic
+    // Submit Logic (Server-side scoring + attempt record persistence)
     const handleFinalSubmit = async () => {
+        if (isSubmitting) return;
         setIsConfirmModalOpen(false);
-        let score = 0;
-        let correct = 0;
-        let incorrect = 0;
-        let unattempted = 0;
+        setIsSubmitting(true);
+
+        let localScore = 0;
+        let localCorrect = 0;
+        let localIncorrect = 0;
+        let localUnattempted = 0;
 
         mockQuestions.forEach(q => {
             const ans = responses[q.id];
             if (ans !== undefined && ans !== '') {
                 if (q.type === 'MCQ') {
                     if (ans === q.correctOption) {
-                        score += 4;
-                        correct++;
+                        localScore += 4;
+                        localCorrect++;
                     } else {
-                        score -= 1;
-                        incorrect++;
+                        localScore -= 1;
+                        localIncorrect++;
                     }
                 } else if (q.type === 'Numerical') {
                     if (parseFloat(ans as string) === parseFloat(q.correctAnswer as string)) {
-                        score += 4;
-                        correct++;
+                        localScore += 4;
+                        localCorrect++;
                     } else {
-                        score -= 1;
-                        incorrect++;
+                        localScore -= 1;
+                        localIncorrect++;
                     }
                 }
             } else {
-                unattempted++;
+                localUnattempted++;
             }
         });
 
-        sessionStorage.setItem('examResponses', JSON.stringify(responses));
+        try {
+            sessionStorage.setItem('examResponses', JSON.stringify(responses));
+            localStorage.removeItem(`exam_progress_${testId}`);
+        } catch {}
+
+        const attemptId = String(Date.now());
+        const timeTakenSeconds = Math.max(0, totalDurationSeconds - timeLeft);
 
         try {
-            const attemptId = Date.now();
             const seriesId = testId.split('-test')[0];
             const historyKey = `exam_history_${seriesId}`;
             const existingHistory = JSON.parse(localStorage.getItem(historyKey) || '[]');
-            const timeTakenSeconds = (180 * 60) - timeLeft;
-
-            const newAttempt = {
+            existingHistory.push({
                 testId,
                 attemptId,
-                date: new Date(attemptId).toISOString(),
-                score,
-                correct,
-                incorrect,
-                unattempted,
+                date: new Date().toISOString(),
+                score: localScore,
+                correct: localCorrect,
+                incorrect: localIncorrect,
+                unattempted: localUnattempted,
                 isNeet,
                 timeTakenSeconds,
                 responses
-            };
-
-            existingHistory.push(newAttempt);
+            });
             localStorage.setItem(historyKey, JSON.stringify(existingHistory));
-            setIsSubmitted(true);
+        } catch {}
 
-            const supabase = getSupabaseClient();
-            if (supabase) {
-                supabase.auth.getSession().then(({ data: authData }: any) => {
-                    if (authData?.session?.user) {
-                        supabase.from('user_tests').insert({
-                            user_id: authData.session.user.id,
-                            test_id: testId,
-                            score,
-                            correct,
-                            incorrect,
-                            unattempted,
-                            time_taken: timeTakenSeconds,
-                            responses
-                        }).then(({ error }: any) => {
-                            if (error) console.error("Error saving user_test:", error);
-                        });
-                    }
+        let finalScore = localScore;
+        let finalCorrect = localCorrect;
+        let finalIncorrect = localIncorrect;
+        let finalUnattempted = localUnattempted;
+        let finalAttemptId = attemptId;
+
+        if (authToken) {
+            try {
+                const res = await fetch('/api/student/attempts', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${authToken}`,
+                    },
+                    body: JSON.stringify({
+                        attemptId,
+                        testId,
+                        testTitle: examPaperName,
+                        responses,
+                        timeTakenSeconds,
+                        isNeet,
+                        totalQuestions: mockQuestions.length,
+                        questionSnapshots: testId.includes('ai-mock') || testId.includes('daily-challenge') ? mockQuestions : undefined,
+                    }),
                 });
+                const json = await res.json().catch(() => null);
+                if (res.ok && json?.success && json.attempt) {
+                    finalScore = json.attempt.score;
+                    finalCorrect = json.attempt.correctCount;
+                    finalIncorrect = json.attempt.incorrectCount;
+                    finalUnattempted = json.attempt.unattemptedCount;
+                    finalAttemptId = json.attempt.attemptId;
+                }
+            } catch {
+                // Local attempt already preserved if offline at submission moment
             }
-
-            setTimeout(() => {
-                router.push(`/test/${testId}/analysis?score=${score}&correct=${correct}&incorrect=${incorrect}&unattempted=${unattempted}&isNeet=${isNeet}&attemptId=${attemptId}&timeTaken=${timeTakenSeconds}`);
-            }, 800);
-        } catch (e) {
-            console.error("Could not save history", e);
-            setIsSubmitted(true);
-            setTimeout(() => {
-                router.push(`/test/${testId}/analysis?score=${score}&correct=${correct}&incorrect=${incorrect}&unattempted=${unattempted}&isNeet=${isNeet}`);
-            }, 800);
         }
+
+        setIsSubmitted(true);
+        setTimeout(() => {
+            router.push(`/test/${testId}/analysis?score=${finalScore}&correct=${finalCorrect}&incorrect=${finalIncorrect}&unattempted=${finalUnattempted}&isNeet=${isNeet}&attemptId=${finalAttemptId}&timeTaken=${timeTakenSeconds}`);
+        }, 700);
+    };
+
+    const handleSaveQuestionBookmark = async () => {
+        if (!currentQuestion) return;
+        const qKey = `${testId}::${currentQuestion.id}`;
+        if (!authToken) {
+            setSaveNotice('Sign in to sync saved bookmarks');
+            setTimeout(() => setSaveNotice(null), 2500);
+            return;
+        }
+        try {
+            const res = await fetch('/api/student/bookmarks', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${authToken}`,
+                },
+                body: JSON.stringify({
+                    bookmark: {
+                        questionKey: qKey,
+                        testId,
+                        workspaceKey: isNeet ? 'neet' : testId.includes('mock-eng-2') ? 'jee-advanced' : 'jee-main',
+                        examLabel: examName,
+                        subject: currentQuestion.subject,
+                        chapter: examPaperName,
+                        questionText: currentQuestion.textEn,
+                        options: (currentQuestion.options || []).map((o) => ({ id: o.id, text: o.textEn })),
+                        correctOption: currentQuestion.correctOption,
+                        correctAnswer: currentQuestion.correctAnswer,
+                    },
+                }),
+            });
+            const json = await res.json();
+            if (json.success) {
+                if (json.action === 'added') {
+                    setSavedBookmarkKeys((prev) => Array.from(new Set([...prev, qKey])));
+                    setSaveNotice('Question saved to Bookmarks');
+                } else {
+                    setSavedBookmarkKeys((prev) => prev.filter((k) => k !== qKey));
+                    setSaveNotice('Removed from Bookmarks');
+                }
+                setTimeout(() => setSaveNotice(null), 2500);
+            }
+        } catch {}
     };
 
     // Calculate Summary Stats
@@ -471,12 +638,40 @@ function UltraModernTestEngine() {
     const totalAttempted = counts.answered + counts.answeredMarked;
     const progressPercent = Math.round((totalAttempted / (mockQuestions.length || 1)) * 100);
 
+    if (accessError) {
+        return (
+            <div className="min-h-screen bg-[#F6F8FC] flex items-center justify-center p-6">
+                <div className="max-w-md w-full bg-white rounded-3xl border border-slate-200 p-8 text-center shadow-lg">
+                    <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto mb-4">
+                        <AlertCircle className="w-7 h-7" />
+                    </div>
+                    <h2 className="text-xl font-black text-[#102C63]">Access Restricted</h2>
+                    <p className="text-sm text-slate-600 mt-2 leading-relaxed">{accessError}</p>
+                    <div className="mt-6 flex flex-col sm:flex-row gap-3">
+                        <button
+                            onClick={() => router.push('/dashboard')}
+                            className="flex-1 rounded-xl bg-[#102C63] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#193F87]"
+                        >
+                            Go to Dashboard
+                        </button>
+                        <button
+                            onClick={() => router.push(`/login?redirect=${encodeURIComponent(`/test/${testId}/instructions`)}`)}
+                            className="flex-1 rounded-xl bg-[#FF6B16] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#E85C0B]"
+                        >
+                            Sign In
+                        </button>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
     if (isCoreLoading || mockQuestions.length === 0) {
         return (
-            <div className="flex min-h-screen items-center justify-center bg-[#090D16]">
-                <div className="text-center font-bold text-slate-400 flex flex-col items-center gap-3">
-                    <div className="w-10 h-10 border-3 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
-                    <span className="text-xs uppercase tracking-widest text-indigo-400 font-extrabold">Starting Test Session...</span>
+            <div className="flex min-h-screen items-center justify-center bg-[#FFFFFF]">
+                <div className="text-center font-bold text-slate-500 flex flex-col items-center gap-3">
+                    <div className="w-10 h-10 border-4 border-[#102C63] border-t-transparent rounded-full animate-spin"></div>
+                    <span className="text-xs uppercase tracking-widest text-[#102C63] font-extrabold">Loading Exam Workspace...</span>
                 </div>
             </div>
         );
@@ -580,18 +775,33 @@ function UltraModernTestEngine() {
                     {/* Question Palette Trigger: Clear 'Questions' button */}
                     <button
                         onClick={() => setIsPaletteOpen(true)}
-                        className="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition-all shadow-xs shadow-indigo-500/20 cursor-pointer shrink-0"
+                        className="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-bold text-white bg-[#102C63] hover:bg-[#193D82] active:scale-95 transition-all shadow-xs cursor-pointer shrink-0"
                         aria-label="Open Question Palette"
                         title="View all questions"
                     >
                         <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
-                        <span className="hidden sm:inline font-extrabold text-[11px]">Questions</span>
+                        <span className="hidden sm:inline font-extrabold text-[11px]">Palette</span>
                         <span className="bg-white/20 text-white px-1.5 py-0.5 rounded text-[10px] font-mono leading-none">
                             {currentQuestionIndex + 1}/{mockQuestions.length}
                         </span>
                     </button>
+
+                    {/* Top Bar Submit Test Action */}
+                    <button
+                        onClick={() => setIsConfirmModalOpen(true)}
+                        className="flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-[#FF6B16] hover:bg-[#E85C0B] active:scale-95 transition-all shadow-xs cursor-pointer shrink-0"
+                    >
+                        <Send className="w-3.5 h-3.5 shrink-0" />
+                        <span className="hidden sm:inline font-extrabold text-[11px]">Submit Test</span>
+                    </button>
                 </div>
             </header>
+
+            {saveNotice && (
+                <div className="bg-[#EAF4FF] border-b border-[#CFE2F9] px-4 py-1 text-center text-[11px] font-bold text-[#102C63]">
+                    {saveNotice}
+                </div>
+            )}
 
             {/* Level 2: Dedicated Subject Navigation with explicit label and iOS-style segmented bar */}
             <div className="bg-slate-50/90 border-b border-slate-200/70 px-2.5 sm:px-6 pt-2 pb-2.5 shrink-0">
@@ -669,12 +879,19 @@ function UltraModernTestEngine() {
                             </div>
 
                             <div className="flex items-center gap-1.5 sm:gap-2">
-                                {isCurrentMarked && (
-                                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-lg border border-purple-200">
-                                        <Bookmark className="w-3 h-3 fill-purple-600 text-purple-600" />
-                                        <span className="hidden sm:inline">Marked</span>
-                                    </span>
-                                )}
+                                <button
+                                    type="button"
+                                    onClick={handleSaveQuestionBookmark}
+                                    title="Save question to Bookmarks"
+                                    className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg border transition-colors ${
+                                        savedBookmarkKeys.includes(`${testId}::${currentQuestion?.id}`)
+                                            ? 'bg-amber-50 text-amber-700 border-amber-300'
+                                            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                                    }`}
+                                >
+                                    <Bookmark className={`w-3.5 h-3.5 ${savedBookmarkKeys.includes(`${testId}::${currentQuestion?.id}`) ? 'fill-amber-500 text-amber-500' : ''}`} />
+                                    <span className="hidden sm:inline">Save</span>
+                                </button>
                                 <div className="inline-flex items-center gap-1.5 text-xs font-extrabold bg-white border border-slate-200 px-2.5 py-1 rounded-lg shadow-2xs">
                                     <span className="text-emerald-600">+4 Correct</span>
                                     <span className="text-slate-300 font-normal">|</span>
@@ -863,31 +1080,38 @@ function UltraModernTestEngine() {
                         </button>
                     </div>
 
-                    {/* Compact Status Matrix */}
+                    {/* Compact 5-State Status Matrix */}
                     <div className="p-3 border-b border-slate-100 grid grid-cols-2 gap-1.5 text-[11px] font-bold text-slate-600 shrink-0">
-                        <div className="flex items-center gap-2 bg-emerald-50 text-emerald-800 px-2.5 py-1.5 rounded-lg border border-emerald-100/60">
-                            <span className="w-4 h-4 rounded bg-emerald-600 text-white flex items-center justify-center text-[10px] font-black">
+                        <div className="flex items-center gap-2 bg-emerald-50 text-emerald-800 px-2 py-1.5 rounded-lg border border-emerald-100/60">
+                            <span className="w-4 h-4 rounded bg-emerald-600 text-white flex items-center justify-center text-[10px] font-black shrink-0">
                                 {counts.answered}
                             </span>
-                            <span>Answered</span>
+                            <span className="truncate">Answered</span>
                         </div>
-                        <div className="flex items-center gap-2 bg-rose-50 text-rose-800 px-2.5 py-1.5 rounded-lg border border-rose-100/60">
-                            <span className="w-4 h-4 rounded bg-rose-500 text-white flex items-center justify-center text-[10px] font-black">
+                        <div className="flex items-center gap-2 bg-rose-50 text-rose-800 px-2 py-1.5 rounded-lg border border-rose-100/60">
+                            <span className="w-4 h-4 rounded bg-rose-500 text-white flex items-center justify-center text-[10px] font-black shrink-0">
                                 {counts.notAnswered}
                             </span>
-                            <span>Unanswered</span>
+                            <span className="truncate">Not Answered</span>
                         </div>
-                        <div className="flex items-center gap-2 bg-purple-50 text-purple-800 px-2.5 py-1.5 rounded-lg border border-purple-100/60">
-                            <span className="w-4 h-4 rounded bg-purple-600 text-white flex items-center justify-center text-[10px] font-black">
-                                {counts.marked + counts.answeredMarked}
+                        <div className="flex items-center gap-2 bg-purple-50 text-purple-800 px-2 py-1.5 rounded-lg border border-purple-100/60">
+                            <span className="w-4 h-4 rounded bg-purple-600 text-white flex items-center justify-center text-[10px] font-black shrink-0">
+                                {counts.marked}
                             </span>
-                            <span>Bookmarked</span>
+                            <span className="truncate">Marked</span>
                         </div>
-                        <div className="flex items-center gap-2 bg-slate-50 text-slate-700 px-2.5 py-1.5 rounded-lg border border-slate-200/60">
-                            <span className="w-4 h-4 rounded bg-slate-200 text-slate-700 flex items-center justify-center text-[10px] font-black">
+                        <div className="flex items-center gap-2 bg-slate-50 text-slate-700 px-2 py-1.5 rounded-lg border border-slate-200/60">
+                            <span className="w-4 h-4 rounded bg-slate-200 text-slate-700 flex items-center justify-center text-[10px] font-black shrink-0">
                                 {counts.notVisited}
                             </span>
-                            <span>Not Visited</span>
+                            <span className="truncate">Not Visited</span>
+                        </div>
+                        <div className="col-span-2 flex items-center gap-2 bg-indigo-50 text-[#102C63] px-2.5 py-1.5 rounded-lg border border-indigo-100">
+                            <span className="relative w-4 h-4 rounded bg-purple-600 text-white flex items-center justify-center text-[10px] font-black shrink-0">
+                                {counts.answeredMarked}
+                                <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 border border-white" />
+                            </span>
+                            <span>Answered &amp; Marked for Review</span>
                         </div>
                     </div>
 
