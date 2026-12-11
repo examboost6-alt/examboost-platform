@@ -1,36 +1,23 @@
 import type { Metadata } from "next";
-import { fetchLiveTestSeriesCatalog, type CatalogSeriesProduct } from "@/lib/testSeriesCatalog";
+import { fetchCategoryProducts } from "../components/fetchCategoryProducts";
 import MedicalClient from "./MedicalClient";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export const metadata: Metadata = {
-  title: "NEET UG Test Series | Medical Entrance Practice & Mocks | ExamBoost",
+  title:
+    "NEET UG & Medical Entrance Test Series | NCERT Chapter Drills & Full Mocks | ExamBoost",
   description:
-    "Prepare for NEET UG with AI-powered chapter-wise tests, Physics, Chemistry & Biology practice, and full-length mock examinations on ExamBoost.",
+    "Prepare for NEET UG, AIIMS Nursing, JIPMER, and AFMC with NCERT Class 11 & 12 chapter-wise tests, Physics, Chemistry, Botany & Zoology statement drills, and full-length mock exams on ExamBoost.",
 };
 
 export default async function MedicalEntrancePage() {
-  let medicalProducts: CatalogSeriesProduct[] = [];
-  let initialError: string | null = null;
-
-  try {
-    const catalog = await fetchLiveTestSeriesCatalog();
-    medicalProducts = catalog.products.filter(
-      (product) =>
-        product.categorySlug === "medical" ||
-        /\b(neet|medical)\b/i.test(
-          `${product.title} ${product.exam || ""} ${product.category || ""}`
-        )
-    );
-  } catch (err: any) {
-    initialError = err?.message || "Failed to load NEET test series catalog.";
-  }
+  const { products, initialError } = await fetchCategoryProducts("medical");
 
   return (
     <MedicalClient
-      initialProducts={medicalProducts}
+      initialProducts={products}
       initialError={initialError}
     />
   );

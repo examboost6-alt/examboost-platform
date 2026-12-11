@@ -212,27 +212,31 @@ export default function AIGenerator() {
   if (!isClient) return null;
 
   return (
-    <div className="min-h-screen bg-[#f4f7fe] dark:bg-[#0b1120] font-sans text-slate-900 dark:text-slate-100 pb-24">
+    <div className="min-h-screen bg-white dark:bg-[#060D1A] font-sans text-[#142B50] dark:text-slate-100 pb-28 lg:pb-20">
       {/* Top Navbar */}
-      <header className="bg-white/90 dark:bg-[#0f172a]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 sticky top-0 z-50">
+      <header className="bg-white/95 dark:bg-[#060D1A]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 sticky top-0 z-50">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
             <button
               onClick={() => router.back()}
-              className="w-10 h-10 flex items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-slate-600 dark:text-slate-300"
+              aria-label="Go back"
+              className="w-10 h-10 flex items-center justify-center rounded-[12px] border border-slate-200 dark:border-slate-700 hover:bg-[#E5F3FC] dark:hover:bg-slate-800 transition-colors text-[#142B50] dark:text-slate-300 shrink-0"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
-            <div>
-              <h1 className="text-base sm:text-lg font-black line-clamp-1 bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-purple-600 dark:from-indigo-400 dark:to-purple-400">AI Chapter Generator</h1>
-              <p className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-widest">{courseData.title}</p>
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-lg font-extrabold truncate text-[#142B50] dark:text-white">
+                AI Chapter <span className="text-[#FF7014]">Generator</span>
+              </h1>
+              <p className="text-[10px] sm:text-xs font-bold text-[#164A83] dark:text-sky-300 uppercase tracking-widest truncate">{courseData.title}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              className="p-2.5 rounded-full border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors"
+              aria-label="Toggle Dark Mode"
+              className="p-2.5 rounded-[12px] border border-slate-200 dark:border-slate-700 hover:bg-[#E5F3FC] dark:hover:bg-slate-800 text-[#142B50] dark:text-slate-300 transition-colors"
             >
               {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
@@ -326,28 +330,27 @@ export default function AIGenerator() {
         ) : (
           <div className="flex flex-col gap-10">
             {/* Context Hero Card */}
-            <div className="bg-gradient-to-br from-indigo-900 relative overflow-hidden to-[#0A0521] rounded-[2rem] p-8 sm:p-10 shadow-2xl">
-              {/* Animated BG elements */}
-              <div className="absolute top-[-50px] right-[-50px] w-64 h-64 bg-purple-500/20 rounded-full blur-3xl opacity-50 mix-blend-screen animate-pulse"></div>
-              <div className="absolute bottom-[-50px] left-[-50px] w-64 h-64 bg-indigo-500/20 rounded-full blur-3xl opacity-50 mix-blend-screen"></div>
+            <div className="bg-gradient-to-br from-[#142B50] via-[#163B70] to-[#164A83] relative overflow-hidden rounded-[24px] p-6 sm:p-10 shadow-[0_20px_48px_-18px_rgba(20,43,80,0.45)]">
+              <div className="absolute top-[-50px] right-[-50px] w-64 h-64 bg-[#FF7014]/20 rounded-full blur-3xl pointer-events-none"></div>
+              <div className="absolute bottom-[-50px] left-[-50px] w-64 h-64 bg-sky-400/15 rounded-full blur-3xl pointer-events-none"></div>
               
               <div className="relative z-10">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-white text-[11px] font-black uppercase tracking-widest border border-white/10 mb-6 font-sans shadow-sm">
-                  <BrainCircuit className="w-3.5 h-3.5 text-purple-300" /> AI Guided Practice
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-white text-[11px] font-extrabold uppercase tracking-widest border border-white/15 mb-4 shadow-sm">
+                  <BrainCircuit className="w-3.5 h-3.5 text-[#FF7014]" /> AI Guided Practice
                 </div>
-                <h2 className="text-3xl sm:text-5xl font-black text-white mb-4 leading-[1.1] tracking-tight">
-                  Design Your Perfect <br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-indigo-300">Custom Mock Test</span>
+                <h2 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white mb-3 leading-[1.1] tracking-tight">
+                  Design Your Perfect <br className="hidden sm:block" />
+                  <span className="text-[#FF9A52]">Custom Mock Test</span>
                 </h2>
-                <p className="text-indigo-100/80 font-medium text-lg max-w-2xl leading-relaxed">
-                  Pinpoint your weaknesses. Our intelligent algorithm will compile non-repeating questions specifically tailored to the chapters you select.
+                <p className="text-sky-100/85 font-medium text-sm sm:text-base max-w-2xl leading-relaxed">
+                  Pinpoint your weaknesses. Compile non-repeating practice questions tailored to the chapters and difficulty you select.
                 </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-              {/* Left Settings Column (Diff, Q-Count) */}
-              <div className="lg:col-span-1 lg:order-2 flex flex-col gap-6 sticky top-24">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-start">
+              {/* Left Settings Column (Diff, Q-Count) - Sticky only on lg+ */}
+              <div className="lg:col-span-1 lg:order-2 flex flex-col gap-6 lg:sticky lg:top-24 order-2">
                 
                 {/* Stats Summary Panel */}
                 <div className="bg-white dark:bg-[#111827] rounded-3xl p-6 shadow-sm border border-slate-200/80 dark:border-slate-800/80">
@@ -456,33 +459,36 @@ export default function AIGenerator() {
                 <button
                   onClick={handleGenerate}
                   disabled={isGenerating || getTotalSelectedChapters() === 0}
-                  className={`w-full py-4 rounded-2xl font-black text-base flex justify-center items-center gap-2 shadow-xl shadow-indigo-600/20 active:scale-[0.98] transition-all relative overflow-hidden ${
+                  className={`w-full py-4 rounded-[16px] font-extrabold text-sm sm:text-base flex justify-center items-center gap-2 shadow-xl active:scale-[0.98] transition-all relative overflow-hidden ${
                     isGenerating || getTotalSelectedChapters() === 0
-                      ? 'bg-slate-300 dark:bg-slate-700 text-slate-500 cursor-not-allowed shadow-none'
-                      : 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:opacity-90'
+                      ? 'bg-slate-200 dark:bg-slate-700 text-slate-500 cursor-not-allowed shadow-none'
+                      : 'bg-[#FF7014] hover:bg-[#E8600A] text-white shadow-[0_12px_26px_-8px_rgba(255,112,20,0.6)]'
                   }`}
                   aria-label="Generate AI Mock Test"
                 >
                   {isGenerating ? (
                     <>
-                      <div className="w-5 h-5 border-2 border-slate-500 border-t-white rounded-full animate-spin"></div>
-                      Compiling Neural Mock...
+                      <div className="w-5 h-5 border-2 border-white/40 border-t-white rounded-full animate-spin"></div>
+                      Compiling Custom Mock...
                     </>
                   ) : getTotalSelectedChapters() === 0 ? (
                     "Select Chapters First"
                   ) : (
                     <>
-                      <Sparkles className="w-5 h-5" /> Generate Deep Mock
+                      <Sparkles className="w-5 h-5" /> Generate Mock ({getTotalSelectedChapters()} Chapters)
                     </>
                   )}
                 </button>
               </div>
 
-              {/* Right Selection Column */}
-              <div className="lg:col-span-2 lg:order-1 flex flex-col gap-6">
+              {/* Right Selection Column (Shown first on mobile/tablet) */}
+              <div className="lg:col-span-2 lg:order-1 order-1 flex flex-col gap-6">
                 
                 {/* Subject Selector Tabs */}
-                <div className="flex items-center p-1.5 bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm max-w-full overflow-x-auto scrollbar-hide">
+                <div
+                  className="flex items-center p-1.5 bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm max-w-full overflow-x-auto [&::-webkit-scrollbar]:hidden"
+                  style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                >
                   {subjects.map((sub: any, idx: number) => {
                     const isActive = activeSubjectIndex === idx;
                     const subChapters = sub.chapters.map((c: any) => c.name);
@@ -499,7 +505,7 @@ export default function AIGenerator() {
                       <button
                         key={sub.subject}
                         onClick={() => setActiveSubjectIndex(idx)}
-                        className={`flex-1 min-w-[120px] relative px-4 py-3 rounded-xl font-bold text-sm transition-all focus:outline-none flex flex-col items-center gap-1 ${
+                        className={`flex-1 min-w-0 sm:min-w-[120px] relative px-2.5 sm:px-4 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all focus:outline-none flex flex-col items-center gap-1 whitespace-nowrap ${
                           isActive 
                             ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
                             : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50'
@@ -533,7 +539,10 @@ export default function AIGenerator() {
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-1.5 sm:gap-2 bg-slate-100 dark:bg-slate-800/50 p-1.5 rounded-xl border border-slate-200 dark:border-slate-700/50 self-start sm:self-auto shrink-0 overflow-x-auto w-full sm:w-auto">
+                    <div
+                      className="flex items-center gap-1.5 sm:gap-2 bg-slate-100 dark:bg-slate-800/50 p-1.5 rounded-xl border border-slate-200 dark:border-slate-700/50 self-start sm:self-auto shrink-0 overflow-x-auto [&::-webkit-scrollbar]:hidden w-full sm:w-auto"
+                      style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                    >
                       {['All', '11th', '12th'].map(cls => (
                         <button
                           key={cls}
@@ -683,6 +692,33 @@ export default function AIGenerator() {
         )}
 
       </main>
+
+      {/* Mobile Sticky Bottom Generate Bar */}
+      {!showSuccess && (
+        <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#091529]/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-3 shadow-[0_-6px_24px_-10px_rgba(20,43,80,0.16)]">
+          <div className="min-w-0">
+            <p className="text-xs font-extrabold text-[#142B50] dark:text-white truncate">
+              {getTotalSelectedChapters()} {getTotalSelectedChapters() === 1 ? 'Chapter' : 'Chapters'} &bull; {questionCount} Qs
+            </p>
+            <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+              {difficulty} difficulty
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleGenerate}
+            disabled={isGenerating || getTotalSelectedChapters() === 0}
+            className={`px-5 py-2.5 rounded-[12px] text-xs font-extrabold flex items-center gap-1.5 shrink-0 transition-all ${
+              isGenerating || getTotalSelectedChapters() === 0
+                ? 'bg-slate-200 dark:bg-slate-700 text-slate-500 cursor-not-allowed'
+                : 'bg-[#FF7014] hover:bg-[#E8600A] text-white shadow-md'
+            }`}
+          >
+            <Sparkles className="w-4 h-4" />
+            <span>{isGenerating ? 'Compiling...' : 'Generate'}</span>
+          </button>
+        </div>
+      )}
 
     </div>
   );

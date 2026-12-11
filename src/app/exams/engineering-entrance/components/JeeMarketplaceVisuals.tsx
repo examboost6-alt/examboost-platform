@@ -1,519 +1,639 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
-  BookOpen,
-  CheckCircle2,
-  SlidersHorizontal,
-  Layers,
-  Target,
-  Sparkles,
+  ArrowRight,
+  Check,
   Clock,
-  BarChart3,
+  Cpu,
+  Hash,
+  Layers,
+  SlidersHorizontal,
+  Terminal,
 } from "lucide-react";
 
-/**
- * Clean 3D educational book stack and graduation cap SVG scene
- * in ExamBoost Navy (#102C63), Light Blue (#EAF4FF), Orange (#FF6B16), and White.
- * Restrained composition with no emojis, stickers, or doodles.
- */
-export function JeeHeroBooksCapScene() {
-  return (
-    <div className="relative mx-auto w-full max-w-[480px] select-none">
-      <div className="rounded-3xl border border-[#D4E6FA] bg-gradient-to-br from-[#FFFFFF] via-[#F5FAFF] to-[#EAF4FF] p-6 sm:p-8 shadow-[0_24px_60px_-20px_rgba(16,44,99,0.16)]">
-        <svg
-          viewBox="0 0 460 360"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="h-auto w-full"
-          role="img"
-          aria-label="3D JEE Engineering preparation books and graduation cap illustration"
-        >
-          <defs>
-            <linearGradient id="jeeBgWave" x1="0" y1="220" x2="460" y2="360" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#DCEBFF" stopOpacity="0.9" />
-              <stop offset="100%" stopColor="#EAF4FF" stopOpacity="0.35" />
-            </linearGradient>
-            <linearGradient id="bookNavyTop" x1="100" y1="240" x2="350" y2="290" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#1B428C" />
-              <stop offset="100%" stopColor="#102C63" />
-            </linearGradient>
-            <linearGradient id="bookBlueTop" x1="115" y1="190" x2="340" y2="240" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#3B7CE0" />
-              <stop offset="100%" stopColor="#1D4EA6" />
-            </linearGradient>
-            <linearGradient id="bookOrangeTop" x1="130" y1="145" x2="330" y2="195" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#FF863E" />
-              <stop offset="100%" stopColor="#FF6B16" />
-            </linearGradient>
-            <linearGradient id="capTop" x1="150" y1="45" x2="315" y2="120" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#1E4694" />
-              <stop offset="100%" stopColor="#0C214B" />
-            </linearGradient>
-          </defs>
+type PcmSubject = "Physics" | "Chemistry" | "Mathematics";
 
-          {/* Subtle architectural background disc and wave */}
-          <circle cx="235" cy="175" r="142" fill="#EAF4FF" />
-          <path
-            d="M16 290C96 254 166 266 238 286C312 306 376 284 444 252V338C444 346 438 352 430 352H30C22 352 16 346 16 338V290Z"
-            fill="url(#jeeBgWave)"
-          />
-
-          {/* Soft floor shadow under stack */}
-          <ellipse cx="230" cy="306" rx="146" ry="20" fill="#102C63" fillOpacity="0.12" />
-
-          {/* Bottom Book: JEE Mathematics (Navy) */}
-          <g>
-            {/* Spine & body */}
-            <path d="M92 260L232 296L374 260V288L232 324L92 288V260Z" fill="#0B1F47" />
-            {/* Pages front-right */}
-            <path d="M232 296L370 261V285L232 320V296Z" fill="#F8FBFF" />
-            <path d="M242 299L362 269" stroke="#CBDDF5" strokeWidth="1.5" />
-            <path d="M242 307L362 277" stroke="#CBDDF5" strokeWidth="1.5" />
-            {/* Top cover */}
-            <path d="M92 260L232 224L374 260L232 296L92 260Z" fill="url(#bookNavyTop)" />
-            {/* Spine accent line */}
-            <path d="M99 266L228 299" stroke="#3B7CE0" strokeWidth="2.5" strokeLinecap="round" />
-            <text
-              x="160"
-              y="265"
-              fill="#FFFFFF"
-              fontSize="11"
-              fontWeight="700"
-              letterSpacing="1.2"
-              transform="rotate(11 160 265)"
-            >
-              MATHEMATICS
-            </text>
-          </g>
-
-          {/* Middle Book: JEE Chemistry (Royal Blue) */}
-          <g>
-            <path d="M108 212L232 246L358 212V240L232 274L108 240V212Z" fill="#143A82" />
-            <path d="M232 246L354 213V237L232 270V246Z" fill="#FFFFFF" />
-            <path d="M242 249L346 221" stroke="#D7E6FA" strokeWidth="1.5" />
-            <path d="M242 257L346 229" stroke="#D7E6FA" strokeWidth="1.5" />
-            <path d="M108 212L232 178L358 212L232 246L108 212Z" fill="url(#bookBlueTop)" />
-            <text
-              x="170"
-              y="216"
-              fill="#EAF4FF"
-              fontSize="11"
-              fontWeight="700"
-              letterSpacing="1.2"
-              transform="rotate(10 170 216)"
-            >
-              CHEMISTRY
-            </text>
-          </g>
-
-          {/* Top Book: JEE Physics (ExamBoost Orange) */}
-          <g>
-            <path d="M124 164L232 195L342 164V192L232 223L124 192V164Z" fill="#C94E08" />
-            <path d="M232 195L338 165V189L232 219V195Z" fill="#FFFDFB" />
-            <path d="M241 198L330 173" stroke="#FADDC9" strokeWidth="1.5" />
-            <path d="M241 206L330 181" stroke="#FADDC9" strokeWidth="1.5" />
-            <path d="M124 164L232 133L342 164L232 195L124 164Z" fill="url(#bookOrangeTop)" />
-            <text
-              x="182"
-              y="168"
-              fill="#FFFFFF"
-              fontSize="11.5"
-              fontWeight="800"
-              letterSpacing="1.4"
-              transform="rotate(10 182 168)"
-            >
-              PHYSICS
-            </text>
-          </g>
-
-          {/* 3D Graduation Cap resting on top */}
-          <g>
-            {/* Cap base crown */}
-            <path
-              d="M174 102V132C174 143 200 151 232 151C264 151 290 143 290 132V102H174Z"
-              fill="#102C63"
-            />
-            <ellipse cx="232" cy="132" rx="58" ry="12" fill="#0B1F47" fillOpacity="0.45" />
-            {/* Mortarboard diamond */}
-            <path
-              d="M132 90L232 54L332 90L232 126L132 90Z"
-              fill="url(#capTop)"
-              stroke="#3B7CE0"
-              strokeWidth="1.5"
-            />
-            {/* Button at center */}
-            <ellipse cx="232" cy="90" rx="7" ry="4" fill="#FF6B16" />
-            {/* Tassel cord and drop */}
-            <path
-              d="M232 90C266 96 296 105 304 126"
-              stroke="#FF6B16"
-              strokeWidth="3"
-              strokeLinecap="round"
-            />
-            <rect x="299" y="126" width="10" height="22" rx="4" fill="#FF6B16" />
-            <path d="M301 146V156M304 146V158M307 146V156" stroke="#FF6B16" strokeWidth="1.8" strokeLinecap="round" />
-          </g>
-
-          {/* Clean architectural status badges on card */}
-          <g>
-            <rect x="26" y="42" width="136" height="44" rx="12" fill="#FFFFFF" stroke="#D4E6FA" strokeWidth="1.2" />
-            <circle cx="48" cy="64" r="10" fill="#EAF4FF" />
-            <path d="M44 64L47 67L53 61" stroke="#102C63" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            <text x="66" y="60" fill="#102C63" fontSize="11" fontWeight="700">JEE Main &amp; Adv</text>
-            <text x="66" y="74" fill="#5B6E8C" fontSize="9.5" fontWeight="600">PCM Syllabus</text>
-          </g>
-
-          <g>
-            <rect x="308" y="196" width="126" height="44" rx="12" fill="#102C63" />
-            <circle cx="330" cy="218" r="10" fill="#FF6B16" />
-            <path d="M326 218L329 221L335 215" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            <text x="348" y="214" fill="#FFFFFF" fontSize="11" fontWeight="700">AI Custom Tests</text>
-            <text x="348" y="228" fill="#B8D2F5" fontSize="9.5" fontWeight="600">Chapter Selection</text>
-          </g>
-        </svg>
-      </div>
-    </div>
-  );
+interface SchematicQuestion {
+  code: string;
+  sectionLabel: string;
+  chapter: string;
+  questionType: "Single-Correct MCQ" | "Numerical Value";
+  markingRule: string;
+  stem: string;
+  options?: { id: string; text: string }[];
+  correctOption?: string;
+  numericalSample?: string;
+  numericalUnit?: string;
 }
 
-/**
- * Clean JEE Main practice dashboard preview card for Section 2 left column.
- */
-export function JeeMainPreviewCard() {
-  return (
-    <div className="mt-7 rounded-2xl border border-[#D4E6FA] bg-[#FFFFFF] p-5 shadow-[0_14px_34px_-16px_rgba(16,44,99,0.14)]">
-      <div className="flex items-center justify-between border-b border-[#EAF4FF] pb-3.5">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EAF4FF] text-[#102C63]">
-            <Layers className="h-4 w-4" />
-          </div>
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#5B6E8C]">
-              JEE Main Workspace
-            </p>
-            <p className="text-sm font-bold text-[#102C63]">
-              Physics · Chemistry · Mathematics
-            </p>
-          </div>
-        </div>
-        <span className="rounded-full bg-[#EAF4FF] px-3 py-1 text-xs font-bold text-[#102C63]">
-          CBT Interface
-        </span>
-      </div>
+const SCHEMATIC_QUESTIONS: Record<
+  PcmSubject,
+  { mcq: SchematicQuestion; numerical: SchematicQuestion }
+> = {
+  Physics: {
+    mcq: {
+      code: "PHY-S1-Q08",
+      sectionLabel: "SECTION A • SINGLE-CORRECT MCQ",
+      chapter: "Electrostatics & Capacitance (Class 12)",
+      questionType: "Single-Correct MCQ",
+      markingRule: "+4 Correct / -1 Incorrect / 0 Unattempted",
+      stem: "A parallel-plate air capacitor of capacitance C is charged to potential V and disconnected from the source. A dielectric slab of constant K = 3 and thickness d/2 is inserted between the plates. The final electrostatic energy stored is:",
+      options: [
+        { id: "A", text: "(1/3) C V²" },
+        { id: "B", text: "(1/3) · (2 C V²)" },
+        { id: "C", text: "(1/3) C V² · (2/1)" },
+        { id: "D", text: "(1/3) · (C V² / 2)" },
+      ],
+      correctOption: "A",
+    },
+    numerical: {
+      code: "PHY-S2-Q23",
+      sectionLabel: "SECTION B • NUMERICAL VALUE ENTRY",
+      chapter: "Rotational Mechanics (Class 11)",
+      questionType: "Numerical Value",
+      markingRule: "+4 Correct / -1 Incorrect (Integer Response)",
+      stem: "A uniform solid cylinder of mass 4 kg and radius 0.5 m rolls without slipping down a rough incline of angle 30°. Find the magnitude of static friction acting on the cylinder in Newtons (take g = 9.8 m/s², round to nearest integer):",
+      numericalSample: "7",
+      numericalUnit: "Newtons (Nearest Integer)",
+    },
+  },
+  Chemistry: {
+    mcq: {
+      code: "CHM-S1-Q14",
+      sectionLabel: "SECTION A • SINGLE-CORRECT MCQ",
+      chapter: "Coordination Compounds (Class 12)",
+      questionType: "Single-Correct MCQ",
+      markingRule: "+4 Correct / -1 Incorrect / 0 Unattempted",
+      stem: "Which among the following octahedral coordination entities exhibits the highest crystal field stabilization energy (CFSE) magnitude and zero spin-only magnetic moment?",
+      options: [
+        { id: "A", text: "[Co(CN)₆]³⁻" },
+        { id: "B", text: "[CoF₆]³⁻" },
+        { id: "C", text: "[Fe(H₂O)₆]²⁺" },
+        { id: "D", text: "[MnCl₆]⁴⁻" },
+      ],
+      correctOption: "A",
+    },
+    numerical: {
+      code: "CHM-S2-Q26",
+      sectionLabel: "SECTION B • NUMERICAL VALUE ENTRY",
+      chapter: "Chemical Kinetics & Electrochemistry (Class 12)",
+      questionType: "Numerical Value",
+      markingRule: "+4 Correct / -1 Incorrect (Integer Response)",
+      stem: "For a first-order gas-phase decomposition reaction, 75% of the reactant decomposes in 32 minutes at 300 K. Calculate the time (in minutes) required for 87.5% completion under identical isothermal conditions:",
+      numericalSample: "48",
+      numericalUnit: "Minutes (Exact Integer)",
+    },
+  },
+  Mathematics: {
+    mcq: {
+      code: "MTH-S1-Q19",
+      sectionLabel: "SECTION A • SINGLE-CORRECT MCQ",
+      chapter: "Definite Integration & Differential Equations (Class 12)",
+      questionType: "Single-Correct MCQ",
+      markingRule: "+4 Correct / -1 Incorrect / 0 Unattempted",
+      stem: "Let f : R → R be a differentiable function satisfying f(x) + ∫₀ˣ f(t) dt = e⁻ˣ + 2x for all real x. Then the value of f(0) + f'(0) equals:",
+      options: [
+        { id: "A", text: "1" },
+        { id: "B", text: "2" },
+        { id: "C", text: "0" },
+        { id: "D", text: "-1" },
+      ],
+      correctOption: "A",
+    },
+    numerical: {
+      code: "MTH-S2-Q29",
+      sectionLabel: "SECTION B • NUMERICAL VALUE ENTRY",
+      chapter: "Vectors & 3D Analytical Geometry (Class 12)",
+      questionType: "Numerical Value",
+      markingRule: "+4 Correct / -1 Incorrect (Integer Response)",
+      stem: "Let L₁ and L₂ be skew lines in R³ with shortest distance d = 6 units. If the projection of segment AB connecting points on L₁ and L₂ onto the common perpendicular normal has magnitude k, state k:",
+      numericalSample: "6",
+      numericalUnit: "Units (Exact Integer)",
+    },
+  },
+};
 
-      <div className="mt-4 grid grid-cols-3 gap-3">
-        {[
-          { label: "Physics", tag: "Class 11 & 12" },
-          { label: "Chemistry", tag: "NCERT Aligned" },
-          { label: "Mathematics", tag: "Topic Drills" },
-        ].map((item) => (
-          <div
-            key={item.label}
-            className="rounded-xl border border-[#E4EEF9] bg-[#F8FBFF] p-3"
-          >
-            <p className="text-xs font-bold text-[#102C63]">{item.label}</p>
-            <p className="mt-0.5 text-[11px] font-medium text-[#5B6E8C]">
-              {item.tag}
-            </p>
-          </div>
-        ))}
-      </div>
+const PALETTE_CELLS = [
+  { num: "01", state: "answered" },
+  { num: "02", state: "answered" },
+  { num: "03", state: "not-answered" },
+  { num: "04", state: "answered" },
+  { num: "05", state: "review" },
+  { num: "06", state: "answered" },
+  { num: "07", state: "not-visited" },
+  { num: "08", state: "active" },
+  { num: "09", state: "not-visited" },
+  { num: "10", state: "not-visited" },
+] as const;
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#102C63] px-4 py-3 text-xs text-white">
-        <span className="flex items-center gap-2 font-semibold">
-          <Sparkles className="h-3.5 w-3.5 text-[#FF6B16]" />
-          Custom chapter selection &amp; difficulty control
-        </span>
-        <span className="font-bold text-[#FFB084]">Live in Dashboard</span>
-      </div>
-    </div>
+export function EngineeringCbtSchematicPanel() {
+  const [subject, setSubject] = useState<PcmSubject>("Physics");
+  const [mode, setMode] = useState<"mcq" | "numerical">("mcq");
+  const [selectedOption, setSelectedOption] = useState<string>("A");
+  const [numericalInput, setNumericalInput] = useState<string>(
+    SCHEMATIC_QUESTIONS.Physics.numerical.numericalSample || "7"
   );
-}
 
-/**
- * Interactive 5-step AI Test Generator UI mockup for Section 5.
- * Strictly mirrors real controls implemented in src/app/series/[id]/ai-generator/page.tsx:
- * - Subjects: Physics, Chemistry, Mathematics
- * - Class filter: All, 11th, 12th (+ Mixed Grade Mode toggle)
- * - Chapter selection chips
- * - Difficulty: Mixed, Focus on Easy, Moderate, Advanced Hard
- * - Question count slider: 10 to 100 (step 5)
- * - Source book: NCERT
- */
-export function AiTestBuilderMockup() {
-  const [subject, setSubject] = useState<"Physics" | "Chemistry" | "Mathematics">("Physics");
-  const [grade, setGrade] = useState<"All" | "11th" | "12th">("All");
-  const [difficulty, setDifficulty] = useState<
-    "Mixed" | "Focus on Easy" | "Moderate" | "Advanced Hard"
-  >("Moderate");
-  const [questionCount, setQuestionCount] = useState<number>(30);
-  const [selectedChapters, setSelectedChapters] = useState<string[]>([
-    "Electrostatics",
-    "Current Electricity",
-  ]);
+  const activeItem = SCHEMATIC_QUESTIONS[subject][mode];
 
-  const chaptersBySubject: Record<"Physics" | "Chemistry" | "Mathematics", string[]> = {
-    Physics: [
-      "Kinematics & Laws of Motion",
-      "Work, Energy & Power",
-      "Rotational Motion",
-      "Electrostatics",
-      "Current Electricity",
-      "Optics & Modern Physics",
-    ],
-    Chemistry: [
-      "Atomic Structure",
-      "Chemical Bonding",
-      "Thermodynamics & Equilibrium",
-      "Coordination Compounds",
-      "General Organic Chemistry",
-      "Aldehydes, Ketones & Acids",
-    ],
-    Mathematics: [
-      "Quadratic Equations & Complex Numbers",
-      "Matrices & Determinants",
-      "Differential Calculus",
-      "Integral Calculus",
-      "Vectors & 3D Geometry",
-      "Probability & Conics",
-    ],
+  const handleSubjectSelect = (next: PcmSubject) => {
+    setSubject(next);
+    setSelectedOption("A");
+    setNumericalInput(SCHEMATIC_QUESTIONS[next].numerical.numericalSample || "");
   };
 
-  const handleSubjectChange = (next: "Physics" | "Chemistry" | "Mathematics") => {
+  return (
+    <div className="rounded-none border-2 border-[#0F2544] bg-[#FFFFFF] shadow-sm">
+      {/* Top CBT Terminal Chrome */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D4E1F1] bg-[#0F2544] px-4 py-3 text-[#FFFFFF]">
+        <div className="flex items-center gap-2">
+          <Terminal className="h-4 w-4 text-[#F3F7FC]" />
+          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em]">
+            CBT TERMINAL // NTA-SPEC SIMULATOR
+          </span>
+        </div>
+        <span className="border border-[#134E9B] bg-[#134E9B] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#FFFFFF]">
+          02:14:38 REM
+        </span>
+      </div>
+
+      {/* Subject Switcher Tabs */}
+      <div className="grid grid-cols-3 border-b border-[#D4E1F1] bg-[#F3F7FC]">
+        {(["Physics", "Chemistry", "Mathematics"] as const).map((tab) => {
+          const isActive = subject === tab;
+          return (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => handleSubjectSelect(tab)}
+              className={`border-r last:border-r-0 border-[#D4E1F1] px-3 py-2.5 font-mono text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                isActive
+                  ? "bg-[#134E9B] text-[#FFFFFF]"
+                  : "bg-[#F3F7FC] text-[#0F2544] hover:bg-[#FFFFFF]"
+              }`}
+            >
+              {tab === "Mathematics" ? "Maths" : tab}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Question Format Sub-Toggle */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D4E1F1] bg-[#FFFFFF] px-4 py-2.5">
+        <span className="font-mono text-[11px] font-bold text-[#134E9B]">
+          {activeItem.code} • {activeItem.chapter}
+        </span>
+        <div className="inline-flex border border-[#D4E1F1] bg-[#F3F7FC]">
+          <button
+            type="button"
+            onClick={() => setMode("mcq")}
+            className={`px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+              mode === "mcq"
+                ? "bg-[#0F2544] text-[#FFFFFF]"
+                : "text-[#0F2544] hover:bg-[#FFFFFF]"
+            }`}
+          >
+            Single MCQ
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("numerical")}
+            className={`border-l border-[#D4E1F1] px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+              mode === "numerical"
+                ? "bg-[#0F2544] text-[#FFFFFF]"
+                : "text-[#0F2544] hover:bg-[#FFFFFF]"
+            }`}
+          >
+            Numerical Value
+          </button>
+        </div>
+      </div>
+
+      {/* Active Question Frame */}
+      <div className="p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D4E1F1] pb-2.5">
+          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#0F2544]">
+            {activeItem.sectionLabel}
+          </span>
+          <span className="border border-[#D4E1F1] bg-[#F3F7FC] px-2 py-0.5 font-mono text-[10px] font-bold text-[#134E9B]">
+            {activeItem.markingRule}
+          </span>
+        </div>
+
+        <p className="mt-3.5 text-xs sm:text-[13px] leading-relaxed font-medium text-[#0F2544]">
+          {activeItem.stem}
+        </p>
+
+        {mode === "mcq" && activeItem.options ? (
+          <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {activeItem.options.map((opt) => {
+              const selected = selectedOption === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setSelectedOption(opt.id)}
+                  className={`flex items-center justify-between border px-3 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${
+                    selected
+                      ? "border-[#134E9B] bg-[#F3F7FC] text-[#0F2544]"
+                      : "border-[#D4E1F1] bg-[#FFFFFF] text-[#0F2544] hover:border-[#134E9B]"
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    <span
+                      className={`inline-flex h-5 w-5 items-center justify-center border font-mono text-[10px] font-bold ${
+                        selected
+                          ? "border-[#134E9B] bg-[#134E9B] text-[#FFFFFF]"
+                          : "border-[#D4E1F1] bg-[#F3F7FC] text-[#0F2544]"
+                      }`}
+                    >
+                      {opt.id}
+                    </span>
+                    <span className="font-mono">{opt.text}</span>
+                  </span>
+                  {selected && <Check className="h-3.5 w-3.5 text-[#134E9B]" />}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="mt-4 border border-[#D4E1F1] bg-[#F3F7FC] p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label
+                htmlFor="cbt-numerical-entry"
+                className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#0F2544]"
+              >
+                Virtual Keypad Numerical Entry
+              </label>
+              <span className="font-mono text-[10px] font-semibold text-[#134E9B]">
+                {activeItem.numericalUnit}
+              </span>
+            </div>
+            <div className="mt-2.5 flex items-center gap-2">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center border border-[#0F2544] bg-[#0F2544] text-[#FFFFFF]">
+                <Hash className="h-4 w-4" />
+              </div>
+              <input
+                id="cbt-numerical-entry"
+                type="text"
+                inputMode="numeric"
+                value={numericalInput}
+                onChange={(e) =>
+                  setNumericalInput(e.target.value.replace(/[^0-9.-]/g, "").slice(0, 8))
+                }
+                className="h-9 w-full border border-[#134E9B] bg-[#FFFFFF] px-3 font-mono text-sm font-bold text-[#0F2544] focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setNumericalInput("")}
+                className="h-9 shrink-0 border border-[#D4E1F1] bg-[#FFFFFF] px-3 font-mono text-[11px] font-bold text-[#0F2544] hover:border-[#0F2544] cursor-pointer"
+              >
+                CLEAR
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* NTA Question Palette Status Legend */}
+      <div className="border-t border-[#D4E1F1] bg-[#F3F7FC] px-4 py-3.5">
+        <div className="flex items-center justify-between">
+          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#0F2544]">
+            QUESTION PALETTE MATRIX
+          </span>
+          <span className="font-mono text-[10px] font-semibold text-[#134E9B]">
+            SECTION NAVIGATION ACTIVE
+          </span>
+        </div>
+
+        <div className="mt-2.5 grid grid-cols-10 gap-1.5">
+          {PALETTE_CELLS.map((cell) => {
+            let cellStyle =
+              "border-[#D4E1F1] bg-[#FFFFFF] text-[#0F2544]";
+            if (cell.state === "answered") {
+              cellStyle = "border-[#134E9B] bg-[#134E9B] text-[#FFFFFF]";
+            } else if (cell.state === "active") {
+              cellStyle = "border-2 border-[#0F2544] bg-[#FFFFFF] text-[#0F2544]";
+            } else if (cell.state === "review") {
+              cellStyle = "border-[#0F2544] bg-[#0F2544] text-[#FFFFFF]";
+            } else if (cell.state === "not-answered") {
+              cellStyle = "border-[#134E9B] bg-[#F3F7FC] text-[#134E9B]";
+            }
+            return (
+              <div
+                key={cell.num}
+                className={`flex h-7 items-center justify-center border font-mono text-[10px] font-bold ${cellStyle}`}
+              >
+                {cell.num}
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-[10px] font-semibold text-[#0F2544]">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2.5 w-2.5 bg-[#134E9B]" />
+            Answered
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2.5 w-2.5 border border-[#134E9B] bg-[#F3F7FC]" />
+            Visited / Unanswered
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2.5 w-2.5 bg-[#0F2544]" />
+            Marked for Review
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2.5 w-2.5 border border-[#D4E1F1] bg-[#FFFFFF]" />
+            Not Visited
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const CONFIGURATOR_CHAPTERS: Record<PcmSubject, string[]> = {
+  Physics: [
+    "Kinematics & Laws of Motion",
+    "Rotational Dynamics",
+    "Electrostatics & Capacitors",
+    "Current Electricity & Circuits",
+    "Magnetism & EMI",
+    "Ray & Wave Optics",
+    "Thermodynamics & KTG",
+    "Modern Physics & Semiconductors",
+  ],
+  Chemistry: [
+    "Atomic Structure & Periodicity",
+    "Chemical Bonding & Molecular Structure",
+    "Chemical & Ionic Equilibrium",
+    "Electrochemistry & Chemical Kinetics",
+    "Coordination Compounds",
+    "General Organic Chemistry & Isomerism",
+    "Carbonyl Compounds & Carboxylic Acids",
+    "d- & f-Block Elements",
+  ],
+  Mathematics: [
+    "Quadratic Equations & Complex Numbers",
+    "Matrices & Determinants",
+    "Sequences, Series & Binomial",
+    "Limits, Continuity & Differentiability",
+    "Definite & Indefinite Integration",
+    "Differential Equations",
+    "Coordinate Geometry (Conics)",
+    "Vectors, 3D Geometry & Probability",
+  ],
+};
+
+export function EngineeringCustomTestConfigurator() {
+  const [subject, setSubject] = useState<PcmSubject>("Physics");
+  const [difficulty, setDifficulty] = useState<"Easy" | "Moderate" | "Advanced">(
+    "Moderate"
+  );
+  const [questionCount, setQuestionCount] = useState<15 | 30 | 75>(30);
+  const [selectedChapters, setSelectedChapters] = useState<string[]>([
+    "Rotational Dynamics",
+    "Electrostatics & Capacitors",
+    "Current Electricity & Circuits",
+  ]);
+
+  const handleSubjectSwitch = (next: PcmSubject) => {
     setSubject(next);
-    setSelectedChapters(chaptersBySubject[next].slice(0, 2));
+    setSelectedChapters(CONFIGURATOR_CHAPTERS[next].slice(0, 3));
   };
 
   const toggleChapter = (chapter: string) => {
     setSelectedChapters((prev) =>
       prev.includes(chapter)
         ? prev.length > 1
-          ? prev.filter((c) => c !== chapter)
+          ? prev.filter((item) => item !== chapter)
           : prev
         : [...prev, chapter]
     );
   };
 
+  const numericalCount = questionCount === 15 ? 3 : questionCount === 30 ? 6 : 15;
+  const mcqCount = questionCount - numericalCount;
+  const durationMinutes =
+    questionCount === 15 ? 35 : questionCount === 30 ? 65 : 180;
+
   return (
-    <div className="rounded-3xl border border-[#D4E6FA] bg-[#FFFFFF] p-5 sm:p-7 shadow-[0_20px_50px_-20px_rgba(16,44,99,0.16)]">
-      {/* Header bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EAF4FF] pb-4">
+    <div className="border-2 border-[#0F2544] bg-[#FFFFFF] shadow-sm">
+      {/* Header Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D4E1F1] bg-[#0F2544] px-5 py-4 text-[#FFFFFF]">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#102C63] text-white">
-            <SlidersHorizontal className="h-5 w-5" />
+          <div className="flex h-9 w-9 items-center justify-center border border-[#D4E1F1]/30 bg-[#134E9B] text-[#FFFFFF]">
+            <SlidersHorizontal className="h-4 w-4" />
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#FF6B16]">
-              Interactive Test Builder Preview
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#D4E1F1]">
+              CUSTOM PRACTICE GENERATOR // SPECIFICATION PREVIEW
             </p>
-            <h4 className="text-base font-bold text-[#102C63]">
-              Engineering (JEE) Custom Test Setup
-            </h4>
+            <h3 className="text-sm sm:text-base font-extrabold text-[#FFFFFF]">
+              Configure On-Demand Engineering CBT Drill
+            </h3>
           </div>
         </div>
-        <span className="rounded-lg border border-[#D4E6FA] bg-[#EAF4FF] px-3 py-1 text-xs font-bold text-[#102C63]">
-          Source: NCERT Question Bank
+        <span className="border border-[#D4E1F1]/40 bg-[#134E9B] px-3 py-1 font-mono text-[11px] font-bold text-[#FFFFFF]">
+          ACTIVE IN STUDENT DASHBOARD
         </span>
       </div>
 
-      {/* Step 1 & 2 Controls */}
-      <div className="mt-5 grid gap-5 sm:grid-cols-2">
-        <div>
-          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[#5B6E8C]">
-            Subject Selection
-          </p>
-          <div className="grid grid-cols-3 gap-2">
-            {(["Physics", "Chemistry", "Mathematics"] as const).map((sub) => (
-              <button
-                key={sub}
-                type="button"
-                onClick={() => handleSubjectChange(sub)}
-                className={`rounded-xl border px-2.5 py-2 text-xs font-bold transition-colors ${
-                  subject === sub
-                    ? "border-[#102C63] bg-[#102C63] text-white"
-                    : "border-[#D4E6FA] bg-[#F8FBFF] text-[#102C63] hover:bg-[#EAF4FF]"
-                }`}
-              >
-                {sub === "Mathematics" ? "Maths" : sub}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[#5B6E8C]">
-            Class Filter &amp; Grade Mode
-          </p>
-          <div className="grid grid-cols-3 gap-2">
-            {(["All", "11th", "12th"] as const).map((g) => (
-              <button
-                key={g}
-                type="button"
-                onClick={() => setGrade(g)}
-                className={`rounded-xl border px-2.5 py-2 text-xs font-bold transition-colors ${
-                  grade === g
-                    ? "border-[#FF6B16] bg-[#FFF2EA] text-[#C94E08]"
-                    : "border-[#D4E6FA] bg-[#F8FBFF] text-[#102C63] hover:bg-[#EAF4FF]"
-                }`}
-              >
-                {g === "All" ? "All (Mixed)" : `Class ${g}`}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Chapters Selection */}
-      <div className="mt-5">
-        <div className="mb-2 flex items-center justify-between">
-          <p className="text-xs font-bold uppercase tracking-wider text-[#5B6E8C]">
-            Select Chapters ({selectedChapters.length} chosen)
-          </p>
-          <span className="text-xs font-semibold text-[#102C63]">
-            {subject} · {grade === "All" ? "Class 11 & 12" : `Class ${grade}`}
-          </span>
-        </div>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {chaptersBySubject[subject].map((chapter) => {
-            const active = selectedChapters.includes(chapter);
-            return (
-              <button
-                key={chapter}
-                type="button"
-                onClick={() => toggleChapter(chapter)}
-                className={`flex items-center justify-between rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-colors ${
-                  active
-                    ? "border-[#102C63] bg-[#EAF4FF] text-[#102C63]"
-                    : "border-[#E4EEF9] bg-[#FFFFFF] text-[#475569] hover:border-[#B6D2F5]"
-                }`}
-              >
-                <span className="truncate pr-2">{chapter}</span>
-                <CheckCircle2
-                  className={`h-4 w-4 shrink-0 ${
-                    active ? "text-[#FF6B16]" : "text-[#CBD5E1]"
-                  }`}
-                />
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Difficulty & Question Count */}
-      <div className="mt-5 grid gap-5 border-t border-[#EAF4FF] pt-5 sm:grid-cols-2">
-        <div>
-          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[#5B6E8C]">
-            Difficulty Level
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            {(["Mixed", "Focus on Easy", "Moderate", "Advanced Hard"] as const).map(
-              (diff) => (
+      <div className="grid gap-0 lg:grid-cols-12">
+        {/* Left Controls (8 cols) */}
+        <div className="border-b lg:border-b-0 lg:border-r border-[#D4E1F1] p-5 sm:p-6 lg:col-span-8">
+          {/* Subject Selector */}
+          <div>
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#134E9B]">
+              01 // SELECT DISCIPLINE
+            </p>
+            <div className="mt-2.5 grid grid-cols-3 gap-2.5">
+              {(["Physics", "Chemistry", "Mathematics"] as const).map((sub) => (
                 <button
-                  key={diff}
+                  key={sub}
                   type="button"
-                  onClick={() => setDifficulty(diff)}
-                  className={`rounded-lg border px-2.5 py-2 text-xs font-bold transition-colors ${
-                    difficulty === diff
-                      ? "border-[#102C63] bg-[#102C63] text-white"
-                      : "border-[#D4E6FA] bg-[#F8FBFF] text-[#102C63] hover:bg-[#EAF4FF]"
+                  onClick={() => handleSubjectSwitch(sub)}
+                  className={`border px-3 py-2.5 font-mono text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                    subject === sub
+                      ? "border-[#134E9B] bg-[#134E9B] text-[#FFFFFF]"
+                      : "border-[#D4E1F1] bg-[#F3F7FC] text-[#0F2544] hover:border-[#134E9B] hover:bg-[#FFFFFF]"
                   }`}
                 >
-                  {diff}
+                  {sub}
                 </button>
-              )
-            )}
+              ))}
+            </div>
+          </div>
+
+          {/* Chapter Tag Matrix */}
+          <div className="mt-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#134E9B]">
+                02 // TOGGLE CHAPTER CLUSTERS ({selectedChapters.length} ACTIVE)
+              </p>
+              <span className="font-mono text-[11px] font-semibold text-[#0F2544]">
+                CLASS 11 &amp; 12 SYLLABUS
+              </span>
+            </div>
+
+            <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {CONFIGURATOR_CHAPTERS[subject].map((chapter) => {
+                const active = selectedChapters.includes(chapter);
+                return (
+                  <button
+                    key={chapter}
+                    type="button"
+                    onClick={() => toggleChapter(chapter)}
+                    className={`flex items-center justify-between border px-3 py-2.5 text-left text-xs font-bold transition-colors cursor-pointer ${
+                      active
+                        ? "border-[#0F2544] bg-[#F3F7FC] text-[#0F2544]"
+                        : "border-[#D4E1F1] bg-[#FFFFFF] text-[#0F2544]/75 hover:border-[#134E9B]"
+                    }`}
+                  >
+                    <span className="truncate pr-2">{chapter}</span>
+                    <span
+                      className={`flex h-4 w-4 shrink-0 items-center justify-center border ${
+                        active
+                          ? "border-[#134E9B] bg-[#134E9B] text-[#FFFFFF]"
+                          : "border-[#D4E1F1] bg-[#FFFFFF]"
+                      }`}
+                    >
+                      {active && <Check className="h-3 w-3" />}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Difficulty Tier & Question Count */}
+          <div className="mt-6 grid gap-5 border-t border-[#D4E1F1] pt-5 sm:grid-cols-2">
+            <div>
+              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#134E9B]">
+                03 // DIFFICULTY TIER
+              </p>
+              <div className="mt-2.5 grid grid-cols-3 gap-2">
+                {(["Easy", "Moderate", "Advanced"] as const).map((tier) => (
+                  <button
+                    key={tier}
+                    type="button"
+                    onClick={() => setDifficulty(tier)}
+                    className={`border px-2.5 py-2 font-mono text-xs font-bold transition-colors cursor-pointer ${
+                      difficulty === tier
+                        ? "border-[#0F2544] bg-[#0F2544] text-[#FFFFFF]"
+                        : "border-[#D4E1F1] bg-[#F3F7FC] text-[#0F2544] hover:border-[#0F2544]"
+                    }`}
+                  >
+                    {tier}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#134E9B]">
+                04 // QUESTION COUNT
+              </p>
+              <div className="mt-2.5 grid grid-cols-3 gap-2">
+                {([15, 30, 75] as const).map((count) => (
+                  <button
+                    key={count}
+                    type="button"
+                    onClick={() => setQuestionCount(count)}
+                    className={`border px-2.5 py-2 font-mono text-xs font-bold transition-colors cursor-pointer ${
+                      questionCount === count
+                        ? "border-[#134E9B] bg-[#134E9B] text-[#FFFFFF]"
+                        : "border-[#D4E1F1] bg-[#F3F7FC] text-[#0F2544] hover:border-[#134E9B]"
+                    }`}
+                  >
+                    {count} Qs
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
 
-        <div className="flex flex-col justify-between rounded-2xl border border-[#E4EEF9] bg-[#F8FBFF] p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#5B6E8C]">
-              Question Count
-            </span>
-            <span className="rounded-lg bg-[#102C63] px-2.5 py-1 text-xs font-extrabold text-white">
-              {questionCount} Questions
-            </span>
+        {/* Right Session Blueprint Output (4 cols) */}
+        <div className="flex flex-col justify-between bg-[#F3F7FC] p-5 sm:p-6 lg:col-span-4">
+          <div>
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#134E9B]">
+              COMPILED SESSION BLUEPRINT
+            </p>
+            <h4 className="mt-1.5 text-lg font-black text-[#0F2544]">
+              {subject} • {difficulty} Tier
+            </h4>
+            <p className="mt-1 text-xs font-medium text-[#0F2544]/80">
+              {questionCount === 75
+                ? "Full-scale 75-question exam length structure with strict CBT section timer."
+                : "Targeted chapter drill compiled from selected syllabus clusters."}
+            </p>
+
+            <div className="mt-5 space-y-2.5 border-y border-[#D4E1F1] py-4 font-mono text-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-[#0F2544]/75">Active Chapters</span>
+                <span className="font-bold text-[#0F2544]">
+                  {selectedChapters.length} Selected
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[#0F2544]/75">Single-Correct MCQs</span>
+                <span className="font-bold text-[#0F2544]">{mcqCount} Qs</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[#0F2544]/75">Numerical Value Qs</span>
+                <span className="font-bold text-[#0F2544]">
+                  {numericalCount} Qs
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[#0F2544]/75">Recommended Timer</span>
+                <span className="inline-flex items-center gap-1 font-bold text-[#134E9B]">
+                  <Clock className="h-3.5 w-3.5" />
+                  {durationMinutes} Mins
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[#0F2544]/75">Marking Scheme</span>
+                <span className="font-bold text-[#0F2544]">+4 / -1 NTA Spec</span>
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              {selectedChapters.slice(0, 4).map((c) => (
+                <span
+                  key={c}
+                  className="border border-[#D4E1F1] bg-[#FFFFFF] px-2 py-1 font-mono text-[10px] font-semibold text-[#0F2544]"
+                >
+                  {c}
+                </span>
+              ))}
+              {selectedChapters.length > 4 && (
+                <span className="border border-[#D4E1F1] bg-[#FFFFFF] px-2 py-1 font-mono text-[10px] font-bold text-[#134E9B]">
+                  +{selectedChapters.length - 4} more
+                </span>
+              )}
+            </div>
           </div>
-          <input
-            type="range"
-            min={10}
-            max={100}
-            step={5}
-            value={questionCount}
-            onChange={(e) => setQuestionCount(Number(e.target.value))}
-            aria-label="Question Count"
-            className="mt-3 h-2 w-full cursor-pointer accent-[#FF6B16]"
-          />
-          <div className="mt-2 flex items-center justify-between text-[11px] font-semibold text-[#5B6E8C]">
-            <span>10 Qs</span>
-            <span>55 Qs</span>
-            <span>100 Qs</span>
+
+          <div className="mt-6 flex flex-col gap-2">
+            <Link
+              href="/dashboard"
+              className="inline-flex w-full items-center justify-center gap-2 bg-[#134E9B] px-4 py-3 text-xs font-bold uppercase tracking-wider text-[#FFFFFF] transition-colors hover:bg-[#0F2544]"
+            >
+              <Cpu className="h-4 w-4" />
+              Open Generator in Dashboard
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+            <p className="font-mono text-[10px] text-[#0F2544]/70">
+              Custom generator unlocks inside enrolled JEE &amp; Engineering series.
+            </p>
           </div>
         </div>
       </div>
-
-      {/* Generated Test Preview Summary Footer */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#102C63] px-4 py-3.5 text-white">
-        <div className="flex flex-wrap items-center gap-4 text-xs">
-          <span className="flex items-center gap-1.5 font-semibold text-[#EAF4FF]">
-            <BookOpen className="h-4 w-4 text-[#FF6B16]" />
-            {selectedChapters.length} Chapters
-          </span>
-          <span className="flex items-center gap-1.5 font-semibold text-[#EAF4FF]">
-            <Target className="h-4 w-4 text-[#FF6B16]" />
-            {difficulty}
-          </span>
-          <span className="flex items-center gap-1.5 font-semibold text-[#EAF4FF]">
-            <Clock className="h-4 w-4 text-[#FF6B16]" />
-            {questionCount} Questions
-          </span>
-        </div>
-        <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#FF6B16] px-3 py-1.5 text-xs font-bold text-white">
-          <BarChart3 className="h-3.5 w-3.5" />
-          CBT Exam &amp; Analytics
-        </span>
-      </div>
-    </div>
-  );
-}
-
-/**
- * Restrained geometric educational illustration for Section 8 Final CTA banner.
- */
-export function JeeClosingIllustration() {
-  return (
-    <div className="mx-auto w-full max-w-[340px] select-none">
-      <svg
-        viewBox="0 0 340 260"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="h-auto w-full"
-        role="img"
-        aria-label="JEE ExamBoost preparation milestone illustration"
-      >
-        <rect x="24" y="24" width="292" height="212" rx="24" fill="#16397A" stroke="#2D57A5" strokeWidth="1.5" />
-        {/* Clean grid lines */}
-        <path d="M56 72H284M56 116H284M56 160H284" stroke="#234C96" strokeWidth="1" />
-        {/* Growth performance bars */}
-        <rect x="64" y="138" width="28" height="58" rx="6" fill="#2A58A8" />
-        <rect x="108" y="114" width="28" height="82" rx="6" fill="#3B7CE0" />
-        <rect x="152" y="92" width="28" height="104" rx="6" fill="#6AA8FF" />
-        <rect x="196" y="64" width="28" height="132" rx="6" fill="#FF6B16" />
-
-        {/* Rank milestone card */}
-        <rect x="236" y="54" width="66" height="64" rx="14" fill="#FFFFFF" />
-        <text x="269" y="82" textAnchor="middle" fill="#102C63" fontSize="16" fontWeight="800">
-          JEE
-        </text>
-        <text x="269" y="100" textAnchor="middle" fill="#FF6B16" fontSize="10" fontWeight="700">
-          READY
-        </text>
-
-        {/* Bottom status strip */}
-        <rect x="64" y="206" width="212" height="12" rx="6" fill="#0D2350" />
-        <rect x="64" y="206" width="146" height="12" rx="6" fill="#FF6B16" />
-      </svg>
     </div>
   );
 }

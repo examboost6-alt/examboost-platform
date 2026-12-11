@@ -1,35 +1,32 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import Script from "next/script";
-import { useRouter } from "next/navigation";
 import {
   ArrowRight,
+  ArrowUpRight,
   BarChart3,
   BookOpen,
   Check,
   CheckCircle2,
   ChevronDown,
+  Clock,
   Cpu,
   FileCheck2,
+  Gauge,
   Layers,
-  Lock,
-  PlayCircle,
   ShieldCheck,
-  SlidersHorizontal,
-  Sparkles,
   Target,
-  X,
 } from "lucide-react";
-import { getSupabaseClient } from "@/lib/supabaseClient";
 import type { CatalogSeriesProduct } from "@/lib/testSeriesCatalog";
-import CheckoutModals, { type CheckoutFlowState } from "../components/CheckoutModals";
 import {
-  AiTestBuilderMockup,
-  JeeClosingIllustration,
-  JeeHeroBooksCapScene,
-  JeeMainPreviewCard,
+  CategoryCheckoutShell,
+  formatINR,
+  useCategoryCatalogCheckout,
+} from "../components/useCategoryCatalogCheckout";
+import {
+  EngineeringCbtSchematicPanel,
+  EngineeringCustomTestConfigurator,
 } from "./components/JeeMarketplaceVisuals";
 
 interface EngineeringClientProps {
@@ -37,134 +34,329 @@ interface EngineeringClientProps {
   initialError?: string | null;
 }
 
-function formatINR(amount: number) {
-  return `₹${amount.toLocaleString("en-IN")}`;
-}
-
-interface PlanComparisonRow {
-  feature: string;
-  premium: string | boolean;
-  elite: string | boolean;
-}
-
-const PLAN_COMPARISON_ROWS: PlanComparisonRow[] = [
-  { feature: "Chapter-wise Tests", premium: true, elite: true },
-  { feature: "Full-Length Mock Tests", premium: true, elite: true },
-  { feature: "AI-Powered Practice", premium: true, elite: true },
+const SUB_ROUTE_PILLS = [
+  { label: "JEE Main", href: "/exams/engineering-entrance/jee" },
   {
-    feature: "Custom Test Creation",
-    premium: "Standard Customization",
-    elite: "Advanced Custom Test Builder",
+    label: "JEE Advanced",
+    href: "/exams/engineering-entrance/jee/jee-advanced",
   },
+  { label: "BITSAT", href: "/exams/engineering-entrance/bitsat" },
+  { label: "VITEEE", href: "/exams/engineering-entrance/viteee" },
+  { label: "SRMJEEE", href: "/exams/engineering-entrance/srmjeee" },
   {
-    feature: "Chapter Selection",
-    premium: "Standard Chapter Sets",
-    elite: "Flexible Multi-Chapter Selection",
-  },
-  {
-    feature: "Difficulty Selection",
-    premium: "Standard Level Presets",
-    elite: "Difficulty-based Customization",
-  },
-  {
-    feature: "Performance Analytics",
-    premium: "Score & Accuracy Breakdown",
-    elite: "Detailed Performance Analytics",
-  },
-  {
-    feature: "Test Validity",
-    premium: "Managed in Student Dashboard",
-    elite: "Managed in Student Dashboard",
+    label: "State Engineering CETs",
+    href: "/exams/engineering-entrance/state-engineering-exams",
   },
 ];
 
-const AI_STEPS = [
+const EXAM_MATRIX_ROWS = [
   {
-    step: "Step 1",
-    title: "Choose your exam.",
-    desc: "Select your purchased JEE Main or JEE Advanced series from the Student Dashboard.",
+    code: "ENG-01",
+    exam: "JEE Main (Paper 1 - B.E./B.Tech)",
+    conductingBody: "NTA CBT Mode",
+    structure: "Physics, Chemistry, Mathematics • Single-Correct MCQs & Numerical Value",
+    marking: "+4 / -1 Standard NTA Rule",
+    focus: "Shift-calibrated PYQ drills, NCERT-to-JEE bridge tests & 180-min full mocks",
+    href: "/exams/engineering-entrance/jee",
   },
   {
-    step: "Step 2",
-    title: "Select chapters or topics.",
-    desc: "Pick Physics, Chemistry, or Mathematics chapters across Class 11th, Class 12th, or Mixed Mode.",
+    code: "ENG-02",
+    exam: "JEE Advanced (Paper 1 & Paper 2)",
+    conductingBody: "IIT JAB CBT Mode",
+    structure: "Multi-Correct, Non-Negative Integer, Numerical Stem & Matrix Match",
+    marking: "Partial Marking & Dynamic Paper Rules",
+    focus: "Multi-concept synthesis, partial-mark risk control & dual-paper endurance",
+    href: "/exams/engineering-entrance/jee/jee-advanced",
   },
   {
-    step: "Step 3",
-    title: "Choose difficulty and test preferences.",
-    desc: "Select Easy, Moderate, Advanced Hard, or Mixed difficulty and set question count from 10 to 100.",
+    code: "ENG-03",
+    exam: "BITSAT",
+    conductingBody: "BITS Pilani CBT",
+    structure: "Physics, Chemistry, Mathematics, English Proficiency & Logical Reasoning",
+    marking: "+3 / -1 High-Velocity Format",
+    focus: "Speed-accuracy pacing across 130 objective questions with rapid recall",
+    href: "/exams/engineering-entrance/bitsat",
   },
   {
-    step: "Step 4",
-    title: "Generate your customized test.",
-    desc: "Compile an instant CBT practice test straight from the verified NCERT question bank.",
+    code: "ENG-04",
+    exam: "VITEEE",
+    conductingBody: "VIT Computer-Based Test",
+    structure: "Mathematics, Physics, Chemistry, Aptitude & English Comprehension",
+    marking: "Zero Negative Marking Objective Pattern",
+    focus: "Complete syllabus coverage and time-per-question optimization",
+    href: "/exams/engineering-entrance/viteee",
   },
   {
-    step: "Step 5",
-    title: "Attempt and review your performance.",
-    desc: "Take your test in an exam-like interface and review detailed accuracy and topic analytics.",
+    code: "ENG-05",
+    exam: "SRMJEEE",
+    conductingBody: "SRMIST CBT Examination",
+    structure: "Physics, Chemistry, Mathematics + Aptitude Section",
+    marking: "Objective Single-Choice Pattern",
+    focus: "Direct formula application and high-frequency Class 11 & 12 chapter drills",
+    href: "/exams/engineering-entrance/srmjeee",
+  },
+  {
+    code: "ENG-06",
+    exam: "State Engineering CETs (MHT-CET, WBJEE, KCET)",
+    conductingBody: "State CET Cells & Boards",
+    structure: "State-Board + NCERT Aligned PCM Objective Papers",
+    marking: "Exam-Specific Category & Negative Rules",
+    focus: "Dedicated state-pattern mock schedules and high-speed calculation practice",
+    href: "/exams/engineering-entrance/state-engineering-exams",
   },
 ];
 
-const BENEFITS = [
+const FALLBACK_PACKAGE_BLUEPRINTS = [
   {
-    title: "AI-Powered Practice",
-    description:
-      "Create targeted JEE practice tests tailored to your chosen chapters, class level, and question count without waiting for scheduled batches.",
-    icon: Cpu,
+    index: "01",
+    track: "JEE MAIN TRACK",
+    title: "JEE Main CBT Test Series Blueprint",
+    positioning:
+      "Structured chapter-wise tests, shift-aligned PYQ drills, custom chapter test builder, and full-length 180-minute NTA-pattern mock examinations.",
+    capabilities: [
+      "Physics, Chemistry & Mathematics Class 11 and Class 12 chapter drills",
+      "Section A Single-Correct MCQs & Section B Numerical Value virtual keypad entry",
+      "On-demand custom practice test configurator in Student Dashboard",
+      "Subject-wise time allocation & negative-marking post-test telemetry",
+    ],
+    href: "/exams/engineering-entrance/jee",
+    ctaLabel: "Inspect JEE Main Hub",
   },
   {
-    title: "Flexible Chapter-wise Tests",
-    description:
-      "Target weak areas in Physics, Chemistry, and Mathematics by selecting specific NCERT chapters or combining Class 11th and 12th topics.",
-    icon: Layers,
+    index: "02",
+    track: "JEE ADVANCED TRACK",
+    title: "JEE Advanced Multi-Format Simulator Blueprint",
+    positioning:
+      "Paper 1 & Paper 2 full-day CBT simulations replicating multi-correct partial marking, paragraph stems, matrix match, and integer-value problems.",
+    capabilities: [
+      "Multi-concept Physics, Chemistry & Mathematics problem sets",
+      "Partial-marking discipline (+4/-2, +3/-1, non-negative integer formats)",
+      "Detailed written step-by-step analytical solutions after submission",
+      "Question-level time-sink & concept-gap error classification",
+    ],
+    href: "/exams/engineering-entrance/jee/jee-advanced",
+    ctaLabel: "Inspect JEE Advanced Hub",
   },
   {
-    title: "Full-Length Mock Exams",
-    description:
-      "Practice under full-length test conditions with real timer discipline and section navigation so exam day feels familiar.",
-    icon: FileCheck2,
-  },
-  {
-    title: "Performance Insights",
-    description:
-      "Track speed, accuracy, subject balance, and chapter readiness inside your dashboard after every completed attempt.",
-    icon: BarChart3,
+    index: "03",
+    track: "SPEED CBT TRACK",
+    title: "BITSAT & Private/State Engineering Track",
+    positioning:
+      "High-speed objective test practice engineered for BITSAT, VITEEE, SRMJEEE, MHT-CET, WBJEE, and KCET examination patterns.",
+    capabilities: [
+      "PCM + English Proficiency & Logical Reasoning practice blocks",
+      "Rapid-solve timer calibration for high-question-volume papers",
+      "Exam-specific marking rules and instant scorecards",
+      "Unified attempt history inside your ExamBoost Student Dashboard",
+    ],
+    href: "/exams/engineering-entrance/bitsat",
+    ctaLabel: "Inspect BITSAT & CET Tracks",
   },
 ];
+
+type WorkbenchSubject = "Physics" | "Chemistry" | "Mathematics";
+
+const SYLLABUS_WORKBENCH: Record<
+  WorkbenchSubject,
+  {
+    code: string;
+    overview: string;
+    class11Clusters: { unit: string; focus: string }[];
+    class12Clusters: { unit: string; focus: string }[];
+    testFormats: { format: string; spec: string }[];
+  }
+> = {
+  Physics: {
+    code: "SPEC // PCM-PHY",
+    overview:
+      "Balances free-body mechanics, conservation laws, field integration, circuit transient analysis, and modern physics numerical precision.",
+    class11Clusters: [
+      {
+        unit: "Kinematics, NLM & Friction",
+        focus: "Constraint motion, relative velocity & pseudo-force frames",
+      },
+      {
+        unit: "Work-Energy, COM & Rotational Dynamics",
+        focus: "Moment of inertia, rolling mechanics & angular momentum",
+      },
+      {
+        unit: "Gravitation, Fluids & SHM/Waves",
+        focus: "Orbital energy, Bernoulli applications & superposition",
+      },
+      {
+        unit: "Thermodynamics & Kinetic Theory",
+        focus: "P-V indicator diagrams, polytropic processes & heat transfer",
+      },
+    ],
+    class12Clusters: [
+      {
+        unit: "Electrostatics & Current Electricity",
+        focus: "Gauss law symmetry, dielectric slabs & Kirchhoff/RC networks",
+      },
+      {
+        unit: "Moving Charges, Magnetism & EMI/AC",
+        focus: "Lorentz trajectories, Faraday flux rules & phasor impedance",
+      },
+      {
+        unit: "Ray Optics & Wave Optics",
+        focus: "Lens-mirror combinations, prism deviation & YDSE path shifts",
+      },
+      {
+        unit: "Modern Physics & Semiconductors",
+        focus: "Photoelectric threshold, Bohr spectra, nuclear Q-value & logic gates",
+      },
+    ],
+    testFormats: [
+      {
+        format: "Chapter Drills",
+        spec: "Focused single-unit sets separating formula fluency from multi-step derivations.",
+      },
+      {
+        format: "PYQ Shifts",
+        spec: "Topic-indexed historical JEE shift questions practiced under strict CBT timer rules.",
+      },
+      {
+        format: "Mixed Concept Tests",
+        spec: "Cross-chapter problems combining Mechanics + Electrostatics or Optics + SHM.",
+      },
+    ],
+  },
+  Chemistry: {
+    code: "SPEC // PCM-CHM",
+    overview:
+      "Combines NCERT line-level inorganic accuracy, stereochemical reaction mechanisms in organic, and integer-focused physical chemistry numericals.",
+    class11Clusters: [
+      {
+        unit: "Mole Concept, Atomic Structure & Periodicity",
+        focus: "Stoichiometry, quantum numbers & periodic trend exceptions",
+      },
+      {
+        unit: "Chemical Bonding & Molecular Structure",
+        focus: "VSEPR geometry, MOT bond order, hybridization & dipole moment",
+      },
+      {
+        unit: "Chemical Thermodynamics & Equilibrium",
+        focus: "Gibbs spontaneity, Kp/Kc shifts, pH buffers & solubility product",
+      },
+      {
+        unit: "General Organic Chemistry & Hydrocarbons",
+        focus: "Electronic effects, aromaticity, conformational isomers & alkenes/alkynes",
+      },
+    ],
+    class12Clusters: [
+      {
+        unit: "Solutions, Electrochemistry & Kinetics",
+        focus: "Colligative properties, Nernst cell potentials & integrated rate laws",
+      },
+      {
+        unit: "d- & f-Block and Coordination Compounds",
+        focus: "CFT splitting, isomerism in complexes, magnetic moment & lanthanoids",
+      },
+      {
+        unit: "Haloalkanes, Alcohols, Carbonyls & Acids",
+        focus: "SN1/SN2/E1/E2 competition, Aldol/Cannizzaro & reagent pathways",
+      },
+      {
+        unit: "Amines, Biomolecules & Practical Analysis",
+        focus: "Basicity order, diazonium coupling, carbohydrates & salt identification",
+      },
+    ],
+    testFormats: [
+      {
+        format: "Chapter Drills",
+        spec: "Separate drills for Physical numericals, Inorganic NCERT statements & Organic reagents.",
+      },
+      {
+        format: "PYQ Shifts",
+        spec: "Recent shift-pattern statement-I/statement-II and integer-answer physical sets.",
+      },
+      {
+        format: "Mixed Concept Tests",
+        spec: "Multi-step organic roadmaps and combined Thermodynamics-Electrochemistry papers.",
+      },
+    ],
+  },
+  Mathematics: {
+    code: "SPEC // PCM-MTH",
+    overview:
+      "Trains algebraic manipulation speed, calculus functional analysis, vector-3D visualization, and time-disciplined question selection.",
+    class11Clusters: [
+      {
+        unit: "Quadratic Equations & Complex Numbers",
+        focus: "Location of roots, De Moivre theorem & locus on Argand plane",
+      },
+      {
+        unit: "Sequences, Series, Permutations & Binomial",
+        focus: "Telescoping sums, combinatorial distribution & binomial coefficients",
+      },
+      {
+        unit: "Straight Lines, Circles & Conic Sections",
+        focus: "Chord of contact, orthogonal circles, parabola, ellipse & hyperbola tangents",
+      },
+      {
+        unit: "Trigonometric Functions & Statistics",
+        focus: "Conditional identities, range bounds & variance/standard deviation",
+      },
+    ],
+    class12Clusters: [
+      {
+        unit: "Matrices, Determinants & Linear Systems",
+        focus: "Adjoint properties, Cayley-Hamilton shortcuts & Cramer consistency",
+      },
+      {
+        unit: "Functions, Limits, Continuity & AOD",
+        focus: "Inverse/periodic mappings, Taylor limits, monotonicity & extrema",
+      },
+      {
+        unit: "Indefinite, Definite Integration & Diff. Eq.",
+        focus: "King's property, Leibniz differentiation, area bounds & linear ODEs",
+      },
+      {
+        unit: "Vectors, 3D Geometry & Probability",
+        focus: "Scalar/vector triple structures, skew lines, planes & Bayes theorem",
+      },
+    ],
+    testFormats: [
+      {
+        format: "Chapter Drills",
+        spec: "Timed 20-to-30 question drills building calculation stamina on lengthy algebra/calculus.",
+      },
+      {
+        format: "PYQ Shifts",
+        spec: "High-difficulty recent shift mathematics blocks calibrated for realistic cutoffs.",
+      },
+      {
+        format: "Mixed Concept Tests",
+        spec: "Integrated Calculus + Coordinate Geometry + Algebra selection tests.",
+      },
+    ],
+  },
+};
 
 const FAQS = [
   {
-    q: "What is included in JEE Main Premium?",
-    a: "JEE Main Premium gives you structured access to chapter-wise tests, full-length mock tests, AI-powered practice, standard test customization, and exam-oriented JEE Main questions directly inside your Student Dashboard.",
+    q: "Is ExamBoost an online test series platform or a video coaching course?",
+    a: "ExamBoost is strictly an online test series and CBT assessment platform. Every Engineering package focuses exclusively on computer-based mock examinations, chapter-wise practice drills, custom test generation, written analytical solutions, and post-test performance telemetry—with zero video lectures or live classes.",
   },
   {
-    q: "What is the difference between Premium and Elite?",
-    a: "Both plans include chapter-wise tests, full-length mock tests, and AI-powered practice. Elite adds advanced custom test creation, flexible multi-chapter selection, difficulty-based customization, and detailed performance analytics.",
+    q: "Does the CBT test interface match NTA JEE Main and JEE Advanced formats?",
+    a: "Yes. Our test engine replicates the official section navigation, timer countdown, single-correct MCQ selectors, virtual numerical value entry, and color-coded question palette states (Answered, Not Answered, Marked for Review, and Not Visited).",
   },
   {
-    q: "What is included in JEE Advanced?",
-    a: "JEE Advanced plans (Premium and Elite) focus on advanced-level questions, chapter-wise advanced tests, full-length examination simulations, AI-powered custom tests, and performance analysis.",
+    q: "How are package prices, test counts, and validity determined?",
+    a: "All live prices, linked test counts, features, and validity periods are fetched directly from the ExamBoost catalog database. Whenever a package is active in the catalog, its exact verified price and details appear on the card and checkout summary without placeholder numbers.",
   },
   {
-    q: "Can I create customized chapter-wise tests?",
-    a: "Yes. Inside the ExamBoost AI Test Generator, you can select Physics, Chemistry, or Mathematics, filter by Class 11th, Class 12th, or Mixed Grade Mode, choose specific chapters, set difficulty, and pick between 10 and 100 questions.",
+    q: "Can I generate custom chapter-wise PCM practice tests?",
+    a: "Yes. Enrolled students can launch the Custom Practice Test Generator inside the Student Dashboard to pick Physics, Chemistry, or Mathematics, filter Class 11 or Class 12 chapters, choose difficulty tier, and compile an instant timed CBT session.",
   },
   {
-    q: "Are full-length mock tests included?",
-    a: "Yes. All four plans (JEE Main Premium, JEE Main Elite, JEE Advanced Premium, and JEE Advanced Elite) include full-length mock exam practice along with chapter-wise tests.",
+    q: "Which engineering entrance exams are supported under this hub?",
+    a: "Our Engineering Entrance hub organizes dedicated online test series tracks for JEE Main, JEE Advanced, BITSAT, VITEEE, SRMJEEE, and major State Engineering CETs (including MHT-CET, WBJEE, and KCET).",
   },
   {
-    q: "How long can I access my test series?",
-    a: "Your purchased package status and access details remain visible inside your Student Dashboard under My Purchases and My Test Series once payment is verified.",
-  },
-  {
-    q: "How do I purchase a test series?",
-    a: "Click Buy Now on your chosen Premium or Elite card. If you are not signed in, you will be redirected to login and brought right back to checkout. Orders are verified server-side through Razorpay before unlocking access.",
-  },
-  {
-    q: "How do I access my purchased tests?",
-    a: "Immediately after Razorpay payment verification succeeds, click Open Dashboard or visit /dashboard to launch full-length mock exams or open the AI Custom Test Generator.",
+    q: "How does checkout and dashboard activation work?",
+    a: "Click Buy Now on any active catalog series. If you are signed out, you are prompted to sign in and returned directly to your selected series. Payments are processed via Razorpay and verified server-side, unlocking immediate access under My Test Series in your Student Dashboard.",
   },
 ];
 
@@ -172,981 +364,593 @@ export default function EngineeringClient({
   initialProducts,
   initialError = null,
 }: EngineeringClientProps) {
-  const router = useRouter();
-  const [products, setProducts] = useState<CatalogSeriesProduct[]>(initialProducts);
-  const [catalogError, setCatalogError] = useState<string | null>(initialError);
-  const [ownedSeriesIds, setOwnedSeriesIds] = useState<number[]>([]);
-  const [hasAllAccess, setHasAllAccess] = useState<boolean>(false);
+  const checkout = useCategoryCatalogCheckout({
+    categorySlug: "engineering",
+    routePath: "/exams/engineering-entrance",
+    accentColor: "#134E9B",
+    initialProducts,
+    initialError,
+  });
+
+  const [activeSubject, setActiveSubject] =
+    useState<WorkbenchSubject>("Physics");
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
-  const [detailProduct, setDetailProduct] = useState<CatalogSeriesProduct | null>(null);
-  const [checkoutState, setCheckoutState] = useState<CheckoutFlowState>({ stage: "idle" });
-  const [userSession, setUserSession] = useState<{
-    userId: string;
-    email: string;
-    name: string;
-    accessToken: string;
-  } | null>(null);
 
-  const loadStudentPurchases = useCallback(async (accessToken: string) => {
-    try {
-      const res = await fetch("/api/student/purchases", {
-        headers: { Authorization: `Bearer ${accessToken}` },
-        cache: "no-store",
-      });
-      if (!res.ok) return;
-      const json = await res.json();
-      if (json.success) {
-        setOwnedSeriesIds(json.ownedSeriesIds || []);
-        setHasAllAccess(Boolean(json.hasAllAccess));
-      }
-    } catch {
-      // Non-blocking ownership sync
-    }
-  }, []);
-
-  // Fallback refresh if initialProducts is empty
-  useEffect(() => {
-    if (initialProducts.length > 0) return;
-    let active = true;
-    (async () => {
-      try {
-        const res = await fetch("/api/test-series", { cache: "no-store" });
-        const json = await res.json();
-        if (!active) return;
-        if (!res.ok || !json.success) {
-          throw new Error(json.error || "Unable to load JEE test series.");
-        }
-        const filtered = (json.products || []).filter((p: CatalogSeriesProduct) =>
-          /jee\s*(main|advanced)/i.test(p.title)
-        );
-        setProducts(filtered);
-        setCatalogError(null);
-      } catch (err: any) {
-        if (active) {
-          setCatalogError(err?.message || "Could not load JEE packages.");
-        }
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, [initialProducts.length]);
-
-  // Sync Supabase auth session
-  useEffect(() => {
-    const supabase = getSupabaseClient();
-    if (!supabase) return;
-
-    const syncSession = async () => {
-      const { data } = await supabase.auth.getSession();
-      const s = data?.session;
-      if (s?.user && s.access_token) {
-        setUserSession({
-          userId: s.user.id,
-          email: s.user.email || "",
-          name:
-            s.user.user_metadata?.full_name ||
-            s.user.user_metadata?.first_name ||
-            "Student",
-          accessToken: s.access_token,
-        });
-        loadStudentPurchases(s.access_token);
-      } else {
-        setUserSession(null);
-        setOwnedSeriesIds([]);
-        setHasAllAccess(false);
-      }
-    };
-
-    syncSession();
-    const { data: sub } = supabase.auth.onAuthStateChange((_evt: unknown, session: any) => {
-      if (session?.user && session?.access_token) {
-        setUserSession({
-          userId: session.user.id,
-          email: session.user.email || "",
-          name:
-            session.user.user_metadata?.full_name ||
-            session.user.user_metadata?.first_name ||
-            "Student",
-          accessToken: session.access_token,
-        });
-        loadStudentPurchases(session.access_token);
-      } else {
-        setUserSession(null);
-        setOwnedSeriesIds([]);
-        setHasAllAccess(false);
-      }
-    });
-
-    return () => sub?.subscription?.unsubscribe();
-  }, [loadStudentPurchases]);
-
-  // Handle ?buy= or ?series= query return after login
-  useEffect(() => {
-    if (typeof window === "undefined" || products.length === 0) return;
-    const params = new URLSearchParams(window.location.search);
-    const buyParam = params.get("buy");
-    const seriesParam = params.get("series");
-
-    if (seriesParam) {
-      const match = products.find((p) => String(p.id) === seriesParam);
-      if (match) setDetailProduct(match);
-    }
-
-    if (buyParam && userSession) {
-      const match = products.find((p) => String(p.id) === buyParam);
-      if (match) {
-        const owned = hasAllAccess || ownedSeriesIds.includes(match.id);
-        setCheckoutState(
-          owned
-            ? { stage: "already_purchased", product: match }
-            : { stage: "summary", product: match, userEmail: userSession.email }
-        );
-        const nextUrl = new URL(window.location.href);
-        nextUrl.searchParams.delete("buy");
-        window.history.replaceState({}, "", nextUrl.toString());
-      }
-    }
-  }, [products, userSession, hasAllAccess, ownedSeriesIds]);
-
-  const jeeMainPremium = useMemo(
-    () => products.find((p) => /^jee\s*main\s*premium$/i.test(p.title.trim())) || null,
-    [products]
-  );
-  const jeeMainElite = useMemo(
-    () => products.find((p) => /^jee\s*main\s*elite$/i.test(p.title.trim())) || null,
-    [products]
-  );
-  const jeeAdvPremium = useMemo(
-    () => products.find((p) => /^jee\s*advanced\s*premium$/i.test(p.title.trim())) || null,
-    [products]
-  );
-  const jeeAdvElite = useMemo(
-    () => products.find((p) => /^jee\s*advanced\s*elite$/i.test(p.title.trim())) || null,
-    [products]
-  );
-
-  const isOwned = (productId: number) => hasAllAccess || ownedSeriesIds.includes(productId);
-
-  const handleBuyNow = async (product: CatalogSeriesProduct | null) => {
-    if (!product) return;
-    if (!Number.isFinite(product.sellingPrice) || product.sellingPrice <= 0) {
-      setCheckoutState({
-        stage: "error",
-        product,
-        code: "INVALID_PRICE",
-        message: "This package does not currently have a valid price configured.",
-      });
-      return;
-    }
-
-    const supabase = getSupabaseClient();
-    if (!supabase) {
-      setCheckoutState({
-        stage: "error",
-        product,
-        code: "AUTH_UNAVAILABLE",
-        message: "Authentication service is unavailable. Please refresh the page.",
-      });
-      return;
-    }
-
-    const { data: sessionRes } = await supabase.auth.getSession();
-    const session = sessionRes?.session;
-
-    if (!session?.user || !session?.access_token) {
-      const redirectTarget = `/exams/engineering-entrance?buy=${product.id}`;
-      router.push(`/login?redirect=${encodeURIComponent(redirectTarget)}`);
-      return;
-    }
-
-    if (isOwned(product.id)) {
-      setCheckoutState({ stage: "already_purchased", product });
-      return;
-    }
-
-    setCheckoutState({
-      stage: "summary",
-      product,
-      userEmail: session.user.email || userSession?.email || "",
-    });
-  };
-
-  const executeRazorpayCheckout = async (product: CatalogSeriesProduct) => {
-    const supabase = getSupabaseClient();
-    if (!supabase) return;
-
-    const { data: sessionRes } = await supabase.auth.getSession();
-    const session = sessionRes?.session;
-    if (!session?.user || !session?.access_token) {
-      router.push(
-        `/login?redirect=${encodeURIComponent(`/exams/engineering-entrance?buy=${product.id}`)}`
-      );
-      return;
-    }
-
-    setCheckoutState({ stage: "creating_order", product });
-
-    try {
-      const orderRes = await fetch("/api/razorpay/create-order", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify({ seriesId: product.id, currency: "INR" }),
-      });
-
-      const orderJson = await orderRes.json();
-
-      if (orderRes.status === 401) {
-        router.push(
-          `/login?redirect=${encodeURIComponent(`/exams/engineering-entrance?buy=${product.id}`)}`
-        );
-        return;
-      }
-
-      if (orderRes.status === 409 || orderJson?.code === "ALREADY_PURCHASED") {
-        await loadStudentPurchases(session.access_token);
-        setCheckoutState({ stage: "already_purchased", product });
-        return;
-      }
-
-      if (!orderRes.ok || !orderJson?.success || !orderJson?.order) {
-        setCheckoutState({
-          stage: "error",
-          product,
-          code: orderJson?.code || "ORDER_CREATION_FAILED",
-          message: orderJson?.error || "Could not create payment order.",
-        });
-        return;
-      }
-
-      const razorpayKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
-      if (!razorpayKey) {
-        setCheckoutState({
-          stage: "error",
-          product,
-          code: "GATEWAY_UNCONFIGURED",
-          message:
-            "Razorpay checkout key (NEXT_PUBLIC_RAZORPAY_KEY_ID) is not configured in this environment.",
-        });
-        return;
-      }
-
-      if (typeof window === "undefined" || !(window as any).Razorpay) {
-        setCheckoutState({
-          stage: "error",
-          product,
-          code: "GATEWAY_SCRIPT_UNAVAILABLE",
-          message:
-            "Razorpay payment script could not load. Please check your connection and disable script blockers.",
-        });
-        return;
-      }
-
-      const authoritativePrice = Number(orderJson.product?.priceInr ?? product.sellingPrice);
-      setCheckoutState({ stage: "gateway_open", product });
-
-      const rzp = new (window as any).Razorpay({
-        key: razorpayKey,
-        amount: orderJson.order.amount,
-        currency: orderJson.order.currency,
-        name: "ExamBoost",
-        description: product.title,
-        order_id: orderJson.order.id,
-        prefill: {
-          name:
-            session.user.user_metadata?.full_name ||
-            session.user.user_metadata?.first_name ||
-            "Student",
-          email: session.user.email || "",
-        },
-        theme: { color: "#FF6B16" },
-        modal: {
-          ondismiss: () => {
-            setCheckoutState({
-              stage: "error",
-              product,
-              code: "PAYMENT_CANCELLED",
-              message:
-                "You closed the checkout popup before finishing the payment. No charge was confirmed.",
-            });
-          },
-        },
-        handler: async (response: any) => {
-          setCheckoutState({ stage: "verifying", product });
-          try {
-            const verifyRes = await fetch("/api/razorpay/verify", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${session.access_token}`,
-              },
-              body: JSON.stringify({
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
-                userId: session.user.id,
-                seriesId: product.id,
-                amount: authoritativePrice,
-              }),
-            });
-
-            const verifyJson = await verifyRes.json();
-
-            if (verifyRes.status === 202 || verifyJson?.pending) {
-              setCheckoutState({
-                stage: "pending",
-                product,
-                message:
-                  verifyJson?.error ||
-                  "Payment is awaiting confirmation from your bank. Access unlocks automatically once confirmed.",
-              });
-              return;
-            }
-
-            if (!verifyRes.ok || !verifyJson?.success) {
-              setCheckoutState({
-                stage: "error",
-                product,
-                code: verifyJson?.code || "VERIFICATION_FAILED",
-                message:
-                  verifyJson?.error ||
-                  "Server-side payment verification failed. Please contact billing@examboost.com with your payment ID.",
-              });
-              return;
-            }
-
-            await loadStudentPurchases(session.access_token);
-            setCheckoutState({
-              stage: "success",
-              product,
-              orderId: response.razorpay_order_id,
-              paymentId: response.razorpay_payment_id,
-              amountPaid: authoritativePrice,
-              alreadyVerified: Boolean(verifyJson.alreadyVerified),
-            });
-          } catch {
-            setCheckoutState({
-              stage: "error",
-              product,
-              code: "NETWORK_ERROR",
-              message:
-                "Network error during payment verification. Check My Purchases in your dashboard before retrying.",
-            });
-          }
-        },
-      });
-
-      rzp.on("payment.failed", (resp: any) => {
-        setCheckoutState({
-          stage: "error",
-          product,
-          code: resp?.error?.code || "PAYMENT_FAILED",
-          message:
-            resp?.error?.description ||
-            "Your payment could not be completed. No amount was confirmed.",
-        });
-      });
-
-      rzp.open();
-    } catch {
-      setCheckoutState({
-        stage: "error",
-        product,
-        code: "NETWORK_ERROR",
-        message: "Network error while initiating checkout. Please try again.",
-      });
-    }
-  };
-
-  const scrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
-
-  const renderPlanCard = ({
-    product,
-    fallbackName,
-    tier,
-    variant,
-    positioning,
-    fallbackFeatures,
-  }: {
-    product: CatalogSeriesProduct | null;
-    fallbackName: string;
-    tier: "Premium" | "Elite";
-    variant: "main-premium" | "main-elite" | "adv-premium" | "adv-elite";
-    positioning: string;
-    fallbackFeatures: string[];
-  }) => {
-    const isDarkNavy = variant === "main-elite";
-    const isRoyalAccent = variant === "adv-elite";
-    const features = product?.features?.length ? product.features : fallbackFeatures;
-    const owned = product ? isOwned(product.id) : false;
-
-    return (
-      <div
-        className={`relative flex h-full flex-col justify-between rounded-3xl p-6 sm:p-7 transition-all duration-200 ${
-          isDarkNavy
-            ? "border border-[#1E448D] bg-[#102C63] text-white shadow-[0_22px_50px_-18px_rgba(16,44,99,0.45)]"
-            : isRoyalAccent
-            ? "border-2 border-[#102C63] bg-[#FFFFFF] text-[#102C63] shadow-[0_22px_50px_-18px_rgba(16,44,99,0.2)]"
-            : "border border-[#CFE2F9] bg-[#FFFFFF] text-[#102C63] shadow-[0_18px_40px_-20px_rgba(16,44,99,0.16)] hover:border-[#8BB6EE]"
-        }`}
-      >
-        <div>
-          {/* Top badge row */}
-          <div className="flex items-center justify-between gap-2">
-            <span
-              className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-wider ${
-                isDarkNavy
-                  ? "bg-[#1C428A] text-[#EAF4FF]"
-                  : isRoyalAccent
-                  ? "bg-[#102C63] text-white"
-                  : "bg-[#EAF4FF] text-[#102C63]"
-              }`}
-            >
-              {tier} Plan
-            </span>
-
-            {owned && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                Enrolled
-              </span>
-            )}
-          </div>
-
-          <h3
-            className={`mt-4 text-xl font-extrabold tracking-tight ${
-              isDarkNavy ? "text-white" : "text-[#102C63]"
-            }`}
-          >
-            {product?.title || fallbackName}
-          </h3>
-
-          <p
-            className={`mt-2 text-sm leading-relaxed ${
-              isDarkNavy ? "text-[#C6DAF7]" : "text-[#4A5E7C]"
-            }`}
-          >
-            {positioning}
-          </p>
-
-          {/* Price Block — Strictly live database sellingPrice with NO fake discount or original price */}
-          <div
-            className={`mt-6 border-y py-4 ${
-              isDarkNavy ? "border-[#1F458E]" : "border-[#EAF4FF]"
-            }`}
-          >
-            {product ? (
-              <div className="flex items-baseline gap-2">
-                <span
-                  className={`text-4xl font-black tracking-tight ${
-                    isDarkNavy ? "text-white" : "text-[#102C63]"
-                  }`}
-                >
-                  {formatINR(product.sellingPrice)}
-                </span>
-                <span
-                  className={`text-xs font-semibold uppercase tracking-wider ${
-                    isDarkNavy ? "text-[#A7C5F0]" : "text-[#5B6E8C]"
-                  }`}
-                >
-                  Launch Price
-                </span>
-              </div>
-            ) : (
-              <p className="text-sm font-bold text-amber-600">
-                Currently unavailable in catalog
-              </p>
-            )}
-          </div>
-
-          {/* Features */}
-          <ul className="mt-5 space-y-3">
-            {features.map((feat) => (
-              <li key={feat} className="flex items-start gap-2.5 text-sm">
-                <span
-                  className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-                    isDarkNavy
-                      ? "bg-[#FF6B16] text-white"
-                      : isRoyalAccent
-                      ? "bg-[#102C63] text-white"
-                      : "bg-[#EAF4FF] text-[#102C63]"
-                  }`}
-                >
-                  <Check className="h-3 w-3 stroke-[3]" />
-                </span>
-                <span className={isDarkNavy ? "text-[#EAF4FF]" : "text-[#293D5E]"}>
-                  {feat}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Actions */}
-        <div className="mt-7 flex flex-col gap-2.5">
-          {owned ? (
-            <Link
-              href="/dashboard?tab=test-series"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3.5 text-sm font-bold text-white transition-colors hover:bg-emerald-700"
-            >
-              Open in Dashboard
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          ) : (
-            <button
-              type="button"
-              disabled={!product}
-              onClick={() => handleBuyNow(product)}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF6B16] px-5 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_-10px_rgba(255,107,22,0.65)] transition-all hover:bg-[#EA5A08] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Buy Now
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          )}
-
-          {product ? (
-            <Link
-              href={`/series/${product.id}`}
-              className={`inline-flex w-full items-center justify-center rounded-xl border px-5 py-2.5 text-sm font-bold transition-colors ${
-                isDarkNavy
-                  ? "border-[#2D57A5] bg-transparent text-[#EAF4FF] hover:bg-[#193B7D]"
-                  : "border-[#CFE2F9] bg-[#F8FBFF] text-[#102C63] hover:bg-[#EAF4FF]"
-              }`}
-            >
-              View Details
-            </Link>
-          ) : (
-            <Link
-              href="/series/mock-eng-1"
-              className={`inline-flex w-full items-center justify-center rounded-xl border px-5 py-2.5 text-sm font-bold transition-colors ${
-                isDarkNavy
-                  ? "border-[#2D57A5] bg-transparent text-[#EAF4FF] hover:bg-[#193B7D]"
-                  : "border-[#CFE2F9] bg-[#F8FBFF] text-[#102C63] hover:bg-[#EAF4FF]"
-              }`}
-            >
-              View Details
-            </Link>
-          )}
-        </div>
-      </div>
-    );
-  };
+  const workbenchData = SYLLABUS_WORKBENCH[activeSubject];
 
   return (
-    <div
-      className="min-h-screen bg-[#FFFFFF] text-[#102C63]"
-      style={{
-        backgroundImage:
-          "linear-gradient(to right, rgba(16,44,99,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(16,44,99,0.035) 1px, transparent 1px)",
-        backgroundSize: "48px 48px",
-      }}
-    >
-      <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
+    <div className="min-h-screen bg-[#FFFFFF] text-[#0F2544]">
+      <CategoryCheckoutShell controller={checkout} />
 
       {/* ================================================================= */}
-      {/* SECTION 1 – ENGINEERING ENTRANCE INTRODUCTION                     */}
+      {/* SECTION 1 — ASYMMETRIC 58% / 42% TECHNICAL BLUEPRINT HERO         */}
       {/* ================================================================= */}
-      <section className="relative overflow-hidden border-b border-[#E4EEF9] bg-gradient-to-b from-[#EAF4FF]/85 via-[#F7FBFF] to-[#FFFFFF] pt-14 pb-16 sm:pt-20 sm:pb-24">
+      <section className="border-b-2 border-[#0F2544] bg-[#F3F7FC] pt-24 pb-16 sm:pt-28 sm:pb-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid items-center gap-12 lg:grid-cols-12">
-            {/* Left Copy & Actions */}
+          <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-10">
+            {/* Left 58% (7 of 12 cols) */}
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#C6DCF7] bg-[#FFFFFF] px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-[0.14em] text-[#102C63] shadow-xs">
-                ENGINEERING ENTRANCE
+              <div className="inline-flex items-center gap-2 border border-[#134E9B] bg-[#FFFFFF] px-3.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#134E9B]">
+                ENGINEERING ENTRANCE • JEE MAIN • JEE ADVANCED • BITSAT
               </div>
 
-              <h1 className="mt-5 text-4xl font-black tracking-tight text-[#102C63] sm:text-5xl lg:text-[3.35rem] lg:leading-[1.1]">
-                Prepare Smarter.{" "}
-                <span className="text-[#FF6B16]">Crack JEE</span> with Confidence.
+              <h1 className="mt-5 text-3xl font-black tracking-tight text-[#0F2544] sm:text-5xl lg:text-[3.25rem] lg:leading-[1.08]">
+                Precision CBT Simulation for{" "}
+                <span className="text-[#134E9B]">Engineering Entrance</span>{" "}
+                Examinations.
               </h1>
 
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#435675] sm:text-lg">
-                Your complete JEE preparation companion with AI-powered practice,
-                chapter-wise tests and full-length mock examinations.
+              <p className="mt-5 max-w-2xl text-base leading-relaxed font-medium text-[#0F2544]/80 sm:text-lg">
+                Dedicated online test series platform engineered for Physics,
+                Chemistry, and Mathematics mastery. Practice NTA-calibrated
+                Single-Correct MCQs, Numerical Value problems, chapter-wise
+                drills, and full-length mock examinations with post-test error
+                telemetry.
               </p>
 
-              {/* Action Buttons */}
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              {/* Primary & Secondary CTAs */}
+              <div className="mt-7 flex flex-wrap items-center gap-3.5">
                 <button
                   type="button"
-                  onClick={() => scrollToSection("jee-main")}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#FF6B16] px-6 py-3.5 text-sm font-bold text-white shadow-[0_12px_28px_-10px_rgba(255,107,22,0.7)] transition-colors hover:bg-[#EA5A08]"
+                  onClick={() => checkout.scrollToSection("catalog")}
+                  className="inline-flex items-center justify-center gap-2 border-2 border-[#134E9B] bg-[#134E9B] px-6 py-3.5 text-sm font-bold text-[#FFFFFF] transition-colors hover:border-[#0F2544] hover:bg-[#0F2544] cursor-pointer"
                 >
-                  Explore JEE Main
+                  Explore Engineering Series
                   <ArrowRight className="h-4 w-4" />
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => scrollToSection("jee-advanced")}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#102C63] bg-[#FFFFFF] px-6 py-3.5 text-sm font-bold text-[#102C63] transition-colors hover:bg-[#EAF4FF]"
+                  onClick={() => checkout.scrollToSection("exam-matrix")}
+                  className="inline-flex items-center justify-center gap-2 border-2 border-[#0F2544] bg-[#FFFFFF] px-6 py-3.5 text-sm font-bold text-[#0F2544] transition-colors hover:border-[#134E9B] hover:text-[#134E9B] cursor-pointer"
                 >
-                  Explore JEE Advanced
+                  Inspect Exam Matrix
                 </button>
-
-                <Link
-                  href="/series/mock-eng-1"
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#BCE0D4] bg-[#ECFDF5] px-5 py-3.5 text-sm font-bold text-[#047857] transition-colors hover:bg-[#D1FAE5]"
-                >
-                  <PlayCircle className="h-4 w-4 shrink-0" />
-                  Try Free JEE Test Series
-                </Link>
               </div>
 
-              {/* Three Compact Trust Points */}
-              <div className="mt-9 grid max-w-xl grid-cols-1 gap-3 sm:grid-cols-3">
-                {[
-                  { icon: Sparkles, label: "AI-Powered Test Series" },
-                  { icon: BookOpen, label: "Chapter-wise Practice" },
-                  { icon: FileCheck2, label: "Full-Length Mock Tests" },
-                ].map(({ icon: Icon, label }) => (
-                  <div
-                    key={label}
-                    className="flex items-center gap-2.5 rounded-xl border border-[#D4E6FA] bg-[#FFFFFF] px-3.5 py-2.5 text-xs font-bold text-[#102C63]"
-                  >
-                    <Icon className="h-4 w-4 shrink-0 text-[#FF6B16]" />
-                    <span>{label}</span>
-                  </div>
-                ))}
+              {/* Technical Spec Strip */}
+              <div className="mt-8 grid grid-cols-1 gap-3 border-t border-[#D4E1F1] pt-6 sm:grid-cols-3">
+                <div className="border border-[#D4E1F1] bg-[#FFFFFF] p-3.5">
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#134E9B]">
+                    INTERFACE MODE
+                  </p>
+                  <p className="mt-1 text-xs font-extrabold text-[#0F2544]">
+                    NTA CBT Palette &amp; Virtual Keypad
+                  </p>
+                </div>
+                <div className="border border-[#D4E1F1] bg-[#FFFFFF] p-3.5">
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#134E9B]">
+                    SYLLABUS ARCHITECTURE
+                  </p>
+                  <p className="mt-1 text-xs font-extrabold text-[#0F2544]">
+                    Class 11 &amp; 12 PCM Chapter Drills
+                  </p>
+                </div>
+                <div className="border border-[#D4E1F1] bg-[#FFFFFF] p-3.5">
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#134E9B]">
+                    TELEMETRY OUTPUT
+                  </p>
+                  <p className="mt-1 text-xs font-extrabold text-[#0F2544]">
+                    Time-Sink &amp; Negative-Mark Control
+                  </p>
+                </div>
+              </div>
+
+              {/* Verified Sub-Route Quick Pills */}
+              <div className="mt-6">
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#0F2544]/70">
+                  VERIFIED EXAMINATION TRACKS:
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {SUB_ROUTE_PILLS.map((pill) => (
+                    <Link
+                      key={pill.href}
+                      href={pill.href}
+                      className="inline-flex items-center gap-1.5 border border-[#D4E1F1] bg-[#FFFFFF] px-3 py-1.5 font-mono text-xs font-bold text-[#0F2544] transition-colors hover:border-[#134E9B] hover:bg-[#134E9B] hover:text-[#FFFFFF]"
+                    >
+                      <span>{pill.label}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </Link>
+                  ))}
+                </div>
               </div>
             </div>
 
-            {/* Right 3D Educational Illustration */}
+            {/* Right 42% (5 of 12 cols) — Interactive CBT Technical Schematic Panel */}
             <div className="lg:col-span-5">
-              <JeeHeroBooksCapScene />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {catalogError && (
-        <div className="mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl border border-amber-300 bg-amber-50 px-5 py-4 text-sm font-medium text-amber-900">
-            Notice loading live pricing data: {catalogError}
-          </div>
-        </div>
-      )}
-
-      {/* ================================================================= */}
-      {/* SECTION 2 – JEE MAIN TEST SERIES                                  */}
-      {/* ================================================================= */}
-      <section id="jee-main" className="scroll-mt-20 py-16 sm:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid items-start gap-10 lg:grid-cols-12">
-            {/* Left Info & Capabilities */}
-            <div className="lg:col-span-5">
-              <span className="inline-block rounded-lg bg-[#EAF4FF] px-3 py-1 text-xs font-extrabold uppercase tracking-[0.14em] text-[#102C63]">
-                JEE MAIN
-              </span>
-              <h2 className="mt-4 text-3xl font-black tracking-tight text-[#102C63] sm:text-4xl">
-                JEE Main Test Series
-              </h2>
-              <p className="mt-3 text-base leading-relaxed text-[#435675]">
-                Prepare for JEE Main with intelligent practice and exam-oriented mock tests.
-              </p>
-
-              <ul className="mt-6 space-y-3">
-                {[
-                  "AI-Powered Test Generation",
-                  "Custom Test Creation",
-                  "Chapter-wise Tests",
-                  "Full-Length Mock Tests",
-                  "Exam-oriented Practice",
-                ].map((cap) => (
-                  <li key={cap} className="flex items-center gap-3 text-sm font-semibold text-[#102C63]">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#EAF4FF] text-[#FF6B16]">
-                      <CheckCircle2 className="h-4 w-4" />
-                    </span>
-                    {cap}
-                  </li>
-                ))}
-              </ul>
-
-              <JeeMainPreviewCard />
-
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                <Link
-                  href="/series/mock-eng-1"
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#BCE0D4] bg-[#ECFDF5] px-4 py-2.5 text-xs font-extrabold text-[#047857] transition-colors hover:bg-[#D1FAE5]"
-                >
-                  <PlayCircle className="h-4 w-4 shrink-0" />
-                  Free JEE Main Test Series
-                </Link>
-                <Link
-                  href="/exams/engineering-entrance/jee"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#D4E6FA] bg-[#FFFFFF] px-4 py-2.5 text-xs font-bold text-[#102C63] transition-colors hover:bg-[#EAF4FF]"
-                >
-                  JEE Overview &amp; Syllabus
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-            </div>
-
-            {/* Right Two Pricing Cards: Premium & Elite */}
-            <div className="grid gap-6 sm:grid-cols-2 lg:col-span-7">
-              {renderPlanCard({
-                product: jeeMainPremium,
-                fallbackName: "JEE Main Premium",
-                tier: "Premium",
-                variant: "main-premium",
-                positioning:
-                  "For students who want structured and affordable JEE Main practice.",
-                fallbackFeatures: [
-                  "Chapter-wise Tests",
-                  "Full-Length Mock Tests",
-                  "AI-Powered Practice",
-                  "Standard Test Customization",
-                  "Exam-oriented Questions",
-                ],
-              })}
-
-              {renderPlanCard({
-                product: jeeMainElite,
-                fallbackName: "JEE Main Elite",
-                tier: "Elite",
-                variant: "main-elite",
-                positioning:
-                  "For students who want more control over their JEE Main preparation.",
-                fallbackFeatures: [
-                  "All Premium Features",
-                  "Advanced Custom Test Creation",
-                  "Flexible Chapter Selection",
-                  "Difficulty-based Test Customization",
-                  "Detailed Performance Analytics",
-                ],
-              })}
+              <EngineeringCbtSchematicPanel />
             </div>
           </div>
         </div>
       </section>
 
       {/* ================================================================= */}
-      {/* SECTION 3 – JEE ADVANCED TEST SERIES (SPLIT EDITORIAL LAYOUT)     */}
+      {/* SECTION 2 — LIVE ENGINEERING TEST SERIES CATALOG (id="catalog")   */}
       {/* ================================================================= */}
       <section
-        id="jee-advanced"
-        className="scroll-mt-20 border-y border-[#DCEBFA] bg-[#EAF4FF]/65 py-16 sm:py-24"
+        id="catalog"
+        className="scroll-mt-20 border-b border-[#D4E1F1] bg-[#FFFFFF] py-16 sm:py-20"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="overflow-hidden rounded-[2rem] border border-[#CFE2F9] bg-[#FFFFFF] shadow-[0_24px_60px_-24px_rgba(16,44,99,0.2)]">
-            <div className="grid lg:grid-cols-12">
-              {/* Deep Navy Editorial Panel */}
-              <div className="flex flex-col justify-between bg-gradient-to-br from-[#102C63] via-[#13367A] to-[#0C214A] p-7 text-white sm:p-10 lg:col-span-5">
-                <div>
-                  <span className="inline-block rounded-lg bg-[#FFFFFF]/12 px-3 py-1 text-xs font-extrabold uppercase tracking-[0.14em] text-[#FFB084]">
-                    JEE ADVANCED
-                  </span>
-                  <h2 className="mt-4 text-3xl font-black tracking-tight text-white sm:text-4xl">
-                    Take Your JEE Preparation to the Next Level.
-                  </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-[#C9DCF8] sm:text-base">
-                    Challenge yourself with advanced-level questions, customizable
-                    practice and full-length examination simulations.
-                  </p>
-
-                  <ul className="mt-7 space-y-3">
-                    {[
-                      "Advanced-level Practice",
-                      "Chapter-wise Tests",
-                      "Full-Length Mock Tests",
-                      "AI-Powered Custom Tests",
-                      "Performance Analysis",
-                    ].map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-center gap-3 text-sm font-semibold text-[#EAF4FF]"
-                      >
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#FF6B16]" />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="mt-8 rounded-2xl border border-[#2C549E] bg-[#0B1E45]/70 p-4">
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#FFB084]">
-                    Built for Multi-Concept Problems
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-[#C9DCF8]">
-                    Select Advanced Hard difficulty in the custom test builder or take
-                    full-length exam simulations inside your Student Dashboard.
-                  </p>
-                  <div className="mt-4 flex flex-wrap items-center gap-2.5">
-                    <Link
-                      href="/series/mock-eng-2"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#10B981] px-3.5 py-2 text-xs font-extrabold text-white transition-colors hover:bg-[#059669]"
-                    >
-                      <PlayCircle className="h-3.5 w-3.5" />
-                      Free JEE Advanced Mock
-                    </Link>
-                    <Link
-                      href="/exams/engineering-entrance/jee/jee-advanced"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#3B68BD] bg-transparent px-3.5 py-2 text-xs font-bold text-[#EAF4FF] transition-colors hover:bg-[#193B7D]"
-                    >
-                      Exam Pattern
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  </div>
-                </div>
-              </div>
-
-              {/* Light-Blue Split Panel with Premium & Elite Cards */}
-              <div className="bg-gradient-to-br from-[#F4F9FF] to-[#EAF4FF]/70 p-6 sm:p-9 lg:col-span-7">
-                <div className="grid h-full gap-6 sm:grid-cols-2">
-                  {renderPlanCard({
-                    product: jeeAdvPremium,
-                    fallbackName: "JEE Advanced Premium",
-                    tier: "Premium",
-                    variant: "adv-premium",
-                    positioning:
-                      "Structured JEE Advanced chapter drills and full-length mock tests.",
-                    fallbackFeatures: [
-                      "Chapter-wise Advanced Tests",
-                      "Full-Length Mock Tests",
-                      "AI-Powered Practice",
-                      "Standard Customization",
-                      "Advanced-level Questions",
-                    ],
-                  })}
-
-                  {renderPlanCard({
-                    product: jeeAdvElite,
-                    fallbackName: "JEE Advanced Elite",
-                    tier: "Elite",
-                    variant: "adv-elite",
-                    positioning:
-                      "Complete chapter control, difficulty customization, and deep analytics.",
-                    fallbackFeatures: [
-                      "All Premium Features",
-                      "Advanced Custom Test Builder",
-                      "Flexible Chapter Selection",
-                      "Difficulty-based Customization",
-                      "Detailed Performance Analytics",
-                    ],
-                  })}
-                </div>
-              </div>
+          <div className="flex flex-col justify-between gap-4 border-b-2 border-[#0F2544] pb-6 md:flex-row md:items-end">
+            <div>
+              <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#134E9B]">
+                SECTION 02 // LIVE SERIES CATALOG
+              </p>
+              <h2 className="mt-2 text-2xl font-black tracking-tight text-[#0F2544] sm:text-4xl">
+                Engineering Entrance Test Series Packages
+              </h2>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ================================================================= */}
-      {/* SECTION 4 – PREMIUM VS ELITE COMPARISON                           */}
-      {/* ================================================================= */}
-      <section id="plan-comparison" className="py-16 sm:py-24">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <span className="inline-block rounded-lg bg-[#EAF4FF] px-3 py-1 text-xs font-extrabold uppercase tracking-[0.14em] text-[#102C63]">
-              PLAN COMPARISON
-            </span>
-            <h2 className="mt-3 text-3xl font-black tracking-tight text-[#102C63] sm:text-4xl">
-              Choose the Right Plan for Your JEE Journey.
-            </h2>
-            <p className="mx-auto mt-3 max-w-2xl text-sm text-[#435675] sm:text-base">
-              Compare Premium and Elite capabilities side by side before selecting your
-              JEE Main or JEE Advanced package.
+            <p className="max-w-md text-xs sm:text-sm font-medium text-[#0F2544]/75">
+              Verified pricing, validity, and linked test schedules synced
+              directly from the ExamBoost catalog with server-verified Razorpay
+              enrollment.
             </p>
           </div>
 
-          {/* Desktop & Tablet Table */}
-          <div className="mt-10 hidden overflow-hidden rounded-3xl border border-[#CFE2F9] bg-[#FFFFFF] shadow-[0_18px_40px_-20px_rgba(16,44,99,0.14)] sm:block">
-            <table className="w-full border-collapse text-left">
+          {checkout.catalogError && (
+            <div className="mt-6 border border-[#0F2544] bg-[#F3F7FC] px-4 py-3 font-mono text-xs font-semibold text-[#0F2544]">
+              Catalog Sync Notice: {checkout.catalogError}
+            </div>
+          )}
+
+          {checkout.products.length > 0 ? (
+            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {checkout.products.map((product, idx) => {
+                const owned = checkout.isOwned(product.id);
+                const indexLabel = String(idx + 1).padStart(2, "0");
+                const hasValidPrice =
+                  Number.isFinite(product.sellingPrice) &&
+                  product.sellingPrice > 0;
+
+                return (
+                  <div
+                    key={product.id}
+                    className="flex h-full flex-col justify-between border-2 border-[#0F2544] bg-[#FFFFFF] p-6 shadow-xs transition-colors hover:border-[#134E9B]"
+                  >
+                    <div>
+                      {/* Top Index & Tier Bar */}
+                      <div className="flex items-center justify-between gap-2 border-b border-[#D4E1F1] pb-3.5">
+                        <div className="flex items-center gap-2.5">
+                          <span className="inline-flex h-7 w-8 items-center justify-center bg-[#0F2544] font-mono text-xs font-bold text-[#FFFFFF]">
+                            {indexLabel}
+                          </span>
+                          <span className="border border-[#D4E1F1] bg-[#F3F7FC] px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#134E9B]">
+                            {product.planTier || product.exam || "ENGINEERING CBT"}
+                          </span>
+                        </div>
+
+                        {owned && (
+                          <span className="inline-flex items-center gap-1 border border-[#134E9B] bg-[#F3F7FC] px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-[#134E9B]">
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            Enrolled
+                          </span>
+                        )}
+                      </div>
+
+                      <h3 className="mt-4 text-xl font-black tracking-tight text-[#0F2544]">
+                        {product.title}
+                      </h3>
+
+                      {product.description && (
+                        <p className="mt-2 text-sm leading-relaxed text-[#0F2544]/75">
+                          {product.description}
+                        </p>
+                      )}
+
+                      {/* Verified Database Price & Meta */}
+                      <div className="mt-5 border-y border-[#D4E1F1] bg-[#F3F7FC] p-4">
+                        {hasValidPrice ? (
+                          <div>
+                            <div className="flex flex-wrap items-baseline gap-2.5">
+                              <span className="font-mono text-3xl font-black text-[#0F2544]">
+                                {formatINR(product.sellingPrice)}
+                              </span>
+                              {product.originalPrice &&
+                                product.originalPrice > product.sellingPrice && (
+                                  <span className="font-mono text-sm font-semibold text-[#0F2544]/50 line-through">
+                                    {formatINR(product.originalPrice)}
+                                  </span>
+                                )}
+                              {product.discountPercent &&
+                                product.discountPercent > 0 && (
+                                  <span className="bg-[#134E9B] px-2 py-0.5 font-mono text-[10px] font-bold text-[#FFFFFF]">
+                                    {product.discountPercent}% OFF
+                                  </span>
+                                )}
+                            </div>
+
+                            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] font-semibold text-[#0F2544]/80">
+                              {product.validity && (
+                                <span>Validity: {product.validity}</span>
+                              )}
+                              {product.totalTests > 0 && (
+                                <span>Linked Tests: {product.totalTests}</span>
+                              )}
+                            </div>
+                          </div>
+                        ) : (
+                          <p className="font-mono text-xs font-bold text-[#0F2544]">
+                            Pricing sync pending in active catalog
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Feature List */}
+                      {product.features && product.features.length > 0 && (
+                        <ul className="mt-5 space-y-2.5">
+                          {product.features.map((feat) => (
+                            <li
+                              key={feat}
+                              className="flex items-start gap-2.5 text-xs sm:text-sm font-medium text-[#0F2544]"
+                            >
+                              <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center bg-[#134E9B] text-[#FFFFFF]">
+                                <Check className="h-3 w-3" />
+                              </span>
+                              <span>{feat}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+
+                    {/* Card Actions */}
+                    <div className="mt-6 flex flex-col gap-2.5 pt-2">
+                      {owned ? (
+                        <Link
+                          href="/dashboard?tab=test-series"
+                          className="inline-flex w-full items-center justify-center gap-2 bg-[#0F2544] px-5 py-3 text-xs font-bold uppercase tracking-wider text-[#FFFFFF] transition-colors hover:bg-[#134E9B]"
+                        >
+                          Open in Dashboard
+                          <ArrowRight className="h-4 w-4" />
+                        </Link>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={!hasValidPrice}
+                          onClick={() => checkout.handleBuyNow(product)}
+                          className="inline-flex w-full items-center justify-center gap-2 bg-[#134E9B] px-5 py-3 text-xs font-bold uppercase tracking-wider text-[#FFFFFF] transition-colors hover:bg-[#0F2544] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                        >
+                          Buy Now
+                          <ArrowRight className="h-4 w-4" />
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => checkout.setDetailProduct(product)}
+                        className="inline-flex w-full items-center justify-center border border-[#0F2544] bg-[#FFFFFF] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#0F2544] transition-colors hover:bg-[#F3F7FC] cursor-pointer"
+                      >
+                        View Details
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="mt-10">
+              <div className="mb-6 border border-[#134E9B] bg-[#F3F7FC] p-4 sm:p-5">
+                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                  <div>
+                    <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#134E9B]">
+                      LIVE CATALOG SYNCHRONIZATION
+                    </p>
+                    <p className="mt-1 text-sm font-medium text-[#0F2544]">
+                      Package pricing and release schedules sync directly from
+                      the live ExamBoost catalog without placeholder prices.
+                      Explore structured Engineering series blueprints below or
+                      open an exam track directly.
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 flex-wrap gap-2">
+                    <Link
+                      href="/exams"
+                      className="inline-flex items-center gap-1.5 border border-[#0F2544] bg-[#FFFFFF] px-4 py-2 text-xs font-bold text-[#0F2544] hover:bg-[#0F2544] hover:text-[#FFFFFF]"
+                    >
+                      Explore All Exams
+                    </Link>
+                    <Link
+                      href="/dashboard"
+                      className="inline-flex items-center gap-1.5 bg-[#134E9B] px-4 py-2 text-xs font-bold text-[#FFFFFF] hover:bg-[#0F2544]"
+                    >
+                      Open Student Dashboard
+                    </Link>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                {FALLBACK_PACKAGE_BLUEPRINTS.map((bp) => (
+                  <div
+                    key={bp.index}
+                    className="flex h-full flex-col justify-between border-2 border-[#0F2544] bg-[#FFFFFF] p-6"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between border-b border-[#D4E1F1] pb-3.5">
+                        <span className="inline-flex h-7 w-8 items-center justify-center bg-[#0F2544] font-mono text-xs font-bold text-[#FFFFFF]">
+                          {bp.index}
+                        </span>
+                        <span className="border border-[#D4E1F1] bg-[#F3F7FC] px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#134E9B]">
+                          {bp.track}
+                        </span>
+                      </div>
+
+                      <h3 className="mt-4 text-xl font-black text-[#0F2544]">
+                        {bp.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-[#0F2544]/75">
+                        {bp.positioning}
+                      </p>
+
+                      <div className="mt-5 border-y border-[#D4E1F1] bg-[#F3F7FC] px-3.5 py-3 font-mono text-[11px] font-semibold text-[#0F2544]">
+                        Pricing &amp; active schedules sync from live ExamBoost
+                        catalog
+                      </div>
+
+                      <ul className="mt-5 space-y-2.5">
+                        {bp.capabilities.map((cap) => (
+                          <li
+                            key={cap}
+                            className="flex items-start gap-2.5 text-xs sm:text-sm font-medium text-[#0F2544]"
+                          >
+                            <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center bg-[#134E9B] text-[#FFFFFF]">
+                              <Check className="h-3 w-3" />
+                            </span>
+                            <span>{cap}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="mt-6 flex flex-col gap-2">
+                      <Link
+                        href={bp.href}
+                        className="inline-flex w-full items-center justify-center gap-2 bg-[#134E9B] px-5 py-3 text-xs font-bold uppercase tracking-wider text-[#FFFFFF] transition-colors hover:bg-[#0F2544]"
+                      >
+                        {bp.ctaLabel}
+                        <ArrowRight className="h-4 w-4" />
+                      </Link>
+                      <Link
+                        href="/dashboard"
+                        className="inline-flex w-full items-center justify-center border border-[#0F2544] bg-[#FFFFFF] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#0F2544] transition-colors hover:bg-[#F3F7FC]"
+                      >
+                        Open Student Dashboard
+                      </Link>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ================================================================= */}
+      {/* SECTION 3 — ENGINEERING EXAMINATION MATRIX (id="exam-matrix")     */}
+      {/* ================================================================= */}
+      <section
+        id="exam-matrix"
+        className="scroll-mt-20 border-b border-[#D4E1F1] bg-[#F3F7FC] py-16 sm:py-20"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-4 border-b-2 border-[#0F2544] pb-6 md:flex-row md:items-end">
+            <div>
+              <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#134E9B]">
+                SECTION 03 // EXAMINATION SPECIFICATION MATRIX
+              </p>
+              <h2 className="mt-2 text-2xl font-black tracking-tight text-[#0F2544] sm:text-4xl">
+                Structured Engineering Entrance Sub-Route Hub
+              </h2>
+            </div>
+            <p className="max-w-md text-xs sm:text-sm font-medium text-[#0F2544]/75">
+              Compare paper modes, marking schemes, and CBT focus across all six
+              dedicated engineering examination tracks.
+            </p>
+          </div>
+
+          {/* Desktop Specification Matrix Table */}
+          <div className="mt-8 overflow-x-auto border-2 border-[#0F2544] bg-[#FFFFFF]">
+            <table className="w-full min-w-[880px] border-collapse text-left">
               <thead>
-                <tr className="border-b border-[#CFE2F9] bg-[#F5FAFF]">
-                  <th className="px-6 py-5 text-xs font-extrabold uppercase tracking-wider text-[#5B6E8C]">
-                    Included Capabilities
-                  </th>
-                  <th className="px-6 py-5 text-base font-extrabold text-[#102C63]">
-                    Premium
-                    <span className="mt-0.5 block text-xs font-semibold text-[#5B6E8C]">
-                      Structured Practice
-                    </span>
-                  </th>
-                  <th className="bg-[#102C63] px-6 py-5 text-base font-extrabold text-white">
-                    Elite
-                    <span className="mt-0.5 block text-xs font-semibold text-[#FFB084]">
-                      Full Customization &amp; Analytics
-                    </span>
-                  </th>
+                <tr className="border-b-2 border-[#0F2544] bg-[#0F2544] font-mono text-[11px] font-bold uppercase tracking-wider text-[#FFFFFF]">
+                  <th className="px-4 py-3.5">Code</th>
+                  <th className="px-4 py-3.5">Examination Track</th>
+                  <th className="px-4 py-3.5">Paper Architecture</th>
+                  <th className="px-4 py-3.5">Marking Protocol</th>
+                  <th className="px-4 py-3.5">Test Series Calibration</th>
+                  <th className="px-4 py-3.5 text-right">Sub-Route</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EAF4FF]">
-                {PLAN_COMPARISON_ROWS.map((row) => (
-                  <tr key={row.feature} className="hover:bg-[#F9FCFF]">
-                    <td className="px-6 py-4 text-sm font-bold text-[#102C63]">
-                      {row.feature}
+              <tbody className="divide-y divide-[#D4E1F1] text-xs sm:text-sm">
+                {EXAM_MATRIX_ROWS.map((row) => (
+                  <tr
+                    key={row.code}
+                    className="transition-colors hover:bg-[#F3F7FC]"
+                  >
+                    <td className="px-4 py-4 font-mono text-xs font-bold text-[#134E9B]">
+                      {row.code}
                     </td>
-                    <td className="px-6 py-4 text-sm text-[#293D5E]">
-                      {row.premium === true ? (
-                        <span className="inline-flex items-center gap-1.5 font-semibold text-[#102C63]">
-                          <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                          Included
-                        </span>
-                      ) : (
-                        row.premium
-                      )}
+                    <td className="px-4 py-4">
+                      <p className="font-extrabold text-[#0F2544]">{row.exam}</p>
+                      <p className="mt-0.5 font-mono text-[11px] text-[#0F2544]/70">
+                        {row.conductingBody}
+                      </p>
                     </td>
-                    <td className="bg-[#F5FAFF]/70 px-6 py-4 text-sm font-semibold text-[#102C63]">
-                      {row.elite === true ? (
-                        <span className="inline-flex items-center gap-1.5 font-bold text-[#102C63]">
-                          <CheckCircle2 className="h-4 w-4 text-[#FF6B16]" />
-                          Included
-                        </span>
-                      ) : (
-                        row.elite
-                      )}
+                    <td className="max-w-[240px] px-4 py-4 text-xs font-medium text-[#0F2544]/85">
+                      {row.structure}
+                    </td>
+                    <td className="px-4 py-4 font-mono text-xs font-bold text-[#0F2544]">
+                      {row.marking}
+                    </td>
+                    <td className="max-w-[250px] px-4 py-4 text-xs font-medium text-[#0F2544]/80">
+                      {row.focus}
+                    </td>
+                    <td className="px-4 py-4 text-right">
+                      <Link
+                        href={row.href}
+                        className="inline-flex items-center gap-1.5 border border-[#134E9B] bg-[#134E9B] px-3 py-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[#FFFFFF] transition-colors hover:border-[#0F2544] hover:bg-[#0F2544]"
+                      >
+                        Open Hub
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </Link>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+        </div>
+      </section>
 
-          {/* Mobile Stacked Comparison Cards (Zero Overflow) */}
-          <div className="mt-8 space-y-4 sm:hidden">
-            {(["Premium", "Elite"] as const).map((tier) => (
+      {/* ================================================================= */}
+      {/* SECTION 4 — INTERACTIVE PCM SYLLABUS & CHAPTER WORKBENCH          */}
+      {/* ================================================================= */}
+      <section className="border-b border-[#D4E1F1] bg-[#FFFFFF] py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-4 border-b-2 border-[#0F2544] pb-6 lg:flex-row lg:items-end">
+            <div>
+              <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#134E9B]">
+                SECTION 04 // PCM SYLLABUS WORKBENCH
+              </p>
+              <h2 className="mt-2 text-2xl font-black tracking-tight text-[#0F2544] sm:text-4xl">
+                Class 11 &amp; Class 12 Chapter Cluster Architecture
+              </h2>
+            </div>
+
+            {/* Discipline Tabs */}
+            <div className="inline-grid grid-cols-3 border-2 border-[#0F2544] bg-[#F3F7FC]">
+              {(["Physics", "Chemistry", "Mathematics"] as const).map((sub) => (
+                <button
+                  key={sub}
+                  type="button"
+                  onClick={() => setActiveSubject(sub)}
+                  className={`border-r last:border-r-0 border-[#0F2544] px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                    activeSubject === sub
+                      ? "bg-[#134E9B] text-[#FFFFFF]"
+                      : "bg-[#F3F7FC] text-[#0F2544] hover:bg-[#FFFFFF]"
+                  }`}
+                >
+                  {sub}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Active Discipline Overview Strip */}
+          <div className="mt-8 border border-[#D4E1F1] bg-[#F3F7FC] p-5">
+            <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+              <div>
+                <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#134E9B]">
+                  {workbenchData.code}
+                </span>
+                <h3 className="mt-1 text-xl font-black text-[#0F2544]">
+                  {activeSubject} Syllabus Coverage &amp; Assessment Modes
+                </h3>
+              </div>
+              <p className="max-w-2xl text-xs sm:text-sm font-medium text-[#0F2544]/80">
+                {workbenchData.overview}
+              </p>
+            </div>
+          </div>
+
+          {/* Class 11 vs Class 12 Clusters */}
+          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <div className="border-2 border-[#0F2544] bg-[#FFFFFF] p-6">
+              <div className="flex items-center justify-between border-b border-[#D4E1F1] pb-3">
+                <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#134E9B]">
+                  FOUNDATION CORE // CLASS 11 CLUSTERS
+                </span>
+                <BookOpen className="h-4 w-4 text-[#0F2544]" />
+              </div>
+              <div className="mt-4 space-y-3">
+                {workbenchData.class11Clusters.map((item, idx) => (
+                  <div
+                    key={item.unit}
+                    className="border border-[#D4E1F1] bg-[#F3F7FC] p-3.5"
+                  >
+                    <div className="flex items-baseline justify-between gap-2">
+                      <p className="text-sm font-extrabold text-[#0F2544]">
+                        {item.unit}
+                      </p>
+                      <span className="font-mono text-[10px] font-bold text-[#134E9B]">
+                        11.{idx + 1}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs font-medium text-[#0F2544]/75">
+                      {item.focus}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="border-2 border-[#0F2544] bg-[#FFFFFF] p-6">
+              <div className="flex items-center justify-between border-b border-[#D4E1F1] pb-3">
+                <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#134E9B]">
+                  ADVANCED CORE // CLASS 12 CLUSTERS
+                </span>
+                <Layers className="h-4 w-4 text-[#0F2544]" />
+              </div>
+              <div className="mt-4 space-y-3">
+                {workbenchData.class12Clusters.map((item, idx) => (
+                  <div
+                    key={item.unit}
+                    className="border border-[#D4E1F1] bg-[#F3F7FC] p-3.5"
+                  >
+                    <div className="flex items-baseline justify-between gap-2">
+                      <p className="text-sm font-extrabold text-[#0F2544]">
+                        {item.unit}
+                      </p>
+                      <span className="font-mono text-[10px] font-bold text-[#134E9B]">
+                        12.{idx + 1}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs font-medium text-[#0F2544]/75">
+                      {item.focus}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* 3 Test Formats Strip */}
+          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+            {workbenchData.testFormats.map((tf, idx) => (
               <div
-                key={tier}
-                className={`rounded-2xl border p-5 ${
-                  tier === "Elite"
-                    ? "border-[#102C63] bg-[#102C63] text-white"
-                    : "border-[#CFE2F9] bg-[#FFFFFF] text-[#102C63]"
-                }`}
+                key={tf.format}
+                className="border border-[#0F2544] bg-[#0F2544] p-5 text-[#FFFFFF]"
               >
-                <h3 className="text-lg font-extrabold">{tier} Plan</h3>
-                <ul className="mt-4 space-y-3">
-                  {PLAN_COMPARISON_ROWS.map((row) => {
-                    const val = tier === "Elite" ? row.elite : row.premium;
-                    return (
-                      <li
-                        key={row.feature}
-                        className={`flex items-start justify-between gap-3 border-b pb-2.5 text-xs last:border-b-0 last:pb-0 ${
-                          tier === "Elite" ? "border-[#234891]" : "border-[#EAF4FF]"
-                        }`}
-                      >
-                        <span
-                          className={`font-semibold ${
-                            tier === "Elite" ? "text-[#BBD3F5]" : "text-[#5B6E8C]"
-                          }`}
-                        >
-                          {row.feature}
-                        </span>
-                        <span className="text-right font-bold">
-                          {val === true ? "Included" : val}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.15em] text-[#D4E1F1]">
+                  FORMAT 0{idx + 1}
+                </p>
+                <h4 className="mt-1.5 text-base font-black text-[#FFFFFF]">
+                  {tf.format}
+                </h4>
+                <p className="mt-2 text-xs leading-relaxed text-[#F3F7FC]/85">
+                  {tf.spec}
+                </p>
               </div>
             ))}
           </div>
@@ -1154,335 +958,308 @@ export default function EngineeringClient({
       </section>
 
       {/* ================================================================= */}
-      {/* SECTION 5 – HOW AI TEST SERIES WORKS                              */}
+      {/* SECTION 5 — CUSTOM PRACTICE TEST CONFIGURATOR PREVIEW             */}
       {/* ================================================================= */}
-      <section
-        id="how-ai-works"
-        className="border-y border-[#E4EEF9] bg-gradient-to-b from-[#F5FAFF] to-[#FFFFFF] py-16 sm:py-24"
-      >
+      <section className="border-b border-[#D4E1F1] bg-[#F3F7FC] py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            <span className="inline-block rounded-lg bg-[#EAF4FF] px-3 py-1 text-xs font-extrabold uppercase tracking-[0.14em] text-[#102C63]">
-              HOW AI TEST SERIES WORKS
-            </span>
-            <h2 className="mt-3 text-3xl font-black tracking-tight text-[#102C63] sm:text-4xl">
-              Your Test. Your Chapters. Your Preparation.
-            </h2>
-            <p className="mt-3 text-base text-[#435675]">
-              Preview how ExamBoost’s live AI Test Generator lets JEE aspirants assemble
-              custom NCERT-aligned Physics, Chemistry, and Mathematics practice sessions.
+          <div className="mb-8 flex flex-col justify-between gap-4 border-b-2 border-[#0F2544] pb-6 md:flex-row md:items-end">
+            <div>
+              <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#134E9B]">
+                SECTION 05 // ON-DEMAND CBT SESSION BUILDER
+              </p>
+              <h2 className="mt-2 text-2xl font-black tracking-tight text-[#0F2544] sm:text-4xl">
+                Custom JEE Practice Test Configurator
+              </h2>
+            </div>
+            <p className="max-w-md text-xs sm:text-sm font-medium text-[#0F2544]/75">
+              Preview how ExamBoost structures targeted chapter drills by
+              combining specific PCM units, difficulty tiers, and question
+              volumes.
             </p>
           </div>
 
-          <div className="mt-10 grid items-start gap-10 lg:grid-cols-12">
-            {/* 5-step sequence */}
-            <div className="space-y-4 lg:col-span-5">
-              {AI_STEPS.map((item, idx) => (
-                <div
-                  key={item.step}
-                  className="flex items-start gap-4 rounded-2xl border border-[#D4E6FA] bg-[#FFFFFF] p-4 shadow-xs"
-                >
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#102C63] text-sm font-black text-white">
-                    {idx + 1}
+          <EngineeringCustomTestConfigurator />
+        </div>
+      </section>
+
+      {/* ================================================================= */}
+      {/* SECTION 6 — POST-TEST TELEMETRY & NEGATIVE-MARKING CONTROL        */}
+      {/* ================================================================= */}
+      <section className="border-b border-[#D4E1F1] bg-[#FFFFFF] py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-4 border-b-2 border-[#0F2544] pb-6 md:flex-row md:items-end">
+            <div>
+              <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#134E9B]">
+                SECTION 06 // POST-TEST DIAGNOSTIC TELEMETRY
+              </p>
+              <h2 className="mt-2 text-2xl font-black tracking-tight text-[#0F2544] sm:text-4xl">
+                Time Allocation &amp; Negative-Marking Control
+              </h2>
+            </div>
+            <p className="max-w-md text-xs sm:text-sm font-medium text-[#0F2544]/75">
+              Every submitted CBT mock breaks down per-subject time expenditure,
+              numerical value precision, and negative-mark leakage so you fix
+              exact score leaks.
+            </p>
+          </div>
+
+          <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
+            {/* Left Telemetry Schematic (7 cols) */}
+            <div className="border-2 border-[#0F2544] bg-[#F3F7FC] p-6 lg:col-span-7">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D4E1F1] pb-4">
+                <div>
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#134E9B]">
+                    SAMPLE CBT TELEMETRY // 180-MINUTE PACING MODEL
+                  </span>
+                  <h3 className="mt-1 text-lg font-black text-[#0F2544]">
+                    Subject Time Budget vs Attempt Efficiency
+                  </h3>
+                </div>
+                <span className="border border-[#0F2544] bg-[#FFFFFF] px-2.5 py-1 font-mono text-[10px] font-bold text-[#0F2544]">
+                  DIAGNOSTIC VIEW
+                </span>
+              </div>
+
+              {/* Solid Segmented 180-Min Bar */}
+              <div className="mt-5">
+                <div className="flex items-center justify-between font-mono text-xs font-bold text-[#0F2544]">
+                  <span>180-MINUTE FULL-LENGTH WINDOW SPLIT</span>
+                  <span>40M CHM • 62M PHY • 78M MTH</span>
+                </div>
+                <div className="mt-2 flex h-7 w-full border border-[#0F2544] bg-[#FFFFFF]">
+                  <div
+                    style={{ width: "22%" }}
+                    className="flex items-center justify-center bg-[#134E9B] font-mono text-[10px] font-bold text-[#FFFFFF]"
+                  >
+                    CHM 22%
+                  </div>
+                  <div
+                    style={{ width: "35%" }}
+                    className="flex items-center justify-center border-x border-[#FFFFFF] bg-[#0F2544] font-mono text-[10px] font-bold text-[#FFFFFF]"
+                  >
+                    PHY 35%
+                  </div>
+                  <div
+                    style={{ width: "43%" }}
+                    className="flex items-center justify-center bg-[#D4E1F1] font-mono text-[10px] font-bold text-[#0F2544]"
+                  >
+                    MTH 43%
+                  </div>
+                </div>
+              </div>
+
+              {/* Subject Breakdown Rows */}
+              <div className="mt-6 space-y-4">
+                {[
+                  {
+                    subject: "Chemistry (High-Speed Anchor)",
+                    targetWindow: "38–45 mins target",
+                    barWidth: "84%",
+                    metric: "High NCERT recall efficiency",
+                  },
+                  {
+                    subject: "Physics (Derivation & Numericals)",
+                    targetWindow: "55–65 mins target",
+                    barWidth: "74%",
+                    metric: "Balanced Section A & Section B accuracy",
+                  },
+                  {
+                    subject: "Mathematics (Time-Sink Guardrail)",
+                    targetWindow: "70–80 mins cap",
+                    barWidth: "66%",
+                    metric: "Flags >4.5 min unyielding calculus attempts",
+                  },
+                ].map((row) => (
+                  <div
+                    key={row.subject}
+                    className="border border-[#D4E1F1] bg-[#FFFFFF] p-4"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs sm:text-sm font-extrabold text-[#0F2544]">
+                        {row.subject}
+                      </span>
+                      <span className="font-mono text-[11px] font-bold text-[#134E9B]">
+                        {row.targetWindow}
+                      </span>
+                    </div>
+                    <div className="mt-2.5 h-2.5 w-full border border-[#D4E1F1] bg-[#F3F7FC]">
+                      <div
+                        style={{ width: row.barWidth }}
+                        className="h-full bg-[#134E9B]"
+                      />
+                    </div>
+                    <p className="mt-2 font-mono text-[11px] text-[#0F2544]/75">
+                      {row.metric}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Right Error Taxonomy & Numerical Section Control (5 cols) */}
+            <div className="flex flex-col justify-between gap-4 lg:col-span-5">
+              <div className="border-2 border-[#0F2544] bg-[#FFFFFF] p-6">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-9 w-9 items-center justify-center bg-[#134E9B] text-[#FFFFFF]">
+                    <Gauge className="h-4 w-4" />
                   </div>
                   <div>
-                    <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#FF6B16]">
-                      {item.step}
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#134E9B]">
+                      NEGATIVE-MARKING AUDIT
                     </p>
-                    <h3 className="text-sm font-extrabold text-[#102C63]">{item.title}</h3>
-                    <p className="mt-1 text-xs leading-relaxed text-[#4A5E7C]">
-                      {item.desc}
-                    </p>
+                    <h3 className="text-base font-black text-[#0F2544]">
+                      Calculation Error vs Concept Gap Tagging
+                    </h3>
                   </div>
                 </div>
-              ))}
-            </div>
 
-            {/* Interactive UI Mockup */}
-            <div className="lg:col-span-7">
-              <AiTestBuilderMockup />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ================================================================= */}
-      {/* SECTION 6 – WHY EXAMBOOST FOR JEE?                                */}
-      {/* ================================================================= */}
-      <section className="py-16 sm:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <span className="inline-block rounded-lg bg-[#EAF4FF] px-3 py-1 text-xs font-extrabold uppercase tracking-[0.14em] text-[#102C63]">
-              WHY EXAMBOOST FOR JEE?
-            </span>
-            <h2 className="mt-3 text-3xl font-black tracking-tight text-[#102C63] sm:text-4xl">
-              Everything You Need to Practice Better.
-            </h2>
-          </div>
-
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {BENEFITS.map(({ title, description, icon: Icon }) => (
-              <div
-                key={title}
-                className="flex flex-col rounded-3xl border border-[#D4E6FA] bg-[#FFFFFF] p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#8BB6EE] hover:shadow-[0_18px_36px_-20px_rgba(16,44,99,0.2)]"
-              >
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF4FF] text-[#102C63]">
-                  <Icon className="h-6 w-6" />
-                </div>
-                <h3 className="mt-5 text-lg font-extrabold text-[#102C63]">{title}</h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#4A5E7C]">
-                  {description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ================================================================= */}
-      {/* SECTION 7 – FAQ                                                   */}
-      {/* ================================================================= */}
-      <section className="border-t border-[#E4EEF9] bg-[#F8FBFF] py-16 sm:py-24">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <span className="inline-block rounded-lg bg-[#EAF4FF] px-3 py-1 text-xs font-extrabold uppercase tracking-[0.14em] text-[#102C63]">
-              SUPPORT &amp; DETAILS
-            </span>
-            <h2 className="mt-3 text-3xl font-black tracking-tight text-[#102C63] sm:text-4xl">
-              Frequently Asked Questions
-            </h2>
-          </div>
-
-          <div className="mt-10 space-y-3">
-            {FAQS.map((item, idx) => {
-              const isOpen = openFaqIdx === idx;
-              return (
-                <div
-                  key={item.q}
-                  className="overflow-hidden rounded-2xl border border-[#D4E6FA] bg-[#FFFFFF]"
-                >
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
-                  >
-                    <span className="text-sm font-extrabold text-[#102C63] sm:text-base">
-                      {item.q}
-                    </span>
-                    <ChevronDown
-                      className={`h-5 w-5 shrink-0 text-[#102C63] transition-transform duration-200 ${
-                        isOpen ? "rotate-180 text-[#FF6B16]" : ""
-                      }`}
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="border-t border-[#EAF4FF] px-5 py-4 text-sm leading-relaxed text-[#435675]">
-                      {item.a}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ================================================================= */}
-      {/* SECTION 8 – FINAL CTA                                             */}
-      {/* ================================================================= */}
-      <section className="py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#102C63] via-[#13387D] to-[#1A4B9F] p-8 text-white shadow-[0_26px_60px_-22px_rgba(16,44,99,0.45)] sm:p-12">
-            <div className="grid items-center gap-8 lg:grid-cols-12">
-              <div className="lg:col-span-7">
-                <h2 className="text-3xl font-black tracking-tight text-white sm:text-4xl">
-                  Your JEE Journey Starts Here.
-                </h2>
-                <p className="mt-3 max-w-xl text-base leading-relaxed text-[#D0E2FA]">
-                  Choose your test series, practice with purpose and prepare for your
-                  next big milestone.
-                </p>
-
-                <div className="mt-7 flex flex-wrap items-center gap-3.5">
-                  <button
-                    type="button"
-                    onClick={() => scrollToSection("jee-main")}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#FF6B16] px-6 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#EA5A08]"
-                  >
-                    Explore JEE Main
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => scrollToSection("jee-advanced")}
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#8AB4F2] bg-[#FFFFFF]/10 px-6 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#FFFFFF]/20"
-                  >
-                    Explore JEE Advanced
-                  </button>
-                </div>
-
-                <div className="mt-6 flex flex-wrap items-center gap-5 text-xs font-semibold text-[#C2D8F7]">
-                  <span className="flex items-center gap-1.5">
-                    <ShieldCheck className="h-4 w-4 text-[#FF6B16]" />
-                    Server-verified Razorpay Checkout
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <Lock className="h-4 w-4 text-[#FF6B16]" />
-                    Instant Student Dashboard Unlock
-                  </span>
-                </div>
-              </div>
-
-              <div className="lg:col-span-5">
-                <JeeClosingIllustration />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ================================================================= */}
-      {/* PRODUCT DETAILS MODAL                                             */}
-      {/* ================================================================= */}
-      {detailProduct && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-[#081529]/70 p-4 backdrop-blur-xs"
-        >
-          <div
-            className="absolute inset-0"
-            onClick={() => setDetailProduct(null)}
-          />
-          <div className="relative z-10 max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-[#CFE2F9] bg-[#FFFFFF] p-6 sm:p-8 shadow-2xl">
-            <button
-              type="button"
-              onClick={() => setDetailProduct(null)}
-              aria-label="Close product details"
-              className="absolute top-4 right-4 flex h-9 w-9 items-center justify-center rounded-full bg-[#F1F6FC] text-[#102C63] hover:bg-[#EAF4FF]"
-            >
-              <X className="h-4 w-4" />
-            </button>
-
-            <span className="inline-block rounded-lg bg-[#EAF4FF] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#102C63]">
-              {detailProduct.examDisplay || detailProduct.exam || "JEE Engineering"} ·{" "}
-              {detailProduct.planTier || "Plan"}
-            </span>
-
-            <h3 className="mt-3 text-2xl font-black text-[#102C63]">
-              {detailProduct.title}
-            </h3>
-
-            {detailProduct.description && (
-              <p className="mt-2 text-sm leading-relaxed text-[#435675]">
-                {detailProduct.description}
-              </p>
-            )}
-
-            <div className="mt-5 flex items-center justify-between rounded-2xl border border-[#D4E6FA] bg-[#F8FBFF] px-5 py-4">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#5B6E8C]">
-                  Package Price
-                </p>
-                <p className="text-3xl font-black text-[#102C63]">
-                  {formatINR(detailProduct.sellingPrice)}
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#5B6E8C]">
-                  Access Mode
-                </p>
-                <p className="text-xs font-bold text-[#102C63]">
-                  AI Custom Builder + Mocks
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-6">
-              <p className="text-xs font-extrabold uppercase tracking-wider text-[#5B6E8C]">
-                Included Features
-              </p>
-              <ul className="mt-3 space-y-2.5">
-                {(detailProduct.features || []).map((feat) => (
-                  <li
-                    key={feat}
-                    className="flex items-start gap-2.5 text-sm font-medium text-[#293D5E]"
-                  >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#FF6B16]" />
-                    <span>{feat}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {detailProduct.tests && detailProduct.tests.length > 0 && (
-              <div className="mt-6">
-                <p className="text-xs font-extrabold uppercase tracking-wider text-[#5B6E8C]">
-                  Linked Mock Tests ({detailProduct.tests.length})
-                </p>
-                <div className="mt-2 max-h-40 space-y-1.5 overflow-y-auto rounded-xl border border-[#EAF4FF] p-3">
-                  {detailProduct.tests.map((t) => (
+                <div className="mt-5 space-y-3">
+                  {[
+                    {
+                      tag: "CALCULATION / SIGN DRIFT",
+                      desc: "Identifies rapid attempts where formula choice was right but factor-of-2, unit conversion, or rounding cost -1.",
+                      icon: Target,
+                    },
+                    {
+                      tag: "CONCEPTUAL PREREQUISITE GAP",
+                      desc: "Maps unattempted or missed problems back to exact Class 11/12 chapters for immediate custom drill regeneration.",
+                      icon: FileCheck2,
+                    },
+                    {
+                      tag: "NUMERICAL SECTION PRECISION",
+                      desc: "Tracks integer & decimal-entry accuracy separately from 4-option MCQs where elimination cannot be used.",
+                      icon: BarChart3,
+                    },
+                  ].map(({ tag, desc, icon: Icon }) => (
                     <div
-                      key={t.id}
-                      className="flex items-center justify-between text-xs font-semibold text-[#102C63]"
+                      key={tag}
+                      className="border border-[#D4E1F1] bg-[#F3F7FC] p-3.5"
                     >
-                      <span>{t.title}</span>
-                      <span className="text-[#5B6E8C]">{t.type}</span>
+                      <div className="flex items-center gap-2">
+                        <Icon className="h-4 w-4 text-[#134E9B]" />
+                        <span className="font-mono text-[11px] font-bold text-[#0F2544]">
+                          {tag}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[#0F2544]/80">
+                        {desc}
+                      </p>
                     </div>
                   ))}
                 </div>
               </div>
-            )}
 
-            <div className="mt-7 flex flex-col gap-2.5 sm:flex-row">
-              {isOwned(detailProduct.id) ? (
-                <Link
-                  href="/dashboard?tab=test-series"
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3.5 text-sm font-bold text-white hover:bg-emerald-700"
-                >
-                  Open in Dashboard
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const target = detailProduct;
-                    setDetailProduct(null);
-                    handleBuyNow(target);
-                  }}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#FF6B16] px-5 py-3.5 text-sm font-bold text-white hover:bg-[#EA5A08]"
-                >
-                  Buy Now · {formatINR(detailProduct.sellingPrice)}
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setDetailProduct(null)}
-                className="inline-flex items-center justify-center rounded-xl border border-[#CFE2F9] px-5 py-3.5 text-sm font-bold text-[#102C63] hover:bg-[#F8FBFF]"
-              >
-                Close
-              </button>
+              <div className="border-2 border-[#0F2544] bg-[#0F2544] p-5 text-[#FFFFFF]">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#D4E1F1]">
+                    WRITTEN ANALYTICAL SOLUTIONS
+                  </span>
+                  <ShieldCheck className="h-4 w-4 text-[#D4E1F1]" />
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-[#F3F7FC]/90">
+                  Every test includes clean step-by-step written derivations,
+                  reaction pathways, and mathematical shortcuts immediately upon
+                  submission inside the test review ledger.
+                </p>
+              </div>
             </div>
           </div>
         </div>
-      )}
+      </section>
 
       {/* ================================================================= */}
-      {/* CHECKOUT MODALS (ORDER SUMMARY -> RAZORPAY -> SERVER VERIFY)      */}
+      {/* SECTION 7 — ENGINEERING FAQ ACCORDION + SOLID #0F2544 ACTION STRIP*/}
       {/* ================================================================= */}
-      <CheckoutModals
-        state={checkoutState}
-        onClose={() => setCheckoutState({ stage: "idle" })}
-        onConfirmPay={(product) => executeRazorpayCheckout(product)}
-        onRetry={(product) => handleBuyNow(product)}
-        onGoToDashboard={() => {
-          setCheckoutState({ stage: "idle" });
-          router.push("/dashboard?tab=purchases");
-        }}
-      />
+      <section className="bg-[#F3F7FC] py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          {/* FAQ Block */}
+          <div className="mx-auto max-w-4xl">
+            <div className="border-b-2 border-[#0F2544] pb-5">
+              <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#134E9B]">
+                SECTION 07 // TECHNICAL SPECIFICATIONS &amp; FAQ
+              </p>
+              <h2 className="mt-2 text-2xl font-black tracking-tight text-[#0F2544] sm:text-4xl">
+                Engineering Entrance Test Series FAQs
+              </h2>
+            </div>
+
+            <div className="mt-8 space-y-3">
+              {FAQS.map((faq, idx) => {
+                const isOpen = openFaqIdx === idx;
+                return (
+                  <div
+                    key={faq.q}
+                    className="border-2 border-[#0F2544] bg-[#FFFFFF]"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left cursor-pointer"
+                    >
+                      <span className="flex items-center gap-3 text-sm sm:text-base font-extrabold text-[#0F2544]">
+                        <span className="font-mono text-xs font-bold text-[#134E9B]">
+                          Q{String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <span>{faq.q}</span>
+                      </span>
+                      <span
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center border border-[#0F2544] transition-transform ${
+                          isOpen
+                            ? "rotate-180 bg-[#134E9B] text-[#FFFFFF]"
+                            : "bg-[#F3F7FC] text-[#0F2544]"
+                        }`}
+                      >
+                        <ChevronDown className="h-4 w-4" />
+                      </span>
+                    </button>
+                    {isOpen && (
+                      <div className="border-t border-[#D4E1F1] bg-[#F3F7FC] px-5 py-4 text-xs sm:text-sm leading-relaxed font-medium text-[#0F2544]/85">
+                        {faq.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Solid #0F2544 Final Action Strip (Inside Section 7) */}
+          <div className="mt-14 border-2 border-[#0F2544] bg-[#0F2544] p-7 sm:p-10 text-[#FFFFFF]">
+            <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
+              <div className="max-w-2xl">
+                <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#D4E1F1]">
+                  READY FOR CBT EXECUTION // EXAMBOOST ENGINEERING
+                </p>
+                <h3 className="mt-2 text-2xl font-black tracking-tight text-[#FFFFFF] sm:text-3xl">
+                  Start Practicing Under Real Engineering CBT Conditions.
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#F3F7FC]/85">
+                  Select an active JEE Main, JEE Advanced, or BITSAT test series
+                  package above, or jump straight into your Student Dashboard to
+                  launch chapter drills and full-length mock simulators.
+                </p>
+              </div>
+
+              <div className="flex shrink-0 flex-wrap items-center gap-3.5">
+                <button
+                  type="button"
+                  onClick={() => checkout.scrollToSection("catalog")}
+                  className="inline-flex items-center justify-center gap-2 border-2 border-[#134E9B] bg-[#134E9B] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-[#FFFFFF] transition-colors hover:border-[#FFFFFF] hover:bg-[#FFFFFF] hover:text-[#0F2544] cursor-pointer"
+                >
+                  Browse Engineering Packages
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+                <Link
+                  href="/dashboard"
+                  className="inline-flex items-center justify-center gap-2 border-2 border-[#D4E1F1] bg-transparent px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-[#FFFFFF] transition-colors hover:bg-[#FFFFFF] hover:text-[#0F2544]"
+                >
+                  Open Student Dashboard
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

@@ -64,7 +64,7 @@ export default function ProductDetailsModal({
 
       <div className="relative z-10 w-full max-w-5xl max-h-[94dvh] sm:max-h-[90vh] bg-white dark:bg-slate-900 rounded-t-[26px] sm:rounded-[26px] border border-[#164A83]/20 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="px-5 sm:px-8 py-5 bg-gradient-to-r from-[#142B50] via-[#164A83] to-[#142B50] text-white flex items-start justify-between gap-4 shrink-0">
+        <div className="px-5 sm:px-8 py-5 bg-[#142B50] text-white flex items-start justify-between gap-4 shrink-0">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <span className="px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[11px] font-extrabold uppercase tracking-wider text-sky-100">

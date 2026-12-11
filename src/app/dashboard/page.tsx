@@ -1,19 +1,21 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import { useTheme } from "next-themes";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import {
-  Home,
-  FileText,
-  Layers,
+  LayoutDashboard,
+  Trophy,
+  ClipboardCheck,
+  BookOpenCheck,
   Sparkles,
-  BarChart3,
-  Bookmark,
-  ShoppingBag,
-  Settings,
+  TrendingUp,
+  BookmarkCheck,
+  CreditCard,
+  SlidersHorizontal,
   Search,
   Bell,
   ChevronDown,
@@ -21,16 +23,19 @@ import {
   GraduationCap,
   Menu,
   X,
-  HelpCircle,
   Headphones,
   LogOut,
   Mail,
   Phone,
   MessageSquare,
   ShieldCheck,
-  BookOpen,
+  Sun,
+  Moon,
+  ArrowUpRight,
+  ExternalLink,
 } from "lucide-react";
 
+import HomeSectionBackdrop from "@/components/HomeSectionBackdrop";
 import { GlassIcon3D } from "./components/GlassIcon3D";
 import OverviewTab from "./components/OverviewTab";
 import TestSeriesTab from "./components/TestSeriesTab";
@@ -38,37 +43,115 @@ import ChapterPracticeTab from "./components/ChapterPracticeTab";
 import AnalyticsTab from "./components/AnalyticsTab";
 import MistakeNotebookTab from "./components/MistakeNotebookTab";
 import PurchasesTab from "./components/PurchasesTab";
+import ProfileSettingsTab, {
+  StudentProfileState,
+} from "./components/ProfileSettingsTab";
 import { EXAM_DATA, ExamData } from "./dashboardData";
+
+type SearchHit = {
+  kind: "Mock Test" | "Test Series" | "Chapter";
+  title: string;
+  subtitle: string;
+  action: () => void;
+};
 
 export default function StudentDashboard() {
   const router = useRouter();
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
 
   // Navigation states
   const [activeNav, setActiveNav] = useState<string>("dashboard");
   const [selectedExamKey, setSelectedExamKey] = useState<string>("JEE Main 2027");
   const [examDropOpen, setExamDropOpen] = useState(false);
+  const [headerExamDropOpen, setHeaderExamDropOpen] = useState(false);
 
-  // Modals
+  // Global search
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchFocused, setSearchFocused] = useState(false);
+  const searchBoxRef = useRef<HTMLDivElement>(null);
+  const headerExamRef = useRef<HTMLDivElement>(null);
+
+  // Modals & Drawers
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
+  const [cleanBackground, setCleanBackground] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
 
   // Student Profile
-  const [student, setStudent] = useState({
+  const [student, setStudent] = useState<StudentProfileState>({
     name: "Aarav Sharma",
     email: "aarav@examboost.in",
     targetExam: "JEE Main 2027",
+    phone: "",
+    state: "Delhi",
+    preparationMode: "Self-Study",
+    defaultLanguage: "English",
+    photoUrl: "/aarav_sharma.jpg",
   });
 
   const availableExams = Object.keys(EXAM_DATA);
   const currentExamData: ExamData =
     EXAM_DATA[selectedExamKey] || EXAM_DATA["JEE Main 2027"];
 
+  useEffect(() => {
+    setMounted(true);
+    try {
+      const savedBg = localStorage.getItem("examboost_clean_bg");
+      if (savedBg === "true") setCleanBackground(true);
+    } catch {}
+  }, []);
+
+  const handleToggleCleanBackground = (clean: boolean) => {
+    setCleanBackground(clean);
+    try {
+      localStorage.setItem("examboost_clean_bg", String(clean));
+    } catch {}
+  };
+
+  // Close popovers on outside click / Escape
+  useEffect(() => {
+    const onPointerDown = (e: MouseEvent | PointerEvent) => {
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (searchBoxRef.current && !searchBoxRef.current.contains(target)) {
+        setSearchFocused(false);
+      }
+      if (headerExamRef.current && !headerExamRef.current.contains(target)) {
+        setHeaderExamDropOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSearchFocused(false);
+        setHeaderExamDropOpen(false);
+        setExamDropOpen(false);
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
+
+  // Lock body scroll when mobile drawer open
+  useEffect(() => {
+    if (mobileOpen) {
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = "";
+      };
+    }
+    document.body.style.overflow = "";
+  }, [mobileOpen]);
+
   // Fetch Supabase session and user details
   useEffect(() => {
-    let mounted = true;
+    let mountedFlag = true;
     (async () => {
       try {
         const supabase = getSupabaseClient();
@@ -82,7 +165,7 @@ export default function StudentDashboard() {
           .eq("id", user.id)
           .maybeSingle();
 
-        if (!mounted) return;
+        if (!mountedFlag) return;
         const adminEmails = [
           "harshbudhauliya892@gmail.com",
           "pokicrazyyz@gmail.com",
@@ -102,6 +185,14 @@ export default function StudentDashboard() {
           setSelectedExamKey(fetchedExam);
         }
 
+        let resolvedPhoto = "/aarav_sharma.jpg";
+        if (profile?.photo_path) {
+          const { data: pubData } = supabase.storage
+            .from("student-photos")
+            .getPublicUrl(profile.photo_path);
+          if (pubData?.publicUrl) resolvedPhoto = pubData.publicUrl;
+        }
+
         setStudent({
           name:
             profile?.full_name ||
@@ -110,11 +201,17 @@ export default function StudentDashboard() {
             "Aarav Sharma",
           email: user.email || "aarav@examboost.in",
           targetExam: fetchedExam,
+          phone: profile?.phone || "",
+          state: profile?.state || "Delhi",
+          preparationMode: profile?.preparation_mode || "Self-Study",
+          defaultLanguage:
+            profile?.default_language === "Hindi" ? "Hindi" : "English",
+          photoUrl: resolvedPhoto,
         });
       } catch (_) {}
     })();
     return () => {
-      mounted = false;
+      mountedFlag = false;
     };
   }, []);
 
@@ -125,7 +222,11 @@ export default function StudentDashboard() {
   };
 
   const handleStartTest = (id?: string) => {
-    const testId = id || currentExamData.nextMock.id || "mock-eng-1-test-5";
+    const testId =
+      id ||
+      currentExamData.nextMock.id ||
+      currentExamData.mockPapers[0]?.id ||
+      "mock-eng-1-test-5";
     router.push(`/test/${testId}/instructions`);
   };
 
@@ -133,38 +234,108 @@ export default function StudentDashboard() {
     setSelectedExamKey(examName);
     setStudent((s) => ({ ...s, targetExam: examName }));
     setExamDropOpen(false);
+    setHeaderExamDropOpen(false);
   };
 
-  // Sidebar navigation items
+  const switchNav = (navId: string) => {
+    setActiveNav(navId);
+    setMobileOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // Global search results across series, mockPapers & chapters
+  const searchResults: SearchHit[] = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    const hits: SearchHit[] = [];
+
+    currentExamData.mockPapers.forEach((paper) => {
+      if (paper.title.toLowerCase().includes(q)) {
+        hits.push({
+          kind: "Mock Test",
+          title: paper.title,
+          subtitle: `${paper.questions} Qs · ${paper.duration} · ${paper.difficulty}`,
+          action: () => {
+            setSearchQuery("");
+            setSearchFocused(false);
+            handleStartTest(paper.id);
+          },
+        });
+      }
+    });
+
+    currentExamData.series.forEach((ser) => {
+      if (
+        ser.title.toLowerCase().includes(q) ||
+        ser.subtitle.toLowerCase().includes(q)
+      ) {
+        hits.push({
+          kind: "Test Series",
+          title: ser.title,
+          subtitle: `${ser.totalTests} Tests · ${ser.progress}% completed`,
+          action: () => {
+            setSearchQuery("");
+            setSearchFocused(false);
+            switchNav("series");
+          },
+        });
+      }
+    });
+
+    Object.entries(currentExamData.chapters).forEach(([subject, list]) => {
+      list.forEach((ch) => {
+        if (
+          ch.name.toLowerCase().includes(q) ||
+          subject.toLowerCase().includes(q)
+        ) {
+          hits.push({
+            kind: "Chapter",
+            title: ch.name,
+            subtitle: `${subject} · ${ch.questionsCount} Questions`,
+            action: () => {
+              setSearchQuery("");
+              setSearchFocused(false);
+              switchNav("chapterwise");
+            },
+          });
+        }
+      });
+    });
+
+    return hits.slice(0, 8);
+  }, [searchQuery, currentExamData]);
+
+  // Sidebar navigation items (all current options preserved with sharper icons)
   const navItems = [
     {
       id: "dashboard",
       label: "Dashboard",
-      icon: Home,
-      fn: () => setActiveNav("dashboard"),
+      icon: LayoutDashboard,
+      fn: () => switchNav("dashboard"),
     },
     {
       id: "series",
       label: "My Test Series",
-      icon: FileText,
-      fn: () => setActiveNav("series"),
+      icon: Trophy,
+      fn: () => switchNav("series"),
     },
     {
       id: "mocks",
       label: "Mock Papers",
-      icon: BookOpen,
-      fn: () => setActiveNav("mocks"),
+      icon: ClipboardCheck,
+      fn: () => switchNav("mocks"),
     },
     {
       id: "chapterwise",
       label: "Chapter Practice",
-      icon: Layers,
-      fn: () => setActiveNav("chapterwise"),
+      icon: BookOpenCheck,
+      fn: () => switchNav("chapterwise"),
     },
     {
       id: "ai",
       label: "AI Paper Generator",
       icon: Sparkles,
+      badge: "AI",
       fn: () =>
         router.push(
           `/series/${currentExamData.series[0]?.id || "mock-eng-1"}/ai-generator`
@@ -173,86 +344,139 @@ export default function StudentDashboard() {
     {
       id: "perf",
       label: "Results & Analysis",
-      icon: BarChart3,
-      fn: () => setActiveNav("perf"),
+      icon: TrendingUp,
+      fn: () => switchNav("perf"),
     },
     {
       id: "bookmarks",
       label: "Bookmarks & Mistakes",
-      icon: Bookmark,
-      fn: () => setActiveNav("bookmarks"),
+      icon: BookmarkCheck,
+      fn: () => switchNav("bookmarks"),
     },
     {
       id: "purchases",
       label: "My Purchases",
-      icon: ShoppingBag,
-      fn: () => setActiveNav("purchases"),
+      icon: CreditCard,
+      fn: () => switchNav("purchases"),
     },
     {
       id: "settings",
       label: "Profile & Settings",
-      icon: Settings,
-      fn: () => setProfileOpen(true),
+      icon: SlidersHorizontal,
+      fn: () => switchNav("settings"),
     },
   ];
 
+  const activeSectionTitle: Record<string, string> = {
+    dashboard: "Overview",
+    series: "My Test Series",
+    mocks: "Mock Papers",
+    chapterwise: "Chapter Practice",
+    perf: "Results & Analysis",
+    bookmarks: "Bookmarks & Mistakes",
+    purchases: "My Purchases",
+    settings: "Profile & Settings",
+  };
+
   return (
-    <div className="min-h-screen w-full bg-[#F4F7FC] text-slate-900 font-sans antialiased flex flex-col lg:flex-row">
+    <div className="min-h-screen w-full bg-[#F7FAFC] dark:bg-[#060D1A] text-[#142B50] dark:text-slate-100 font-sans antialiased flex flex-col lg:flex-row relative overflow-x-clip selection:bg-[#164A83] selection:text-white">
+      {/* Subtle homepage-matched grid + wave backdrop (cleanly softened for dashboard focus; hidden on Profile & Settings or when Plain Background is ON) */}
+      {!cleanBackground && activeNav !== "settings" && (
+        <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-45 dark:opacity-35">
+          <HomeSectionBackdrop variant="a" />
+        </div>
+      )}
+
       {/* ═══════════════════════════════════════════════════════════════════ */}
-      {/*  SIDEBAR                                                           */}
+      {/*  SIDEBAR (Desktop Fixed + Mobile/Tablet Drawer)                    */}
       {/* ═══════════════════════════════════════════════════════════════════ */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-[230px] xl:w-[240px] bg-white border-r border-slate-200 flex flex-col h-[100dvh] transition-transform duration-300 ${
+        className={`fixed inset-y-0 left-0 z-50 w-[275px] sm:w-[290px] lg:w-[248px] xl:w-[260px] bg-white/95 dark:bg-[#081326]/95 backdrop-blur-md border-r border-slate-200/80 dark:border-slate-800/80 flex flex-col h-[100dvh] transition-transform duration-300 shadow-2xl lg:shadow-none ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
-        {/* Logo matching exact reference layout */}
-        <div className="px-5 py-5 flex items-center gap-2.5 border-b border-slate-100 shrink-0">
-          <div className="relative w-8 h-8 shrink-0 overflow-hidden">
-            <Image
-              src="/logo.png"
-              alt="ExamBoost Logo"
-              width={110}
-              height={36}
-              priority
-              className="h-8 w-auto max-w-none object-contain object-left scale-[1.35] origin-left"
-            />
-          </div>
-          <div>
-            <p className="text-[15px] font-extrabold text-[#0D3875] leading-none tracking-tight">
-              ExamBoost
-            </p>
-            <p className="text-[10px] text-slate-400 mt-1 font-medium">
-              Your Exam. Our Mission.
-            </p>
-          </div>
+        {/* Brand Logo Header matching Navbar 1:1 */}
+        <div className="px-5 h-16 md:h-[72px] flex items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800/80 shrink-0">
+          <Link href="/" className="flex items-center group">
+            <div className="w-28 h-7 flex items-center justify-start relative">
+              <Image
+                src="/logo.png"
+                alt="ExamBoost Logo"
+                fill
+                priority
+                sizes="140px"
+                className="object-contain object-left scale-[1.18] origin-left dark:hidden"
+              />
+              <Image
+                src="/white-logo.png"
+                alt="ExamBoost Logo"
+                fill
+                priority
+                sizes="140px"
+                className="object-contain object-left scale-[1.18] origin-left hidden dark:block"
+              />
+            </div>
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Close navigation menu"
+            className="lg:hidden p-2 rounded-[10px] bg-slate-100 dark:bg-slate-800 text-[#142B50] dark:text-slate-200"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
         {/* Nav items */}
-        <nav className="flex-1 overflow-y-auto px-3.5 py-4 space-y-1 no-scrollbar">
-          {navItems.map(({ id, label, icon: Icon, fn }) => {
+        <nav className="flex-1 overflow-y-auto px-3.5 py-4 space-y-1 custom-scrollbar">
+          <div className="px-3 pb-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
+            Student Workspace
+          </div>
+
+          {navItems.map(({ id, label, icon: Icon, badge, fn }) => {
             const active =
               activeNav === id || (id === "series" && activeNav === "mocks");
             return (
               <button
                 key={id}
+                type="button"
                 onClick={() => {
                   fn();
                   setMobileOpen(false);
                 }}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all text-left ${
+                className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-[12px] text-[13px] font-bold transition-all text-left cursor-pointer ${
                   active
-                    ? "bg-[#104E9E] text-white shadow-xs font-semibold"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                    ? "bg-gradient-to-r from-[#142B50] via-[#173B72] to-[#1D4ED8] text-white shadow-[0_10px_24px_-8px_rgba(29,78,216,0.58)]"
+                    : "text-[#142B50]/85 dark:text-slate-300 hover:bg-[#EDF6FD] dark:hover:bg-slate-800/80 hover:text-[#164A83] dark:hover:text-white"
                 }`}
               >
-                <Icon
-                  className={`w-4 h-4 shrink-0 ${
-                    active ? "text-white" : "text-slate-500"
-                  }`}
-                  strokeWidth={active ? 2.2 : 1.8}
-                />
-                <span>{label}</span>
+                <span className="flex items-center gap-3 min-w-0">
+                  <span
+                    className={`w-7 h-7 rounded-[9px] flex items-center justify-center shrink-0 transition-all ${
+                      active
+                        ? "bg-[#FF7014] text-white shadow-[0_0_12px_rgba(255,112,20,0.75)]"
+                        : "bg-slate-100 dark:bg-slate-800 text-[#164A83] dark:text-sky-300"
+                    }`}
+                  >
+                    <Icon
+                      className="w-3.5 h-3.5"
+                      strokeWidth={active ? 2.4 : 2.1}
+                    />
+                  </span>
+                  <span className="truncate">{label}</span>
+                </span>
+                {badge && (
+                  <span
+                    className={`text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-full ${
+                      active
+                        ? "bg-[#FF7014] text-white"
+                        : "bg-[#FFF1E6] dark:bg-[#FF7014]/20 text-[#FF7014]"
+                    }`}
+                  >
+                    {badge}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -260,47 +484,53 @@ export default function StudentDashboard() {
           {isAdmin && (
             <Link
               href="/admin"
-              className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-[12px] font-bold bg-amber-50 border border-amber-200 text-amber-700 hover:bg-amber-100 transition-colors mt-2"
+              className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-[12px] text-[12px] font-bold bg-[#FFF1E6] dark:bg-[#FF7014]/15 border border-[#FF7014]/25 text-[#E8600A] dark:text-orange-300 hover:bg-[#FFE4CE] transition-colors mt-2"
             >
-              <ShieldCheck className="w-4 h-4 text-amber-600 shrink-0" />
+              <ShieldCheck className="w-4 h-4 text-[#FF7014] shrink-0" />
               <span>Admin Console</span>
             </Link>
           )}
-        </nav>
 
-        {/* Bottom Mountain Inspiration Card matching uploaded screenshot exactly */}
-        <div className="p-3.5 shrink-0 mt-auto">
-          <div className="relative rounded-2xl overflow-hidden h-[155px] xl:h-[185px] w-full p-3.5 xl:p-4 flex flex-col justify-start shadow-xs border border-slate-900/10">
-            <Image
-              src="/dashboardbottommountain.png"
-              alt="Snowy mountain peaks"
-              fill
-              priority
-              className="object-cover object-bottom"
-            />
-            {/* Top gradient so white motivation text is 100% crisp against sky */}
-            <div className="absolute inset-0 bg-gradient-to-b from-[#061533]/85 via-[#061533]/35 to-transparent pointer-events-none" />
-
-            <div className="relative z-10">
-              <p className="text-[13px] font-black text-white leading-tight tracking-tight">
-                Stay Consistent
-              </p>
-              <p className="text-[13px] font-black text-white leading-tight tracking-tight">
-                Stay Ahead
-              </p>
-              <div className="w-6 h-[2px] bg-amber-400 rounded-full my-2" />
-              <p className="text-[11px] text-slate-200/95 leading-relaxed font-normal">
-                Small steps every day<br />lead to big results.
-              </p>
+          <div className="pt-3 mt-3 border-t border-slate-200/80 dark:border-slate-800 space-y-1">
+            <div className="px-3 pb-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
+              Quick Links
             </div>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                setSupportOpen(true);
+              }}
+              className="w-full flex items-center gap-3 px-3.5 py-2 rounded-[12px] text-[13px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-[#E5F3FC]/70 dark:hover:bg-slate-800 hover:text-[#142B50] dark:hover:text-white transition-colors"
+            >
+              <Headphones className="w-4 h-4 text-[#164A83] dark:text-sky-300 shrink-0" />
+              <span>Help &amp; Support</span>
+            </button>
+            <Link
+              href="/"
+              className="w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-[12px] text-[13px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-[#E5F3FC]/70 dark:hover:bg-slate-800 hover:text-[#142B50] dark:hover:text-white transition-colors"
+            >
+              <span className="flex items-center gap-3">
+                <ExternalLink className="w-4 h-4 text-[#164A83] dark:text-sky-300 shrink-0" />
+                <span>Main Website</span>
+              </span>
+            </Link>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="w-full flex items-center gap-3 px-3.5 py-2 rounded-[12px] text-[13px] font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors"
+            >
+              <LogOut className="w-4 h-4 shrink-0" />
+              <span>Logout</span>
+            </button>
           </div>
-        </div>
+        </nav>
       </aside>
 
-      {/* Mobile backdrop */}
+      {/* Mobile Drawer Backdrop */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-30 bg-black/50 lg:hidden"
+          className="fixed inset-0 z-40 bg-slate-950/45 backdrop-blur-xs lg:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}
@@ -308,74 +538,302 @@ export default function StudentDashboard() {
       {/* ═══════════════════════════════════════════════════════════════════ */}
       {/*  MAIN CONTENT                                                      */}
       {/* ═══════════════════════════════════════════════════════════════════ */}
-      <div className="flex-1 min-w-0 flex flex-col lg:pl-[230px] xl:pl-[240px]">
-        {/* ── Top Header matching reference ─────────────────────────────── */}
-        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200 px-4 sm:px-6 py-2.5 flex items-center gap-4">
+      <div className="flex-1 min-w-0 flex flex-col lg:pl-[248px] xl:pl-[260px] relative z-10">
+        {/* ── Top Sticky Header (Navbar-Consistent) ──────────────────────── */}
+        <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#060D1A]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 px-3.5 sm:px-6 h-16 md:h-[72px] flex items-center gap-2.5 sm:gap-3.5 shadow-[0_2px_16px_-6px_rgba(20,43,80,0.06)]">
           <button
-            className="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 shrink-0"
+            type="button"
+            className="lg:hidden p-2 rounded-[12px] bg-slate-100/90 dark:bg-slate-800 text-[#142B50] dark:text-white hover:bg-[#E5F3FC] shrink-0"
             onClick={() => setMobileOpen(true)}
+            aria-label="Open menu"
           >
             <Menu className="w-5 h-5" />
           </button>
 
-          {/* Search bar matching reference */}
-          <div className="relative flex-1 max-w-xl">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          {/* Compact Mobile Logo */}
+          <Link href="/" className="lg:hidden shrink-0">
+            <div className="w-20 sm:w-24 h-6 relative">
+              <Image
+                src="/logo.png"
+                alt="ExamBoost"
+                fill
+                sizes="100px"
+                className="object-contain object-left dark:hidden"
+              />
+              <Image
+                src="/white-logo.png"
+                alt="ExamBoost"
+                fill
+                sizes="100px"
+                className="object-contain object-left hidden dark:block"
+              />
+            </div>
+          </Link>
+
+          {/* Working Search Bar */}
+          <div ref={searchBoxRef} className="relative flex-1 max-w-md hidden sm:block">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input
               type="text"
-              placeholder="Search test series, mock papers, chapters..."
-              className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50/80 border border-slate-200 rounded-xl placeholder:text-slate-400 text-slate-800 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition-all"
+              value={searchQuery}
+              onFocus={() => setSearchFocused(true)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setSearchFocused(true);
+              }}
+              placeholder="Search mock papers, series, chapters..."
+              aria-label="Search dashboard content"
+              className="w-full pl-9 pr-8 py-2 text-[13px] bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 rounded-[12px] placeholder:text-slate-400 text-[#142B50] dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:border-[#164A83] dark:focus:border-sky-400 focus:ring-4 focus:ring-[#E5F3FC] dark:focus:ring-slate-800/60 transition-all"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#142B50] dark:hover:text-white"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+
+            {/* Live Search Results Dropdown */}
+            {searchFocused && searchQuery.trim().length > 0 && (
+              <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-slate-900 rounded-[16px] border border-slate-200/90 dark:border-slate-800 shadow-[0_20px_42px_-16px_rgba(20,43,80,0.22)] p-2 z-50 max-h-80 overflow-y-auto">
+                {searchResults.length === 0 ? (
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400 px-3 py-4 text-center">
+                    No matches in {currentExamData.shortName} for &ldquo;{searchQuery}&rdquo;
+                  </p>
+                ) : (
+                  searchResults.map((hit, idx) => (
+                    <button
+                      key={`${hit.kind}-${idx}`}
+                      type="button"
+                      onClick={hit.action}
+                      className="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-[12px] hover:bg-[#E5F3FC]/70 dark:hover:bg-slate-800 text-left transition-colors group"
+                    >
+                      <div className="min-w-0">
+                        <span className="inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#E5F3FC] dark:bg-[#164A83]/30 text-[#164A83] dark:text-sky-300 mb-1">
+                          {hit.kind}
+                        </span>
+                        <p className="text-xs font-bold text-[#142B50] dark:text-white truncate">
+                          {hit.title}
+                        </p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                          {hit.subtitle}
+                        </p>
+                      </div>
+                      <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-[#FF7014] shrink-0" />
+                    </button>
+                  ))
+                )}
+              </div>
+            )}
           </div>
 
-          {/* Right side items matching reference */}
-          <div className="flex items-center gap-3 ml-auto shrink-0">
-            {/* Notification bell with red badge */}
+          {/* Right Header Controls */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5 ml-auto shrink-0">
+            {/* Global Exam Goal Switcher (Desktop & Tablet in Header; Phone has dedicated bar below) */}
+            <div ref={headerExamRef} className="relative hidden sm:block">
+              <button
+                type="button"
+                onClick={() => setHeaderExamDropOpen((v) => !v)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[12px] bg-[#E5F3FC] dark:bg-[#164A83]/30 border border-[#164A83]/15 dark:border-sky-400/20 text-[#142B50] dark:text-sky-200 text-xs font-bold hover:border-[#164A83]/40 transition-colors"
+              >
+                <GraduationCap className="w-3.5 h-3.5 text-[#FF7014] shrink-0" />
+                <span className="truncate max-w-[150px]">{student.targetExam}</span>
+                <ChevronDown className="w-3.5 h-3.5 shrink-0 opacity-70" />
+              </button>
+
+              {headerExamDropOpen && (
+                <div className="absolute right-0 top-full mt-2 z-50 bg-white dark:bg-slate-900 rounded-[16px] shadow-[0_20px_42px_-16px_rgba(20,43,80,0.24)] border border-slate-200/90 dark:border-slate-800 p-1.5 w-60 max-h-80 overflow-y-auto">
+                  <p className="text-[10px] uppercase font-extrabold text-slate-400 px-3 py-1.5 tracking-wider">
+                    Switch Target Exam
+                  </p>
+                  {availableExams.map((ex) => (
+                    <button
+                      key={ex}
+                      type="button"
+                      onClick={() => handleSelectExam(ex)}
+                      className={`w-full text-left px-3 py-2 rounded-[10px] text-xs font-bold transition-colors flex items-center justify-between ${
+                        student.targetExam === ex
+                          ? "bg-[#E5F3FC] dark:bg-[#164A83]/40 text-[#164A83] dark:text-sky-200"
+                          : "text-[#142B50] dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                      }`}
+                    >
+                      <span className="truncate">{ex}</span>
+                      {student.targetExam === ex && (
+                        <span className="w-2 h-2 rounded-full bg-[#FF7014] shrink-0" />
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Theme Toggle matching Homepage Navbar */}
+            {mounted && (
+              <button
+                type="button"
+                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                className="p-2 rounded-[12px] bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 text-[#142B50] dark:text-slate-200 hover:bg-[#E5F3FC] dark:hover:bg-slate-700 transition-colors"
+                aria-label="Toggle Dark Mode"
+              >
+                {theme === "dark" ? (
+                  <Sun className="w-4 h-4" />
+                ) : (
+                  <Moon className="w-4 h-4" />
+                )}
+              </button>
+            )}
+
+            {/* Notification Bell */}
             <button
+              type="button"
               onClick={() => setNotifOpen(true)}
-              className="relative p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors"
-              title="Notifications"
+              className="relative p-2 rounded-[12px] bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 text-[#142B50] dark:text-slate-200 hover:bg-[#E5F3FC] dark:hover:bg-slate-700 transition-colors"
+              aria-label="Notifications"
             >
-              <Bell className="w-5 h-5" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white" />
+              <Bell className="w-4 h-4" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#FF7014] ring-2 ring-white dark:ring-slate-900" />
             </button>
 
-            {/* User profile dropdown pill */}
+            {/* User Profile Pill -> Opens Dedicated Profile & Settings Page */}
             <button
-              onClick={() => setProfileOpen(true)}
-              className="flex items-center gap-2.5 pl-2 pr-1.5 py-1 rounded-full hover:bg-slate-100 transition-colors"
+              type="button"
+              onClick={() => switchNav("settings")}
+              title="Open Profile & Settings"
+              className={`flex items-center gap-2 pl-1.5 pr-2 py-1 rounded-full border transition-colors ${
+                activeNav === "settings"
+                  ? "bg-[#E5F3FC] dark:bg-[#164A83]/40 border-[#164A83]/40"
+                  : "bg-slate-100/80 dark:bg-slate-800/80 border-slate-200/70 dark:border-slate-700 hover:border-[#164A83]/35"
+              }`}
             >
-              <div className="relative w-8 h-8 rounded-full overflow-hidden ring-1 ring-slate-200 shrink-0 bg-slate-100">
+              <div className="relative w-7 h-7 sm:w-8 sm:h-8 rounded-full overflow-hidden ring-1 ring-[#164A83]/20 shrink-0 bg-[#E5F3FC]">
                 <Image
-                  src="/aarav_sharma.jpg"
+                  src={student.photoUrl || "/aarav_sharma.jpg"}
                   alt={student.name}
                   fill
+                  sizes="40px"
                   className="object-cover"
                 />
               </div>
-              <div className="hidden sm:block text-left">
-                <p className="text-xs font-bold text-slate-900 leading-none">
+              <div className="hidden md:block text-left">
+                <p className="text-xs font-extrabold text-[#142B50] dark:text-white leading-none">
                   {student.name}
                 </p>
-                <p className="text-[10px] text-slate-400 mt-0.5">
-                  {student.targetExam}
+                <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">
+                  Profile &amp; Settings
                 </p>
               </div>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden sm:block" />
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden md:block" />
             </button>
           </div>
         </header>
 
-        {/* ── Page body ──────────────────────────────────────────────────── */}
-        <main className="flex-1 p-4 sm:p-5 xl:p-6 2xl:p-8">
-          <div className="max-w-[1440px] mx-auto">
-            {/* Tab Routing */}
+        {/* Mobile Search Bar, Exam Switcher & Quick Page Breadcrumb (<sm phones) */}
+        <div className="sm:hidden px-3.5 pt-3 pb-1 flex flex-col gap-2.5 relative z-20">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E5F3FC] dark:bg-[#164A83]/30 border border-[#164A83]/15 text-[10px] font-extrabold uppercase tracking-wider text-[#164A83] dark:text-sky-300">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#FF7014]" />
+              {activeSectionTitle[activeNav] || "Dashboard"}
+            </div>
+            <div className="flex items-center gap-2">
+              <select
+                aria-label="Select target exam"
+                value={student.targetExam}
+                onChange={(e) => handleSelectExam(e.target.value)}
+                className="bg-[#E5F3FC] dark:bg-[#164A83]/30 border border-[#164A83]/15 dark:border-sky-400/20 rounded-full px-2.5 py-1 text-[10px] font-extrabold text-[#142B50] dark:text-sky-200 outline-none max-w-[135px] truncate"
+              >
+                {availableExams.map((ex) => (
+                  <option key={ex} value={ex} className="bg-white dark:bg-slate-900 text-[#142B50] dark:text-white">
+                    {ex}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() =>
+                  router.push(
+                    `/series/${currentExamData.series[0]?.id || "mock-eng-1"}/ai-generator`
+                  )
+                }
+                className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#FF7014]"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                AI Gen
+              </button>
+            </div>
+          </div>
+
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onFocus={() => setSearchFocused(true)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setSearchFocused(true);
+              }}
+              placeholder={`Search ${currentExamData.shortName} mocks, chapters...`}
+              aria-label="Search dashboard content mobile"
+              className="w-full pl-9 pr-8 py-2.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-[12px] text-[#142B50] dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#164A83]"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+
+            {searchFocused && searchQuery.trim().length > 0 && (
+              <div className="absolute left-0 right-0 top-full mt-1.5 bg-white dark:bg-slate-900 rounded-[14px] border border-slate-200 dark:border-slate-800 shadow-xl p-1.5 z-40 max-h-64 overflow-y-auto">
+                {searchResults.length === 0 ? (
+                  <p className="text-xs text-slate-500 p-3 text-center">
+                    No results found
+                  </p>
+                ) : (
+                  searchResults.map((hit, idx) => (
+                    <button
+                      key={`m-${hit.kind}-${idx}`}
+                      type="button"
+                      onClick={hit.action}
+                      className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-[10px] hover:bg-[#E5F3FC]/70 dark:hover:bg-slate-800 text-left"
+                    >
+                      <div className="min-w-0">
+                        <span className="text-[9px] font-extrabold uppercase text-[#FF7014]">
+                          {hit.kind}
+                        </span>
+                        <p className="text-xs font-bold text-[#142B50] dark:text-white truncate">
+                          {hit.title}
+                        </p>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                    </button>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* ── Page Body ──────────────────────────────────────────────────── */}
+        <div
+          role="region"
+          aria-label="Dashboard workspace"
+          className="flex-1 px-4 sm:px-7 xl:px-9 py-6 sm:py-8 pb-24 lg:pb-10"
+        >
+          <div className="max-w-[1220px] mx-auto">
             {activeNav === "dashboard" && (
               <OverviewTab
                 examData={currentExamData}
                 student={student}
                 onStartTest={handleStartTest}
-                onSelectTab={setActiveNav}
+                onSelectTab={switchNav}
                 onOpenExamDropdown={() => setExamDropOpen((v) => !v)}
                 examDropOpen={examDropOpen}
                 onSelectExam={handleSelectExam}
@@ -415,9 +873,67 @@ export default function StudentDashboard() {
             {activeNav === "purchases" && (
               <PurchasesTab examData={currentExamData} />
             )}
+
+            {activeNav === "settings" && (
+              <ProfileSettingsTab
+                student={student}
+                examData={currentExamData}
+                availableExams={availableExams}
+                cleanBackground={cleanBackground}
+                onToggleCleanBackground={handleToggleCleanBackground}
+                onUpdateStudent={(next) =>
+                  setStudent((prev) => ({ ...prev, ...next }))
+                }
+                onSelectExam={handleSelectExam}
+                onBackToDashboard={() => switchNav("dashboard")}
+                onLogout={handleLogout}
+              />
+            )}
           </div>
-        </main>
+        </div>
       </div>
+
+      {/* ═══════════════════════════════════════════════════════════════════ */}
+      {/*  MOBILE STICKY BOTTOM NAVIGATION (One-Thumb Phone UX)              */}
+      {/* ═══════════════════════════════════════════════════════════════════ */}
+      <nav
+        aria-label="Mobile dashboard navigation"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#081326]/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 px-2 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] shadow-[0_-6px_24px_-10px_rgba(20,43,80,0.12)]"
+      >
+        <div className="grid grid-cols-5 gap-1 max-w-lg mx-auto">
+          {[
+            { id: "dashboard", label: "Home", icon: LayoutDashboard, fn: () => switchNav("dashboard") },
+            { id: "series", label: "Mocks", icon: ClipboardCheck, fn: () => switchNav("series") },
+            { id: "chapterwise", label: "Practice", icon: BookOpenCheck, fn: () => switchNav("chapterwise") },
+            { id: "perf", label: "Results", icon: TrendingUp, fn: () => switchNav("perf") },
+            { id: "more", label: "Menu", icon: Menu, fn: () => setMobileOpen(true) },
+          ].map(({ id, label, icon: Icon, fn }) => {
+            const active =
+              activeNav === id || (id === "series" && activeNav === "mocks");
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={fn}
+                className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-[12px] transition-colors min-h-[46px] ${
+                  active
+                    ? "bg-[#E5F3FC] dark:bg-[#164A83]/35 text-[#142B50] dark:text-white"
+                    : "text-slate-500 dark:text-slate-400 hover:text-[#142B50]"
+                }`}
+              >
+                <Icon
+                  className={`w-4 h-4 ${
+                    active ? "text-[#FF7014]" : "text-current"
+                  }`}
+                />
+                <span className="text-[10px] font-bold leading-none">
+                  {label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
 
       {/* ═══════════════════════════════════════════════════════════════════ */}
       {/*  MODALS                                                            */}
@@ -425,23 +941,25 @@ export default function StudentDashboard() {
 
       {/* Support / Help Desk */}
       {supportOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+          <div className="bg-white dark:bg-slate-900 rounded-[24px] max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-slate-800">
               <div className="flex items-center gap-3">
                 <GlassIcon3D icon={Headphones} variant="blue" size="md" />
                 <div>
-                  <p className="text-sm font-extrabold text-slate-900">
+                  <p className="text-sm font-extrabold text-[#142B50] dark:text-white">
                     ExamBoost Student Desk
                   </p>
-                  <p className="text-xs text-slate-500">
-                    Instant candidate & doubt support
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Instant candidate &amp; doubt support
                   </p>
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setSupportOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-600"
+                aria-label="Close support dialog"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-[#142B50] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -450,46 +968,47 @@ export default function StudentDashboard() {
               href="https://wa.me/918929989312"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-3 p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 transition-colors"
+              className="flex items-center gap-3 p-3.5 rounded-[16px] border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition-colors"
             >
-              <MessageSquare className="w-5 h-5 text-emerald-600 shrink-0" />
+              <MessageSquare className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <div>
-                <p className="text-xs font-bold text-slate-900">
+                <p className="text-xs font-bold text-[#142B50] dark:text-white">
                   WhatsApp Student Desk
                 </p>
-                <p className="text-[11px] text-emerald-700">
-                  Instant doubt & login assistance
+                <p className="text-[11px] text-emerald-700 dark:text-emerald-300">
+                  Instant doubt &amp; login assistance
                 </p>
               </div>
             </a>
             <a
               href="mailto:support@examboost.in"
-              className="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-slate-100 transition-colors"
+              className="flex items-center gap-3 p-3.5 rounded-[16px] border border-[#164A83]/15 dark:border-slate-700 bg-[#F4F9FE] dark:bg-slate-800/80 hover:bg-[#E5F3FC] dark:hover:bg-slate-800 transition-colors"
             >
-              <Mail className="w-5 h-5 text-blue-600 shrink-0" />
+              <Mail className="w-5 h-5 text-[#164A83] dark:text-sky-300 shrink-0" />
               <div>
-                <p className="text-xs font-bold text-slate-900">
+                <p className="text-xs font-bold text-[#142B50] dark:text-white">
                   Email: support@examboost.in
                 </p>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   Response within 2 hours
                 </p>
               </div>
             </a>
-            <div className="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 bg-slate-50">
-              <Phone className="w-5 h-5 text-blue-600 shrink-0" />
+            <div className="flex items-center gap-3 p-3.5 rounded-[16px] border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60">
+              <Phone className="w-5 h-5 text-[#FF7014] shrink-0" />
               <div>
-                <p className="text-xs font-bold text-slate-900">
+                <p className="text-xs font-bold text-[#142B50] dark:text-white">
                   Helpline: +91 89299 89312
                 </p>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   Mon – Sat: 9:00 AM to 8:00 PM
                 </p>
               </div>
             </div>
             <button
+              type="button"
               onClick={() => setSupportOpen(false)}
-              className="w-full py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors"
+              className="w-full py-2.5 rounded-[12px] bg-[#142B50] hover:bg-[#164A83] text-white font-bold text-xs transition-colors"
             >
               Close
             </button>
@@ -499,133 +1018,51 @@ export default function StudentDashboard() {
 
       {/* Notifications */}
       {notifOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+          <div className="bg-white dark:bg-slate-900 rounded-[24px] max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-slate-800">
               <div className="flex items-center gap-2">
-                <Bell className="w-5 h-5 text-blue-600" />
-                <p className="font-extrabold text-sm text-slate-900">
+                <Bell className="w-5 h-5 text-[#FF7014]" />
+                <p className="font-extrabold text-sm text-[#142B50] dark:text-white">
                   Notifications
                 </p>
               </div>
               <button
+                type="button"
                 onClick={() => setNotifOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-600"
+                aria-label="Close notifications"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-[#142B50] dark:hover:text-white"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-3.5 rounded-2xl bg-blue-50 border border-blue-100 text-xs">
-              <p className="font-bold text-slate-900">
-                {student.targetExam} Grand Mock 05 Live
+            <div className="p-3.5 rounded-[16px] bg-[#E5F3FC]/75 dark:bg-[#164A83]/25 border border-[#164A83]/15 dark:border-sky-400/20 text-xs">
+              <p className="font-bold text-[#142B50] dark:text-white">
+                {student.targetExam} Grand Mock Live
               </p>
-              <p className="text-slate-600 mt-1">
-                New CBT mock tests and chapter questions are now active in your
-                portal.
+              <p className="text-slate-600 dark:text-slate-300 mt-1">
+                CBT mock tests and chapter questions are active in your portal.
               </p>
               <span className="text-[11px] text-slate-400 mt-2 block">
-                14 Oct 2026
+                Updated today
               </span>
             </div>
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
-              <p className="font-bold text-slate-900">
-                Score Improvement Alert
+            <div className="p-3.5 rounded-[16px] bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs">
+              <p className="font-bold text-[#142B50] dark:text-white">
+                Accuracy Summary Ready
               </p>
-              <p className="text-slate-600 mt-1">
-                Your accuracy jumped to {currentExamData.stats.accuracy}% in
-                the recent mock test!
+              <p className="text-slate-600 dark:text-slate-300 mt-1">
+                Your accuracy in {currentExamData.shortName} is{" "}
+                {currentExamData.stats.accuracy}%. Review topic breakdown for weak chapters.
               </p>
-              <span className="text-[11px] text-slate-400 mt-2 block">
-                12 Oct 2026
-              </span>
             </div>
             <button
+              type="button"
               onClick={() => setNotifOpen(false)}
-              className="w-full py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors"
+              className="w-full py-2.5 rounded-[12px] bg-[#142B50] hover:bg-[#164A83] text-white font-bold text-xs transition-colors"
             >
               Mark All as Read
             </button>
-          </div>
-        </div>
-      )}
-
-      {/* Profile Modal */}
-      {profileOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <p className="font-extrabold text-sm text-slate-900">
-                Student Profile & Account
-              </p>
-              <button
-                onClick={() => setProfileOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-600"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#1A5EA1] to-[#0C2456] text-white font-black text-lg flex items-center justify-center shadow-md shrink-0">
-                {student.name.charAt(0)}
-              </div>
-              <div>
-                <p className="font-extrabold text-sm text-slate-900">
-                  {student.name}
-                </p>
-                <p className="text-xs text-slate-500">{student.email}</p>
-                <span className="inline-block mt-1 text-[11px] font-bold bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full border border-blue-200">
-                  {student.targetExam} Candidate
-                </span>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              {[
-                {
-                  label: "Subscription Status:",
-                  value: "Active (Full Access)",
-                  col: "text-emerald-600",
-                },
-                {
-                  label: "Validity:",
-                  value: "12 Aug 2026 – 11 Aug 2027",
-                  col: "text-slate-800",
-                },
-                {
-                  label: "CBT Test Engine:",
-                  value: "Official NTA Simulation",
-                  col: "text-slate-800",
-                },
-                {
-                  label: "AIR Prediction:",
-                  value: currentExamData.stats.estimatedAir,
-                  col: "text-blue-600",
-                },
-              ].map(({ label, value, col }) => (
-                <div
-                  key={label}
-                  className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100 text-xs"
-                >
-                  <span className="text-slate-500">{label}</span>
-                  <span className={`font-bold ${col}`}>{value}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="pt-2 flex items-center gap-2">
-              <button
-                onClick={() => setProfileOpen(false)}
-                className="flex-1 py-2.5 rounded-2xl bg-[#1A5EA1] hover:bg-[#144D86] text-white font-bold text-xs transition-colors"
-              >
-                Done
-              </button>
-              <button
-                onClick={handleLogout}
-                className="px-4 py-2.5 rounded-2xl bg-red-50 text-red-600 hover:bg-red-100 font-bold text-xs transition-colors"
-              >
-                Logout
-              </button>
-            </div>
           </div>
         </div>
       )}

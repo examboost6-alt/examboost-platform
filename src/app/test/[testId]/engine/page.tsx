@@ -814,7 +814,7 @@ function UltraModernTestEngine() {
                     </span>
                 </div>
                 <div className="flex items-center justify-between gap-3">
-                    <div className="grid grid-cols-3 sm:flex items-center gap-1 w-full sm:w-auto bg-slate-200/60 p-1 rounded-2xl shadow-inner">
+                    <div className="flex items-center gap-1 overflow-x-auto no-scrollbar w-full sm:w-auto bg-slate-200/60 p-1 rounded-2xl shadow-inner">
                         {subjectsList.map(sub => {
                             const isActive = activeSubject === sub;
                             const subQs = mockQuestions.filter(q => q.subject === sub);
@@ -825,9 +825,9 @@ function UltraModernTestEngine() {
                                 <button
                                     key={sub}
                                     onClick={() => handleSubjectChange(sub)}
-                                    className={`px-1.5 sm:px-3 py-1.5 rounded-xl text-xs transition-all flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer ${
+                                    className={`flex-1 sm:flex-none px-2.5 sm:px-3.5 py-2 sm:py-1.5 rounded-xl text-xs transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0 ${
                                         isActive
-                                            ? 'bg-white text-indigo-950 font-black shadow-xs ring-1 ring-black/5'
+                                            ? 'bg-white text-[#142B50] font-black shadow-xs ring-1 ring-black/5'
                                             : 'text-slate-600 hover:text-slate-900 font-semibold hover:bg-white/50'
                                     }`}
                                 >
@@ -835,8 +835,8 @@ function UltraModernTestEngine() {
                                         <span className="sm:hidden">{mobileName}</span>
                                         <span className="hidden sm:inline">{sub}</span>
                                     </span>
-                                    <span className={`text-[10px] px-1 py-0.5 rounded-md font-bold leading-none shrink-0 ${
-                                        isActive ? 'bg-indigo-50 text-indigo-600' : 'text-slate-400'
+                                    <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-bold leading-none shrink-0 ${
+                                        isActive ? 'bg-[#E5F3FC] text-[#164A83]' : 'text-slate-400'
                                     }`}>
                                         {answeredCount}/{subQs.length}
                                     </span>
@@ -985,14 +985,14 @@ function UltraModernTestEngine() {
                     </div>
 
                     {/* Bottom Floating Navigation Dock */}
-                    <footer className="bg-white border-t border-slate-200/80 px-4 sm:px-6 py-2.5 shrink-0 z-20 shadow-[0_-4px_16px_rgba(0,0,0,0.03)]">
-                        <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
+                    <footer className="bg-white border-t border-slate-200/80 px-3 sm:px-6 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shrink-0 z-20 shadow-[0_-4px_16px_rgba(0,0,0,0.03)]">
+                        <div className="max-w-3xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
                             {/* Left: Clear & Bookmark */}
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-1.5 sm:gap-2">
                                 <button
                                     onClick={handleClearResponse}
                                     disabled={!isCurrentAnswered()}
-                                    className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all ${
+                                    className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
                                         isCurrentAnswered()
                                             ? 'text-slate-600 hover:text-rose-600 hover:bg-rose-50 border border-slate-200'
                                             : 'text-slate-300 border border-transparent cursor-not-allowed opacity-40'
@@ -1004,23 +1004,23 @@ function UltraModernTestEngine() {
 
                                 <button
                                     onClick={handleToggleMarkReview}
-                                    className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-all ${
+                                    className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold border transition-all whitespace-nowrap ${
                                         isCurrentMarked
                                             ? 'bg-purple-50 text-purple-700 border-purple-300 ring-1 ring-purple-300'
                                             : 'bg-white hover:bg-slate-50 text-slate-600 border-slate-200'
                                     }`}
                                 >
                                     <Bookmark className={`w-3.5 h-3.5 ${isCurrentMarked ? 'fill-purple-600 text-purple-600' : 'text-slate-400'}`} />
-                                    <span>{isCurrentMarked ? 'Bookmarked' : 'Bookmark'}</span>
+                                    <span className="hidden min-[400px]:inline">{isCurrentMarked ? 'Bookmarked' : 'Bookmark'}</span>
                                 </button>
                             </div>
 
                             {/* Right: Prev & Next/Submit */}
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-1.5 sm:gap-2">
                                 <button
                                     onClick={goToPrevQuestion}
                                     disabled={currentQuestionIndex === 0}
-                                    className={`flex items-center gap-1 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all ${
+                                    className={`flex items-center justify-center gap-1 px-3 sm:px-4 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-bold border transition-all whitespace-nowrap ${
                                         currentQuestionIndex === 0
                                             ? 'text-slate-300 border-slate-100 cursor-not-allowed opacity-40'
                                             : 'text-slate-700 bg-white hover:bg-slate-50 border-slate-200'
@@ -1041,7 +1041,7 @@ function UltraModernTestEngine() {
                                             }
                                             setIsConfirmModalOpen(true);
                                         }}
-                                        className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white px-5 sm:px-7 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-sm shadow-emerald-500/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
+                                        className="flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white px-4 sm:px-7 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-bold shadow-sm shadow-emerald-500/20 transition-all hover:scale-[1.02] active:scale-[0.98] whitespace-nowrap"
                                     >
                                         <Send className="w-3.5 h-3.5" />
                                         <span>Submit Test</span>
@@ -1049,9 +1049,9 @@ function UltraModernTestEngine() {
                                 ) : (
                                     <button
                                         onClick={handleSaveNext}
-                                        className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white px-4 sm:px-6 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-xs shadow-indigo-200 transition-all hover:scale-[1.02] active:scale-[0.98]"
+                                        className="flex items-center justify-center gap-1.5 bg-[#142B50] hover:bg-[#164A83] text-white px-4 sm:px-6 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-bold shadow-xs transition-all hover:scale-[1.02] active:scale-[0.98] whitespace-nowrap"
                                     >
-                                        <span>Save & Next</span>
+                                        <span>Save &amp; Next</span>
                                         <ChevronRight className="w-4 h-4" />
                                     </button>
                                 )}

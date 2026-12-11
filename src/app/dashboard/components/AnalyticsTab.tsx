@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from "react";
 import {
   BarChart3,
-  TrendingUp,
   Target,
   Zap,
   Award,
@@ -11,8 +10,6 @@ import {
   RotateCcw,
   Clock,
   CheckCircle2,
-  AlertTriangle,
-  ChevronRight,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -43,7 +40,6 @@ interface AnalyticsTabProps {
 
 export default function AnalyticsTab({
   examData,
-  student,
   onStartTest,
 }: AnalyticsTabProps) {
   const router = useRouter();
@@ -58,38 +54,44 @@ export default function AnalyticsTab({
 
   return (
     <div className="space-y-6">
-      {/* Top Header Card */}
-      <div className="bg-gradient-to-r from-[#0C2456] via-[#153D8A] to-[#1A5EA1] rounded-2xl p-6 text-white shadow-md relative overflow-hidden">
-        <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-10 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-white to-transparent pointer-events-none" />
+      {/* Top Header Banner matching Homepage #142B50 -> #164A83 + #FF7014 */}
+      <div className="bg-gradient-to-r from-[#142B50] via-[#163B70] to-[#164A83] rounded-[22px] p-5 sm:p-7 text-white shadow-[0_18px_40px_-18px_rgba(20,43,80,0.45)] relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-[#FF7014]/20 blur-2xl pointer-events-none"
+        />
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <GlassIcon3D icon={BarChart3} variant="amber" size="lg" />
+            <GlassIcon3D icon={BarChart3} variant="orange" size="lg" styleMode="clay" />
             <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-xl font-extrabold text-white">
-                  Performance & Forensic Analytics
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-lg sm:text-xl font-extrabold text-white tracking-tight">
+                  Performance &amp; Forensic Analytics
                 </h2>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-slate-900">
+                <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#FF7014] text-white">
                   {examData.stats.percentile} Percentile
                 </span>
               </div>
-              <p className="text-xs text-blue-100 mt-1">
-                Deep dive into your accuracy, time management, and predicted All
-                India Rank for {examData.shortName}.
+              <p className="text-xs text-sky-100/85 mt-1 max-w-xl">
+                Track your accuracy, time management, and predicted All India Rank for {examData.shortName}.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 bg-white/10 backdrop-blur-md px-4 py-2.5 rounded-xl border border-white/15">
+          <div className="flex items-center gap-4 bg-white/10 backdrop-blur-md px-4 py-2.5 rounded-[14px] border border-white/15 w-full md:w-auto justify-between md:justify-start">
             <div>
-              <p className="text-[10px] text-blue-200">Predicted Rank</p>
-              <p className="text-sm font-black text-amber-300">
+              <p className="text-[10px] text-sky-200 uppercase font-bold">
+                Predicted Rank
+              </p>
+              <p className="text-sm font-black text-[#FF9A52]">
                 {examData.stats.estimatedAir}
               </p>
             </div>
             <div className="w-px h-8 bg-white/20" />
             <div>
-              <p className="text-[10px] text-blue-200">Accuracy</p>
+              <p className="text-[10px] text-sky-200 uppercase font-bold">
+                Accuracy
+              </p>
               <p className="text-sm font-black text-white">
                 {examData.stats.accuracy}%
               </p>
@@ -99,64 +101,72 @@ export default function AnalyticsTab({
       </div>
 
       {/* 4 Analytics Metrics */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="bg-white dark:bg-slate-900/95 rounded-[18px] border border-slate-200/90 dark:border-slate-800 p-4 shadow-[0_6px_22px_-12px_rgba(20,43,80,0.08)]">
           <div className="flex items-center gap-3">
             <GlassIcon3D icon={Award} variant="blue" size="sm" />
-            <div>
-              <p className="text-[10px] text-slate-500 font-medium">Average Score</p>
-              <p className="text-lg font-black text-slate-900">
+            <div className="min-w-0">
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider truncate">
+                Average Score
+              </p>
+              <p className="text-lg font-black text-[#142B50] dark:text-white">
                 {examData.stats.avgScore}
               </p>
             </div>
           </div>
-          <p className="text-[10px] text-emerald-600 font-bold mt-2">
+          <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold mt-2">
             +18% from first diagnostic
           </p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+        <div className="bg-white dark:bg-slate-900/95 rounded-[18px] border border-slate-200/90 dark:border-slate-800 p-4 shadow-[0_6px_22px_-12px_rgba(20,43,80,0.08)]">
           <div className="flex items-center gap-3">
             <GlassIcon3D icon={Target} variant="emerald" size="sm" />
-            <div>
-              <p className="text-[10px] text-slate-500 font-medium">Overall Accuracy</p>
-              <p className="text-lg font-black text-slate-900">
+            <div className="min-w-0">
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider truncate">
+                Accuracy
+              </p>
+              <p className="text-lg font-black text-[#142B50] dark:text-white">
                 {examData.stats.accuracy}%
               </p>
             </div>
           </div>
-          <p className="text-[10px] text-slate-500 mt-2">
-            Top 5% candidate benchmark: 82%
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-2">
+            Top 5% benchmark: 82%
           </p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+        <div className="bg-white dark:bg-slate-900/95 rounded-[18px] border border-slate-200/90 dark:border-slate-800 p-4 shadow-[0_6px_22px_-12px_rgba(20,43,80,0.08)]">
           <div className="flex items-center gap-3">
             <GlassIcon3D icon={Zap} variant="orange" size="sm" />
-            <div>
-              <p className="text-[10px] text-slate-500 font-medium">Study Streak</p>
-              <p className="text-lg font-black text-slate-900">
+            <div className="min-w-0">
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider truncate">
+                Study Streak
+              </p>
+              <p className="text-lg font-black text-[#142B50] dark:text-white">
                 {examData.stats.streakDays} Days
               </p>
             </div>
           </div>
-          <p className="text-[10px] text-orange-600 font-bold mt-2">
-            Consistency flame active!
+          <p className="text-[11px] text-[#FF7014] font-bold mt-2">
+            Consistency active
           </p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+        <div className="bg-white dark:bg-slate-900/95 rounded-[18px] border border-slate-200/90 dark:border-slate-800 p-4 shadow-[0_6px_22px_-12px_rgba(20,43,80,0.08)]">
           <div className="flex items-center gap-3">
-            <GlassIcon3D icon={Clock} variant="purple" size="sm" />
-            <div>
-              <p className="text-[10px] text-slate-500 font-medium">Study Hours (Week)</p>
-              <p className="text-lg font-black text-slate-900">
-                {examData.stats.studyHoursThisWeek} Hours
+            <GlassIcon3D icon={Clock} variant="blue" size="sm" />
+            <div className="min-w-0">
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider truncate">
+                Study Hours
+              </p>
+              <p className="text-lg font-black text-[#142B50] dark:text-white">
+                {examData.stats.studyHoursThisWeek} hrs
               </p>
             </div>
           </div>
-          <p className="text-[10px] text-slate-500 mt-2">
-            Avg 3.7 hrs/day practice
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-2">
+            This week&apos;s practice
           </p>
         </div>
       </div>
@@ -164,22 +174,22 @@ export default function AnalyticsTab({
       {/* Main Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Score Trend Chart */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
-          <div className="flex items-center justify-between mb-4">
+        <div className="bg-white dark:bg-slate-900/95 rounded-[20px] border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-[0_8px_24px_-12px_rgba(20,43,80,0.08)]">
+          <div className="flex items-center justify-between gap-2 mb-4">
             <div>
-              <h3 className="text-sm font-bold text-slate-900">
+              <h3 className="text-sm font-extrabold text-[#142B50] dark:text-white">
                 Score Progression Trend
               </h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">
-                Comparison of your test scores vs. average and top scorers
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                Your scores vs. average and top scorers
               </p>
             </div>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">
+            <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#E5F3FC] dark:bg-[#164A83]/30 text-[#164A83] dark:text-sky-300 shrink-0">
               Last {scoreData.length} Mocks
             </span>
           </div>
 
-          <div className="h-64 w-full">
+          <div className="h-60 sm:h-64 w-full">
             {mounted ? (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart
@@ -188,35 +198,34 @@ export default function AnalyticsTab({
                 >
                   <defs>
                     <linearGradient id="scoreGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#1A5EA1" stopOpacity={0.4} />
-                      <stop offset="95%" stopColor="#1A5EA1" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="#164A83" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="#164A83" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" strokeOpacity={0.4} />
                   <XAxis
                     dataKey="test"
                     stroke="#94a3b8"
                     fontSize={11}
                     tickLine={false}
+                    interval="preserveStartEnd"
                   />
                   <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "#0F172A",
-                      borderColor: "#1E293B",
+                      backgroundColor: "#142B50",
+                      borderColor: "#164A83",
                       borderRadius: "12px",
                       color: "#fff",
                       fontSize: "12px",
                     }}
                   />
-                  <Legend
-                    wrapperStyle={{ fontSize: "11px", paddingTop: "8px" }}
-                  />
+                  <Legend wrapperStyle={{ fontSize: "11px", paddingTop: "8px" }} />
                   <Area
                     type="monotone"
                     dataKey="score"
                     name="Your Score"
-                    stroke="#1A5EA1"
+                    stroke="#164A83"
                     strokeWidth={2.5}
                     fillOpacity={1}
                     fill="url(#scoreGrad)"
@@ -234,8 +243,8 @@ export default function AnalyticsTab({
                     type="monotone"
                     dataKey="topperScore"
                     name="Top 1% Score"
-                    stroke="#F59E0B"
-                    strokeWidth={1.5}
+                    stroke="#FF7014"
+                    strokeWidth={2}
                     fill="transparent"
                   />
                 </AreaChart>
@@ -249,31 +258,32 @@ export default function AnalyticsTab({
         </div>
 
         {/* Subject Accuracy Bar Chart */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+        <div className="bg-white dark:bg-slate-900/95 rounded-[20px] border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-[0_8px_24px_-12px_rgba(20,43,80,0.08)]">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="text-sm font-bold text-slate-900">
-                Subject-wise Accuracy & Speed
+              <h3 className="text-sm font-extrabold text-[#142B50] dark:text-white">
+                Subject-wise Accuracy
               </h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                 Accuracy percentage achieved per subject
               </p>
             </div>
           </div>
 
-          <div className="h-64 w-full">
+          <div className="h-60 sm:h-64 w-full">
             {mounted ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={subjectData}
                   margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" strokeOpacity={0.4} />
                   <XAxis
                     dataKey="subject"
                     stroke="#94a3b8"
                     fontSize={11}
                     tickLine={false}
+                    interval={0}
                   />
                   <YAxis
                     stroke="#94a3b8"
@@ -283,8 +293,8 @@ export default function AnalyticsTab({
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "#0F172A",
-                      borderColor: "#1E293B",
+                      backgroundColor: "#142B50",
+                      borderColor: "#164A83",
                       borderRadius: "12px",
                       color: "#fff",
                       fontSize: "12px",
@@ -293,8 +303,8 @@ export default function AnalyticsTab({
                   <Bar
                     dataKey="accuracy"
                     name="Accuracy %"
-                    radius={[6, 6, 0, 0]}
-                    fill="#1A5EA1"
+                    radius={[8, 8, 0, 0]}
+                    fill="#164A83"
                   >
                     {subjectData.map((entry, index) => (
                       <Cell
@@ -303,8 +313,8 @@ export default function AnalyticsTab({
                           entry.accuracy >= 85
                             ? "#10B981"
                             : entry.accuracy >= 75
-                            ? "#1A5EA1"
-                            : "#F59E0B"
+                            ? "#164A83"
+                            : "#FF7014"
                         }
                       />
                     ))}
@@ -321,62 +331,60 @@ export default function AnalyticsTab({
       </div>
 
       {/* Strengths and Weaknesses Matrix */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h3 className="text-sm font-bold text-slate-900">
-              Topic Mastery Matrix
-            </h3>
-            <p className="text-[11px] text-slate-500 mt-0.5">
-              Identify where you score easily and topics that need revision
-            </p>
-          </div>
+      <div className="bg-white dark:bg-slate-900/95 rounded-[20px] border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-[0_8px_24px_-12px_rgba(20,43,80,0.08)]">
+        <div className="mb-4">
+          <h3 className="text-sm font-extrabold text-[#142B50] dark:text-white">
+            Topic Mastery Matrix
+          </h3>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+            Identify where you score easily and topics that need revision
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {examData.topicStrengths.map((t, idx) => (
             <div
               key={idx}
-              className={`p-3.5 rounded-xl border flex flex-col justify-between ${
+              className={`p-4 rounded-[16px] border flex flex-col justify-between ${
                 t.status === "Strong"
-                  ? "bg-emerald-50/60 border-emerald-200 text-emerald-900"
+                  ? "bg-emerald-50/60 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/25"
                   : t.status === "Average"
-                  ? "bg-blue-50/60 border-blue-200 text-blue-900"
-                  : "bg-amber-50/60 border-amber-200 text-amber-900"
+                  ? "bg-[#E5F3FC]/65 dark:bg-[#164A83]/20 border-[#164A83]/18 dark:border-sky-400/20"
+                  : "bg-[#FFF1E6]/75 dark:bg-[#FF7014]/15 border-[#FF7014]/25"
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   {t.subject}
                 </span>
                 <span
                   className={`text-[9px] font-black px-2 py-0.5 rounded-full ${
                     t.status === "Strong"
-                      ? "bg-emerald-200 text-emerald-800"
+                      ? "bg-emerald-200 dark:bg-emerald-500/30 text-emerald-900 dark:text-emerald-200"
                       : t.status === "Average"
-                      ? "bg-blue-200 text-blue-800"
-                      : "bg-amber-200 text-amber-800"
+                      ? "bg-[#CFE8FA] dark:bg-[#164A83]/40 text-[#142B50] dark:text-sky-200"
+                      : "bg-[#FFD8BD] dark:bg-[#FF7014]/30 text-[#A13D00] dark:text-orange-200"
                   }`}
                 >
                   {t.status}
                 </span>
               </div>
-              <p className="text-xs font-bold text-slate-900 mt-2 mb-3">
+              <p className="text-xs font-extrabold text-[#142B50] dark:text-white mt-2 mb-3">
                 {t.topic}
               </p>
-              <div className="space-y-1">
-                <div className="flex justify-between text-[10px] font-semibold text-slate-600">
+              <div className="space-y-1.5">
+                <div className="flex justify-between text-[10px] font-bold text-slate-600 dark:text-slate-300">
                   <span>Mastery Level</span>
                   <span>{t.mastery}%</span>
                 </div>
-                <div className="h-1.5 bg-white rounded-full overflow-hidden">
+                <div className="h-1.5 bg-white dark:bg-slate-800 rounded-full overflow-hidden">
                   <div
                     className={`h-full rounded-full ${
                       t.status === "Strong"
                         ? "bg-emerald-500"
                         : t.status === "Average"
-                        ? "bg-blue-600"
-                        : "bg-amber-500"
+                        ? "bg-[#164A83] dark:bg-sky-400"
+                        : "bg-[#FF7014]"
                     }`}
                     style={{ width: `${t.mastery}%` }}
                   />
@@ -388,69 +396,69 @@ export default function AnalyticsTab({
       </div>
 
       {/* Test Attempt History */}
-      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
-        <div className="p-4 border-b border-slate-100 flex items-center justify-between">
-          <div>
-            <h3 className="text-sm font-bold text-slate-900">
-              Mock Test Attempt History
-            </h3>
-            <p className="text-[11px] text-slate-500 mt-0.5">
-              Review your complete solutions, question-by-question analysis, and
-              marking breakdown
-            </p>
-          </div>
+      <div className="bg-white dark:bg-slate-900/95 rounded-[20px] border border-slate-200/90 dark:border-slate-800 overflow-hidden shadow-[0_8px_24px_-12px_rgba(20,43,80,0.08)]">
+        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800">
+          <h3 className="text-sm font-extrabold text-[#142B50] dark:text-white">
+            Mock Test Attempt History
+          </h3>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+            Review complete solutions, question-by-question analysis, and marking breakdown
+          </p>
         </div>
 
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-slate-100 dark:divide-slate-800">
           {examData.mockPapers
             .filter((p) => p.status === "completed")
             .map((test) => (
               <div
                 key={test.id}
-                className="p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 hover:bg-slate-50/80 transition-colors"
+                className="p-4 sm:px-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 hover:bg-[#F4F9FE]/70 dark:hover:bg-slate-800/50 transition-colors"
               >
                 <div className="flex items-center gap-3">
                   <GlassIcon3D icon={CheckCircle2} variant="emerald" size="sm" />
                   <div>
-                    <div className="flex items-center gap-2">
-                      <p className="text-xs font-bold text-slate-900">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="text-xs font-extrabold text-[#142B50] dark:text-white">
                         {test.title}
                       </p>
-                      <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+                      <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
                         {test.badge}
                       </span>
                     </div>
-                    <p className="text-[10px] text-slate-400 mt-0.5">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                       Score:{" "}
-                      <strong className="text-slate-700">
+                      <strong className="text-[#142B50] dark:text-white">
                         {test.score} / {test.maxScore}
                       </strong>{" "}
-                      · Accuracy:{" "}
-                      <strong className="text-slate-700">
+                      &bull; Accuracy:{" "}
+                      <strong className="text-[#142B50] dark:text-white">
                         {Math.round(((test.score || 0) / test.maxScore) * 100)}%
                       </strong>{" "}
-                      · {test.duration}
+                      &bull; {test.duration}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 self-end sm:self-center">
+                <div className="flex items-center gap-2 w-full sm:w-auto">
                   <button
+                    type="button"
                     onClick={() =>
                       router.push(
                         `/test/${test.id}/analysis?score=${test.score || 180}&correct=45&incorrect=10&unattempted=20`
                       )
                     }
-                    className="text-xs font-bold text-blue-600 hover:text-blue-700 px-3 py-1.5 rounded-xl border border-blue-200 hover:bg-blue-50 transition-colors flex items-center gap-1"
+                    className="flex-1 sm:flex-none text-xs font-extrabold text-white bg-[#142B50] hover:bg-[#164A83] px-3.5 py-2 rounded-[10px] transition-colors flex items-center justify-center gap-1.5"
                   >
-                    Review Solutions <ArrowRight className="w-3 h-3" />
+                    Review Solutions <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                   <button
+                    type="button"
                     onClick={() => onStartTest(test.id)}
-                    className="text-xs font-bold text-slate-600 hover:text-slate-900 p-1.5 rounded-xl hover:bg-slate-100 transition-colors"
+                    className="text-xs font-bold text-[#142B50] dark:text-slate-200 p-2 rounded-[10px] border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                     title="Re-attempt test"
+                    aria-label="Re-attempt test"
                   >
-                    <RotateCcw className="w-3.5 h-3.5" />
+                    <RotateCcw className="w-4 h-4" />
                   </button>
                 </div>
               </div>
