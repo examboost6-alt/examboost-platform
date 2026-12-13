@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Sparkles, Trophy, Users, ArrowRight, ChevronLeft, Eye, EyeOff, Mail, AlertCircle, ExternalLink } from 'lucide-react';
+import { Sparkles, Trophy, Users, ArrowRight, ChevronLeft, Eye, EyeOff, Mail, AlertCircle, ExternalLink, CheckCircle2, RefreshCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { getSupabaseClient } from '@/lib/supabaseClient';
 import {
@@ -362,56 +362,94 @@ export default function SignupClient() {
                                 initial={{ opacity: 0, y: 15 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.3 }}
-                                className="w-full text-center py-4 max-w-md mx-auto"
+                                className="w-full py-2 max-w-md mx-auto text-left"
                             >
-                                <div className="w-14 h-14 rounded-2xl bg-orange-50 dark:bg-orange-500/10 border border-orange-200 dark:border-orange-500/20 text-[#F97316] dark:text-orange-400 flex items-center justify-center mx-auto mb-5 shadow-sm">
-                                    <Mail className="w-7 h-7" />
+                                {/* Status Badge */}
+                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-bold mb-4">
+                                    <CheckCircle2 className="w-3.5 h-3.5" />
+                                    Account Created • 1 Step Remaining
                                 </div>
-                                
-                                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mb-2 tracking-tight">Check your inbox</h2>
-                                <p className="text-sm text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
-                                    We sent a confirmation link to <span className="font-bold text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700">{email}</span>. Click the link inside to activate your account.
+
+                                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mb-2 tracking-tight">
+                                    Activate your account
+                                </h2>
+                                <p className="text-sm text-slate-600 dark:text-slate-400 mb-5 leading-relaxed">
+                                    We&apos;ve sent an activation link from{' '}
+                                    <span className="font-semibold text-slate-800 dark:text-slate-200">noreply@examboost.in</span> to:
                                 </p>
 
+                                {/* Highlighted Email Pill */}
+                                <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 mb-5">
+                                    <div className="flex items-center gap-2.5 min-w-0">
+                                        <div className="w-8 h-8 rounded-lg bg-orange-100 dark:bg-orange-500/15 text-[#F97316] dark:text-orange-400 flex items-center justify-center shrink-0">
+                                            <Mail className="w-4 h-4" />
+                                        </div>
+                                        <span className="font-bold text-sm text-slate-900 dark:text-white truncate">{email}</span>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => { setSuccess(false); setError(null); }}
+                                        className="text-xs font-bold text-[#F97316] dark:text-orange-400 hover:underline shrink-0"
+                                    >
+                                        Change
+                                    </button>
+                                </div>
+
+                                {/* 3-Step Visual Guide */}
+                                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-4 mb-5 space-y-3 shadow-sm">
+                                    <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                                        How to activate in 10 seconds
+                                    </p>
+                                    <div className="flex items-start gap-3">
+                                        <span className="w-5 h-5 rounded-full bg-orange-500 text-white text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5">1</span>
+                                        <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                                            Open your email inbox (<span className="font-semibold">Gmail / Outlook</span>)
+                                        </p>
+                                    </div>
+                                    <div className="flex items-start gap-3">
+                                        <span className="w-5 h-5 rounded-full bg-orange-500 text-white text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5">2</span>
+                                        <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                                            Open the email titled <span className="font-semibold">&ldquo;Verify your ExamBoost account&rdquo;</span>
+                                        </p>
+                                    </div>
+                                    <div className="flex items-start gap-3">
+                                        <span className="w-5 h-5 rounded-full bg-orange-500 text-white text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5">3</span>
+                                        <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                                            Click <span className="font-semibold text-[#F97316] dark:text-orange-400">&ldquo;Verify Email&rdquo;</span> — you&apos;ll be signed in automatically
+                                        </p>
+                                    </div>
+                                </div>
+
+                                {/* Primary Action */}
                                 <a
                                     href="https://mail.google.com"
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="w-full bg-[#F97316] hover:bg-[#EA580C] text-white py-3.5 rounded-xl font-bold text-sm sm:text-base transition-all shadow-md flex items-center justify-center gap-2 mb-6"
+                                    className="w-full bg-[#F97316] hover:bg-[#EA580C] text-white py-3.5 rounded-xl font-bold text-sm sm:text-base transition-all shadow-md flex items-center justify-center gap-2 mb-3"
                                 >
-                                    Open Gmail <ExternalLink className="w-4 h-4" />
+                                    Open Gmail Inbox <ExternalLink className="w-4 h-4" />
                                 </a>
 
-                                <div className="text-xs text-slate-500 dark:text-slate-400 space-y-2.5 border-t border-slate-100 dark:border-slate-800 pt-5">
-                                    <p>
-                                        Didn't receive the email? Check your spam folder or{' '}
-                                        <button
-                                            type="button"
-                                            onClick={onResendEmail}
-                                            disabled={resending || (resendCooldownUntil ? Date.now() < resendCooldownUntil : false)}
-                                            className="font-bold text-[#F97316] dark:text-orange-400 hover:underline inline-block"
-                                        >
-                                            {resending ? 'Resending...' : 'Resend link'}
-                                        </button>
-                                    </p>
+                                {/* Secondary Resend Button */}
+                                <button
+                                    type="button"
+                                    onClick={onResendEmail}
+                                    disabled={resending || (resendCooldownUntil ? Date.now() < resendCooldownUntil : false)}
+                                    className="w-full py-2.5 px-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                                >
+                                    <RefreshCw className={`w-3.5 h-3.5 ${resending ? 'animate-spin' : ''}`} />
+                                    {resending ? 'Sending new link...' : 'Didn’t get the email? Resend link'}
+                                </button>
 
-                                    <p>
-                                        Entered the wrong email?{' '}
-                                        <button
-                                            type="button"
-                                            onClick={() => { setSuccess(false); setError(null); }}
-                                            className="font-bold text-slate-700 dark:text-slate-300 hover:underline inline-block"
-                                        >
-                                            Change email address
-                                        </button>
+                                {resendMessage && (
+                                    <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400 text-center mt-3">
+                                        {resendMessage}
                                     </p>
+                                )}
 
-                                    {resendMessage && (
-                                        <p className="font-bold text-emerald-600 dark:text-emerald-400 pt-1">
-                                            {resendMessage}
-                                        </p>
-                                    )}
-                                </div>
+                                <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center mt-4 leading-relaxed">
+                                    Tip: If you don&apos;t see it in Primary, check your <span className="font-semibold">Spam</span> or <span className="font-semibold">Promotions</span> tab.
+                                </p>
                             </motion.div>
                         )}
                     </AnimatePresence>
