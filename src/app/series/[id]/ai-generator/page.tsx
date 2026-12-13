@@ -132,6 +132,7 @@ export default function AIGenerator() {
 
   const [isGenerating, setIsGenerating] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [genError, setGenError] = useState<string | null>(null);
 
   useEffect(() => {
     setIsClient(true);
@@ -218,47 +219,56 @@ export default function AIGenerator() {
   };
 
   const handleGenerate = async () => {
+    setGenError(null);
     const totalSelected = getTotalSelectedChapters();
     if (totalSelected === 0) {
-      alert("Please select at least one chapter to generate questions.");
+      setGenError("Please select at least one chapter to generate questions.");
       return;
     }
     
     if (selectedBooks.length === 0) {
-      alert("Please select at least one book to generate questions.");
+      setGenError("Please select at least one reference standard to generate questions.");
       return;
     }
     
     setIsGenerating(true);
     
     try {
-      // Determine stream based on course data
       const stream = isCpaExam ? 'US CPA' : courseData.exam === 'Engineering' ? 'JEE' : 'NEET';
+      const flatChapters = mixedGradeMode
+        ? [...selected11thChapters, ...selected12thChapters]
+        : selectedChapters;
 
-      // Initialize stream-specific question database (for JEE/NEET)
       const questionDB = isCpaExam ? [] : getStreamQuestionDatabase(stream as 'JEE' | 'NEET');
-      
-      // Filter questions by selected subjects and chapters
-      let filteredQuestions = questionDB.filter(q => q.subject === activeSubject.subject);
-      
-      // Further filter by selected chapters
-      if (mixedGradeMode) {
-        const allSelectedChapters = [...selected11thChapters, ...selected12thChapters];
-        filteredQuestions = filteredQuestions.filter(q => 
-          allSelectedChapters.includes(q.chapter)
-        );
-      } else {
-        filteredQuestions = filteredQuestions.filter(q => 
-          selectedChapters.includes(q.chapter)
-        );
-      }
-      
-      // Get random questions based on difficulty and count
-      let finalQuestions = getRandomQuestions(
-        filteredQuestions, 
-        questionCount, 
+      let filteredQuestions = questionDB.filter(q => q.subject === activeSubject.subject && flatChapters.includes(q.chapter));
+      let finalQuestions: any[] = getRandomQuestions(
+        filteredQuestions,
+        questionCount,
         difficulty === 'Mixed' ? undefined : difficulty as any
       );
+
+      // Use real AI generation endpoint for US CPA or whenever local bank has insufficient questions
+      if (isCpaExam || finalQuestions.length < Math.min(questionCount, 5)) {
+        const aiRes = await fetch('/api/ai/generate-questions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            examType: courseData.exam,
+            subject: activeSubject.subject,
+            chapters: flatChapters,
+            difficulty,
+            questionCount,
+            stream,
+          }),
+        });
+        if (!aiRes.ok) {
+          throw new Error('AI question generator returned an error');
+        }
+        const aiData = await aiRes.json();
+        if (Array.isArray(aiData.questions) && aiData.questions.length > 0) {
+          finalQuestions = aiData.questions;
+        }
+      }
       
       // Save settings and questions to sessionStorage
       const mockParams = {
@@ -268,18 +278,14 @@ export default function AIGenerator() {
         } : selectedChapters,
         selectedBooks,
         difficulty,
-        questionCount,
+        questionCount: finalQuestions.length || questionCount,
         examType: courseData.exam,
         mixedGradeMode,
         subject: activeSubject.subject,
         stream,
         generatedQuestions: finalQuestions,
-        totalQuestionsAvailable: filteredQuestions.length
+        totalQuestionsAvailable: finalQuestions.length
       };
-
-      const flatChapters = mixedGradeMode
-        ? [...selected11thChapters, ...selected12thChapters]
-        : selectedChapters;
 
       // Enforce credit tracking & pacing silently via backend when signed in
       const supabase = getSupabaseClient();
@@ -383,6 +389,15 @@ export default function AIGenerator() {
 
       {/* Main Container */}
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 lg:pt-10">
+        {genError && (
+          <div className="mb-6 rounded-2xl border border-rose-200 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 px-4 py-3 flex items-center justify-between gap-3 text-rose-700 dark:text-rose-300 text-sm font-semibold">
+            <div className="flex items-center gap-2.5">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{genError}</span>
+            </div>
+            <button onClick={() => setGenError(null)} className="text-xs font-bold underline">Dismiss</button>
+          </div>
+        )}
 
         {showSuccess ? (
           <div className="w-full min-h-[70vh] flex flex-col items-center justify-center relative animate-in zoom-in duration-1000 pt-10">
