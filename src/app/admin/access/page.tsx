@@ -12,47 +12,146 @@ import {
   Search,
   Mail,
   ShieldCheck,
-  BookOpen,
   CheckCircle2,
   Send,
   Sparkles,
   Receipt,
   UserPlus,
+  Layers,
+  GraduationCap,
+  Award,
+  Check,
+  Copy,
+  X,
+  KeyRound,
 } from "lucide-react";
 import { adminFetch } from "@/lib/adminFetch";
 
+interface EnrichedSeries {
+  id: number;
+  title: string;
+  category: string;
+  exam: string;
+  planTier: string;
+  badgeText?: string;
+  price_inr: number;
+  originalPrice?: number | null;
+  total_tests: number;
+  unitLabel?: string;
+  validity?: string;
+  highlights?: string[];
+  hasAiBuilder?: boolean;
+  aiCredits?: number;
+  sortTierOrder?: number;
+}
+
+interface StudentSuggestion {
+  id: string;
+  email: string;
+  fullName: string;
+  targetExam: string;
+  ownedSeriesIds: number[];
+}
+
+interface GrantRecord {
+  purchaseId: number;
+  userId: string;
+  fullName: string;
+  email: string;
+  targetExam: string;
+  seriesId: number;
+  seriesTitle: string;
+  category: string;
+  exam: string;
+  planTier: string;
+  orderId: string;
+  amount: number;
+  createdAt: string;
+}
+
+const CATEGORY_ORDER = [
+  "CPA / CMA / CIA / EA",
+  "Engineering (JEE)",
+  "Medical (NEET)",
+  "UPSC",
+  "SSC",
+  "Banking",
+  "Railways",
+  "State PSC",
+  "Police",
+  "Teaching",
+  "Competitive Exams",
+];
+
+const EXAM_TRACK_ORDER: Record<string, number> = {
+  "US CPA": 1,
+  "US CMA": 2,
+  CIA: 3,
+  "EA (IRS SEE)": 4,
+  "JEE Main": 1,
+  "JEE Advanced": 2,
+  "NEET UG": 1,
+  "UPSC CSE Prelims": 1,
+  "UPSC CSE Mains": 2,
+  "UPSC CDS": 3,
+  "UPSC CAPF (AC)": 4,
+  "SSC CGL": 1,
+  "SSC CHSL": 2,
+  "SSC MTS": 3,
+  "SSC CPO": 4,
+  "IBPS PO": 1,
+  "SBI PO": 2,
+  "IBPS Clerk": 3,
+  "SBI Clerk": 4,
+};
+
 export default function AdminAccess() {
-  // Grant Free Access form state
+  // Student & account creation state
   const [targetEmail, setTargetEmail] = useState("");
-  const [selectedSeriesId, setSelectedSeriesId] = useState<number>(0);
   const [autoCreateIfMissing, setAutoCreateIfMissing] = useState(true);
   const [newStudentName, setNewStudentName] = useState("");
   const [tempPassword, setTempPassword] = useState("");
+
+  // Guided selector state: Category -> Exam Track -> Selected Series Plan IDs
+  const [activeCategory, setActiveCategory] = useState<string>("Engineering (JEE)");
+  const [activeExam, setActiveExam] = useState<string>("JEE Main");
+  const [selectedSeriesIds, setSelectedSeriesIds] = useState<number[]>([]);
+  const [planSearchQuery, setPlanSearchQuery] = useState("");
+
+  // Submit / Feedback state
   const [grantingUser, setGrantingUser] = useState(false);
   const [grantFeedback, setGrantFeedback] = useState<{
     type: "error" | "success";
     text: string;
-    emailReceipt?: { sent: boolean; provider: string; to: string; reason?: string; pdfByteLength?: number };
+    createdCredentials?: { email: string; password: string } | null;
+    grantedPlans?: {
+      seriesId: number;
+      title: string;
+      emailReceipt?: { sent: boolean; provider: string; to: string; reason?: string };
+    }[];
   } | null>(null);
 
-  // Demo account state
+  // Demo account state (specific selected plans or none — never All-Access)
   const [demoName, setDemoName] = useState("");
   const [demoEmail, setDemoEmail] = useState("");
   const [demoPassword, setDemoPassword] = useState("");
-  const [grantAllAccess, setGrantAllAccess] = useState(true);
+  const [demoUseSelectedPlans, setDemoUseSelectedPlans] = useState(true);
   const [loadingDemo, setLoadingDemo] = useState(false);
-  const [demoMessage, setDemoMessage] = useState<{ type: "error" | "success"; text: string } | null>(null);
+  const [demoMessage, setDemoMessage] = useState<{ type: "error" | "success"; text: string } | null>(
+    null
+  );
 
   // Data state
-  const [seriesList, setSeriesList] = useState<any[]>([]);
-  const [grants, setGrants] = useState<any[]>([]);
-  const [students, setStudents] = useState<any[]>([]);
+  const [seriesList, setSeriesList] = useState<EnrichedSeries[]>([]);
+  const [grants, setGrants] = useState<GrantRecord[]>([]);
+  const [students, setStudents] = useState<StudentSuggestion[]>([]);
   const [searchLedger, setSearchLedger] = useState("");
-  const [ledgerFilter, setLedgerFilter] = useState<"all" | "all-access" | "series">("all");
+  const [ledgerCategoryFilter, setLedgerCategoryFilter] = useState<string>("all");
   const [fetchingUsers, setFetchingUsers] = useState(true);
   const [revokeLoading, setRevokeLoading] = useState<Record<string, boolean>>({});
   const [resendLoading, setResendLoading] = useState<Record<string, boolean>>({});
   const [resendResult, setResendResult] = useState<Record<string, string>>({});
+  const [copiedCred, setCopiedCred] = useState(false);
 
   const fetchAccessData = useCallback(async () => {
     setFetchingUsers(true);
@@ -72,30 +171,130 @@ export default function AdminAccess() {
     fetchAccessData();
   }, [fetchAccessData]);
 
+  // Derived student lookup
+  const matchedStudent = useMemo(() => {
+    const q = targetEmail.trim().toLowerCase();
+    if (!q) return null;
+    return students.find((s) => s.email.toLowerCase() === q) || null;
+  }, [targetEmail, students]);
+
   const emailSuggestions = useMemo(() => {
     const q = targetEmail.trim().toLowerCase();
-    if (!q) return [];
+    if (!q || matchedStudent) return [];
     return students
       .filter(
         (s) =>
-          String(s.email).toLowerCase().includes(q) ||
-          String(s.fullName || "").toLowerCase().includes(q)
+          s.email.toLowerCase().includes(q) ||
+          s.fullName.toLowerCase().includes(q)
       )
-      .slice(0, 5);
-  }, [targetEmail, students]);
+      .slice(0, 6);
+  }, [targetEmail, students, matchedStudent]);
 
-  const isExistingUser = useMemo(() => {
-    const q = targetEmail.trim().toLowerCase();
-    return Boolean(q && students.some((s) => String(s.email).toLowerCase() === q));
-  }, [targetEmail, students]);
-
-  const selectedSeriesObj = useMemo(
-    () => seriesList.find((s) => Number(s.id) === Number(selectedSeriesId)) || null,
-    [seriesList, selectedSeriesId]
+  const ownedSeriesSet = useMemo(
+    () => new Set<number>(matchedStudent?.ownedSeriesIds || []),
+    [matchedStudent]
   );
+
+  // Build Category -> Exam -> Plan tree
+  const categories = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const s of seriesList) {
+      map.set(s.category, (map.get(s.category) || 0) + 1);
+    }
+    return Array.from(map.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => {
+        const ia = CATEGORY_ORDER.indexOf(a.name);
+        const ib = CATEGORY_ORDER.indexOf(b.name);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      });
+  }, [seriesList]);
+
+  // Keep activeCategory valid when seriesList loads
+  useEffect(() => {
+    if (categories.length === 0) return;
+    if (!categories.some((c) => c.name === activeCategory)) {
+      setActiveCategory(categories[0].name);
+    }
+  }, [categories, activeCategory]);
+
+  const examTracks = useMemo(() => {
+    const map = new Map<string, EnrichedSeries[]>();
+    for (const s of seriesList) {
+      if (s.category !== activeCategory) continue;
+      if (!map.has(s.exam)) map.set(s.exam, []);
+      map.get(s.exam)!.push(s);
+    }
+    return Array.from(map.entries())
+      .map(([exam, plans]) => ({ exam, count: plans.length }))
+      .sort((a, b) => {
+        const oa = EXAM_TRACK_ORDER[a.exam] ?? 50;
+        const ob = EXAM_TRACK_ORDER[b.exam] ?? 50;
+        if (oa !== ob) return oa - ob;
+        return a.exam.localeCompare(b.exam);
+      });
+  }, [seriesList, activeCategory]);
+
+  // Auto-select first exam track whenever category changes
+  useEffect(() => {
+    if (examTracks.length === 0) return;
+    if (!examTracks.some((e) => e.exam === activeExam)) {
+      setActiveExam(examTracks[0].exam);
+    }
+  }, [examTracks, activeExam]);
+
+  // Plans visible in Step 3 (either filtered by search across all exams OR for activeCategory + activeExam)
+  const visiblePlans = useMemo(() => {
+    const q = planSearchQuery.trim().toLowerCase();
+    const list = q
+      ? seriesList.filter(
+          (s) =>
+            s.title.toLowerCase().includes(q) ||
+            s.exam.toLowerCase().includes(q) ||
+            s.category.toLowerCase().includes(q) ||
+            s.planTier.toLowerCase().includes(q)
+        )
+      : seriesList.filter((s) => s.category === activeCategory && s.exam === activeExam);
+
+    return [...list].sort((a, b) => {
+      const ta = a.sortTierOrder ?? 5;
+      const tb = b.sortTierOrder ?? 5;
+      if (ta !== tb) return ta - tb;
+      return a.price_inr - b.price_inr;
+    });
+  }, [seriesList, activeCategory, activeExam, planSearchQuery]);
+
+  const selectedPlans = useMemo(
+    () =>
+      selectedSeriesIds
+        .map((id) => seriesList.find((s) => s.id === id))
+        .filter((s): s is EnrichedSeries => Boolean(s)),
+    [selectedSeriesIds, seriesList]
+  );
+
+  // Strip already-owned plans from selection if admin picks a student who owns them
+  useEffect(() => {
+    if (ownedSeriesSet.size === 0) return;
+    setSelectedSeriesIds((prev) => prev.filter((id) => !ownedSeriesSet.has(id)));
+  }, [ownedSeriesSet]);
+
+  const toggleSelectSeries = (seriesId: number) => {
+    if (ownedSeriesSet.has(seriesId)) return;
+    setSelectedSeriesIds((prev) =>
+      prev.includes(seriesId) ? prev.filter((id) => id !== seriesId) : [...prev, seriesId]
+    );
+  };
 
   const handleGrantFreeAccess = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (selectedSeriesIds.length === 0) {
+      setGrantFeedback({
+        type: "error",
+        text: "Please select at least one Exam & Plan Tier (e.g. JEE Main Basic/Elite or US CPA Elite) before granting access.",
+      });
+      return;
+    }
+
     setGrantingUser(true);
     setGrantFeedback(null);
     try {
@@ -103,7 +302,7 @@ export default function AdminAccess() {
         method: "POST",
         body: JSON.stringify({
           email: targetEmail.trim(),
-          seriesId: selectedSeriesId,
+          seriesIds: selectedSeriesIds,
           autoCreateIfMissing,
           fullName: newStudentName.trim(),
           tempPassword: tempPassword.trim(),
@@ -111,12 +310,14 @@ export default function AdminAccess() {
       });
       setGrantFeedback({
         type: "success",
-        text: `${json.message}${json.accountCreated ? " (New verified student account also created.)" : ""}`,
-        emailReceipt: json.emailReceipt,
+        text: `${json.message}${json.accountCreated ? " New verified account created." : ""}`,
+        createdCredentials: json.createdCredentials || null,
+        grantedPlans: json.grantedPlans || [],
       });
       setTargetEmail("");
       setNewStudentName("");
       setTempPassword("");
+      setSelectedSeriesIds([]);
       await fetchAccessData();
     } catch (err: any) {
       setGrantFeedback({ type: "error", text: err.message || "Failed to grant access." });
@@ -130,31 +331,25 @@ export default function AdminAccess() {
     setLoadingDemo(true);
     setDemoMessage(null);
     try {
-      const res = await fetch("/api/admin/create-demo", {
+      const data = await adminFetch("/api/admin/create-demo", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: demoName,
-          email: demoEmail,
-          password: demoPassword,
-          grantAllAccess,
+          name: demoName.trim(),
+          email: demoEmail.trim(),
+          password: demoPassword.trim(),
+          seriesIds: demoUseSelectedPlans ? selectedSeriesIds : [],
         }),
       });
-      const data = await res.json();
-      if (data.success) {
-        setDemoMessage({
-          type: "success",
-          text: `Demo account created (${demoEmail}) with ${grantAllAccess ? "All-Access" : "Standard"} privileges.`,
-        });
-        setDemoName("");
-        setDemoEmail("");
-        setDemoPassword("");
-        fetchAccessData();
-      } else {
-        setDemoMessage({ type: "error", text: data.error || "Failed to create account" });
-      }
+      setDemoMessage({
+        type: "success",
+        text: data.message || `Demo account created (${demoEmail}).`,
+      });
+      setDemoName("");
+      setDemoEmail("");
+      setDemoPassword("");
+      await fetchAccessData();
     } catch (err: any) {
-      setDemoMessage({ type: "error", text: err.message });
+      setDemoMessage({ type: "error", text: err.message || "Failed to create demo account." });
     } finally {
       setLoadingDemo(false);
     }
@@ -199,20 +394,38 @@ export default function AdminAccess() {
     }
   };
 
-  const filteredGrants = grants.filter((g) => {
-    if (ledgerFilter === "all-access" && Number(g.seriesId) !== 0) return false;
-    if (ledgerFilter === "series" && Number(g.seriesId) === 0) return false;
-    const q = searchLedger.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      String(g.fullName || "").toLowerCase().includes(q) ||
-      String(g.email || "").toLowerCase().includes(q) ||
-      String(g.seriesTitle || "").toLowerCase().includes(q)
-    );
-  });
+  const ledgerCategories = useMemo(() => {
+    const set = new Set<string>();
+    for (const g of grants) {
+      if (g.category) set.add(g.category);
+    }
+    return ["all", ...Array.from(set)];
+  }, [grants]);
 
-  const allAccessCount = grants.filter((g) => Number(g.seriesId) === 0).length;
-  const seriesGrantCount = grants.filter((g) => Number(g.seriesId) > 0).length;
+  const filteredGrants = useMemo(() => {
+    return grants.filter((g) => {
+      if (ledgerCategoryFilter !== "all" && g.category !== ledgerCategoryFilter) return false;
+      const q = searchLedger.trim().toLowerCase();
+      if (!q) return true;
+      return (
+        String(g.fullName || "").toLowerCase().includes(q) ||
+        String(g.email || "").toLowerCase().includes(q) ||
+        String(g.seriesTitle || "").toLowerCase().includes(q) ||
+        String(g.exam || "").toLowerCase().includes(q) ||
+        String(g.category || "").toLowerCase().includes(q)
+      );
+    });
+  }, [grants, ledgerCategoryFilter, searchLedger]);
+
+  const uniqueStudentsGranted = useMemo(
+    () => new Set(grants.map((g) => g.userId)).size,
+    [grants]
+  );
+
+  const totalMrpSelected = useMemo(
+    () => selectedPlans.reduce((sum, p) => sum + Number(p.price_inr || 0), 0),
+    [selectedPlans]
+  );
 
   return (
     <div className="flex flex-col gap-8 pb-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -222,167 +435,193 @@ export default function AdminAccess() {
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-sky-200 text-xs font-extrabold uppercase tracking-widest mb-3">
               <Sparkles className="w-3.5 h-3.5 text-[#FF7014]" />
-              ₹0 Official Purchase Receipt &amp; Instant Unlock
+              Exam-Specific ₹0 Grant Center
             </div>
             <h1 className="text-2xl sm:text-4xl font-black text-white mb-2 tracking-tight">
-              Free Access &amp; ₹0 Grant Center
+              Grant Exact Exam &amp; Plan Access
             </h1>
             <p className="text-sky-100/85 font-medium text-sm sm:text-base">
-              Enter any email to unlock All-Access or any specific ExamBoost test series (US CPA, US CMA, CIA, EA, JEE, NEET, UPSC, SSC). The student automatically receives the exact same official Purchase Confirmation Email + A4 PDF Receipt (at <strong>₹0</strong>), Terms &amp; Privacy PDFs.
+              Pick the exact <strong>Category → Exam Track (e.g. JEE Main vs JEE Advanced, US CPA vs US CMA) → Tier (Basic / Premium / Elite)</strong> for any student email. Each grant unlocks only the selected plan(s) and emails the official <strong>₹0 Purchase Confirmation + PDF Receipt</strong>.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 shrink-0">
+          <div className="grid grid-cols-3 gap-3 shrink-0">
             <div className="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-4 py-3 text-white">
               <div className="text-[11px] uppercase tracking-wider text-sky-200 font-bold">Total Grants</div>
               <div className="text-2xl font-black mt-0.5">{grants.length}</div>
             </div>
             <div className="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-4 py-3 text-white">
-              <div className="text-[11px] uppercase tracking-wider text-sky-200 font-bold">All-Access</div>
-              <div className="text-2xl font-black mt-0.5">{allAccessCount}</div>
+              <div className="text-[11px] uppercase tracking-wider text-sky-200 font-bold">Students</div>
+              <div className="text-2xl font-black mt-0.5">{uniqueStudentsGranted}</div>
             </div>
-            <div className="col-span-2 sm:col-span-1 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-4 py-3 text-white">
-              <div className="text-[11px] uppercase tracking-wider text-sky-200 font-bold">Series Grants</div>
-              <div className="text-2xl font-black mt-0.5">{seriesGrantCount}</div>
+            <div className="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-4 py-3 text-white">
+              <div className="text-[11px] uppercase tracking-wider text-sky-200 font-bold">Active Plans</div>
+              <div className="text-2xl font-black mt-0.5">{seriesList.length}</div>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Column: Grant Form + Demo Generator */}
-        <div className="lg:col-span-5 flex flex-col gap-6">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-white dark:bg-[#0f172a] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-8"
+      {/* Main Guided Interactive Grant Builder */}
+      <motion.form
+        onSubmit={handleGrantFreeAccess}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="bg-white dark:bg-[#0f172a] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-8 space-y-8"
+      >
+        {grantFeedback && (
+          <div
+            className={`p-4 sm:p-5 rounded-2xl border text-sm space-y-3 ${
+              grantFeedback.type === "success"
+                ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-900 dark:text-emerald-200 border-emerald-200 dark:border-emerald-500/25"
+                : "bg-rose-50 dark:bg-rose-500/10 text-rose-900 dark:text-rose-200 border-rose-200 dark:border-rose-500/25"
+            }`}
           >
-            <div className="flex items-center gap-4 mb-6">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#FF7014] to-orange-600 flex items-center justify-center shrink-0 shadow-md shadow-orange-500/20">
-                <Unlock className="w-5 h-5 text-white" />
-              </div>
-              <div>
-                <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-                  Grant Free Access (₹0)
-                </h2>
-                <p className="text-xs text-slate-500 font-semibold">
-                  Unlocks series + sends official ₹0 purchase email &amp; PDF receipt
-                </p>
-              </div>
+            <div className="font-bold flex items-start gap-2.5">
+              {grantFeedback.type === "success" ? (
+                <CheckCircle2 className="w-5 h-5 mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              ) : (
+                <AlertCircle className="w-5 h-5 mt-0.5 shrink-0 text-rose-600 dark:text-rose-400" />
+              )}
+              <span>{grantFeedback.text}</span>
             </div>
 
-            <form className="flex flex-col gap-4" onSubmit={handleGrantFreeAccess}>
-              {grantFeedback && (
-                <div
-                  className={`p-4 rounded-2xl border text-sm space-y-2 ${
-                    grantFeedback.type === "success"
-                      ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 border-emerald-200 dark:border-emerald-500/25"
-                      : "bg-rose-50 dark:bg-rose-500/10 text-rose-800 dark:text-rose-200 border-rose-200 dark:border-rose-500/25"
-                  }`}
+            {grantFeedback.createdCredentials && (
+              <div className="p-3.5 rounded-xl bg-white/90 dark:bg-slate-900/70 border border-emerald-200 dark:border-emerald-700/40 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="flex items-center gap-2 font-semibold text-slate-700 dark:text-slate-200">
+                  <KeyRound className="w-4 h-4 text-[#FF7014]" />
+                  <span>
+                    Created Login: <strong>{grantFeedback.createdCredentials.email}</strong> • Password:{" "}
+                    <code className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-bold">
+                      {grantFeedback.createdCredentials.password}
+                    </code>
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(
+                      `Email: ${grantFeedback.createdCredentials?.email}\nPassword: ${grantFeedback.createdCredentials?.password}`
+                    );
+                    setCopiedCred(true);
+                    setTimeout(() => setCopiedCred(false), 2000);
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold flex items-center gap-1.5 hover:bg-slate-800"
                 >
-                  <div className="font-bold flex items-start gap-2">
-                    {grantFeedback.type === "success" ? (
-                      <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" />
-                    ) : (
-                      <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
-                    )}
-                    <span>{grantFeedback.text}</span>
-                  </div>
-                  {grantFeedback.emailReceipt && (
-                    <div
-                      className={`text-xs font-semibold px-3 py-2 rounded-xl border ${
-                        grantFeedback.emailReceipt.sent
-                          ? "bg-white/80 dark:bg-slate-900/60 border-emerald-200 dark:border-emerald-500/20 text-emerald-700 dark:text-emerald-300"
-                          : "bg-amber-50 dark:bg-amber-500/10 border-amber-200 text-amber-800 dark:text-amber-300"
-                      }`}
-                    >
-                      {grantFeedback.emailReceipt.sent ? (
-                        <>
-                          ✓ Official ₹0 Purchase Receipt PDF emailed to{" "}
-                          <strong>{grantFeedback.emailReceipt.to}</strong> via{" "}
-                          <span className="uppercase">{grantFeedback.emailReceipt.provider}</span>.
-                        </>
-                      ) : (
-                        <>
-                          ⚠ Access unlocked, but email could not be sent (
-                          {grantFeedback.emailReceipt.reason || "Check SMTP/Gmail config"}).
-                        </>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
+                  <Copy className="w-3.5 h-3.5" />
+                  {copiedCred ? "Copied!" : "Copy Login"}
+                </button>
+              </div>
+            )}
 
-              {/* Email input + live registered student suggestions */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-black uppercase tracking-wider text-slate-500">
-                    Student Email Address <span className="text-rose-500">*</span>
-                  </label>
-                  {targetEmail.trim() && (
+            {grantFeedback.grantedPlans && grantFeedback.grantedPlans.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {grantFeedback.grantedPlans.map((gp) => (
+                  <div
+                    key={gp.seriesId}
+                    className="text-xs font-semibold px-3 py-2 rounded-xl bg-white/80 dark:bg-slate-900/60 border border-emerald-200/80 dark:border-emerald-700/30 flex items-center justify-between gap-2"
+                  >
+                    <span className="truncate font-bold">{gp.title}</span>
                     <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                        isExistingUser
-                          ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
-                          : "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"
-                      }`}
+                      className={
+                        gp.emailReceipt?.sent
+                          ? "text-emerald-700 dark:text-emerald-300 shrink-0"
+                          : "text-amber-700 dark:text-amber-300 shrink-0"
+                      }
                     >
-                      {isExistingUser ? "Registered Account" : "New Email"}
+                      {gp.emailReceipt?.sent
+                        ? `✓ ₹0 Mail Sent (${gp.emailReceipt.provider})`
+                        : `⚠ Email skipped (${gp.emailReceipt?.reason || "Config"})`}
                     </span>
-                  )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+          {/* LEFT: Step 1 Student Info + Step 5 Summary */}
+          <div className="xl:col-span-4 space-y-6">
+            {/* Step 1: Student Email */}
+            <div className="p-5 rounded-2xl bg-slate-50 dark:bg-[#020617]/60 border border-slate-200 dark:border-slate-800 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-7 h-7 rounded-full bg-primary text-white text-xs font-black flex items-center justify-center">
+                    1
+                  </span>
+                  <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+                    Student Account
+                  </h2>
                 </div>
+                {targetEmail.trim() && (
+                  <span
+                    className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${
+                      matchedStudent
+                        ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
+                        : "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"
+                    }`}
+                  >
+                    {matchedStudent ? "Registered Student" : "New Email"}
+                  </span>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-[11px] font-black uppercase tracking-wider text-slate-500">
+                  Student Email Address <span className="text-rose-500">*</span>
+                </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input
                     type="email"
                     required
                     value={targetEmail}
                     onChange={(e) => setTargetEmail(e.target.value)}
-                    placeholder="rahul.sharma@gmail.com"
-                    className="w-full pl-11 pr-4 py-3 bg-slate-50 dark:bg-[#020617] border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-primary text-sm font-semibold"
+                    placeholder="student@gmail.com"
+                    className="w-full pl-10 pr-4 py-3 bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:border-primary text-sm font-semibold"
                   />
                 </div>
-                {emailSuggestions.length > 0 && !isExistingUser && (
+
+                {emailSuggestions.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {emailSuggestions.map((s) => (
                       <button
                         type="button"
                         key={s.id}
                         onClick={() => setTargetEmail(s.email)}
-                        className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-primary/10 dark:bg-slate-800 text-[11px] font-semibold text-slate-700 dark:text-slate-200 transition-colors"
+                        className="px-2.5 py-1 rounded-lg bg-white hover:bg-primary/10 border border-slate-200 dark:border-slate-700 dark:bg-slate-900 text-[11px] font-semibold text-slate-700 dark:text-slate-200 transition-colors"
                       >
-                        {s.fullName} ({s.email})
+                        {s.fullName} • {s.email}
                       </button>
                     ))}
                   </div>
                 )}
               </div>
 
-              {/* Series Selector */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-black uppercase tracking-wider text-slate-500">
-                  Select Plan / Test Series
-                </label>
-                <div className="relative">
-                  <BookOpen className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <select
-                    value={selectedSeriesId}
-                    onChange={(e) => setSelectedSeriesId(Number(e.target.value))}
-                    className="w-full pl-11 pr-4 py-3 bg-slate-50 dark:bg-[#020617] border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-primary text-sm font-semibold"
-                  >
-                    <option value={0}>All-Access Platform Pass (Every Exam &amp; Series)</option>
-                    {seriesList.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        #{s.id} — {s.title} (MRP ₹{Number(s.price_inr || 0).toLocaleString("en-IN")} → ₹0)
-                      </option>
-                    ))}
-                  </select>
+              {matchedStudent && matchedStudent.ownedSeriesIds.length > 0 && (
+                <div className="p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/40 space-y-1.5">
+                  <p className="text-[11px] font-extrabold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider">
+                    Already Active on {matchedStudent.fullName}&apos;s Account:
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {matchedStudent.ownedSeriesIds.map((oid) => {
+                      const found = seriesList.find((x) => x.id === oid);
+                      return (
+                        <span
+                          key={oid}
+                          className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-700/40 text-[11px] font-bold text-emerald-700 dark:text-emerald-300"
+                        >
+                          {oid === 0 ? "Legacy All-Access" : found?.title || `Plan #${oid}`}
+                        </span>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              )}
 
-              {/* Auto-create toggle for unregistered emails */}
-              {!isExistingUser && (
-                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-3">
+              {!matchedStudent && (
+                <div className="p-3.5 rounded-xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-2.5">
                   <label className="flex items-start gap-2.5 cursor-pointer">
                     <input
                       type="checkbox"
@@ -391,59 +630,119 @@ export default function AdminAccess() {
                       className="mt-0.5 rounded accent-primary"
                     />
                     <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 leading-snug">
-                      Auto-create verified account if this email hasn&apos;t signed up yet
+                      Auto-create verified account if email isn&apos;t registered yet
                     </span>
                   </label>
 
                   {autoCreateIfMissing && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <input
                         type="text"
                         value={newStudentName}
                         onChange={(e) => setNewStudentName(e.target.value)}
-                        placeholder="Student Name (optional)"
-                        className="px-3 py-2 bg-white dark:bg-[#020617] border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold"
+                        placeholder="Full Name (optional)"
+                        className="px-3 py-2 bg-slate-50 dark:bg-[#020617] border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-semibold"
                       />
                       <input
                         type="text"
                         value={tempPassword}
                         onChange={(e) => setTempPassword(e.target.value)}
-                        placeholder="Temp password (optional)"
-                        className="px-3 py-2 bg-white dark:bg-[#020617] border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold"
+                        placeholder="Password (optional)"
+                        className="px-3 py-2 bg-slate-50 dark:bg-[#020617] border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-semibold"
                       />
                     </div>
                   )}
                 </div>
               )}
+            </div>
 
-              {/* ₹0 Receipt Summary Preview */}
-              <div className="p-3.5 rounded-2xl bg-[#EDF7FD] dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/40 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <Receipt className="w-5 h-5 text-primary shrink-0" />
-                  <div className="min-w-0">
-                    <p className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
-                      {selectedSeriesId === 0
-                        ? "ExamBoost All-Access Pass"
-                        : selectedSeriesObj?.title || `Series #${selectedSeriesId}`}
-                    </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Official PDF Receipt + Terms + Privacy Email
-                    </p>
-                  </div>
+            {/* Selected Plans Summary & Submit */}
+            <div className="p-5 rounded-2xl bg-[#EDF7FD] dark:bg-sky-950/25 border border-sky-200 dark:border-sky-800/40 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Receipt className="w-5 h-5 text-primary" />
+                  <h3 className="text-sm font-black text-slate-900 dark:text-white">
+                    Selected Plans to Unlock ({selectedPlans.length})
+                  </h3>
                 </div>
-                <div className="text-right shrink-0">
-                  {selectedSeriesObj?.price_inr ? (
-                    <span className="text-[11px] line-through text-slate-400 mr-1.5">
-                      ₹{Number(selectedSeriesObj.price_inr).toLocaleString("en-IN")}
+                {selectedPlans.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSeriesIds([])}
+                    className="text-[11px] font-bold text-rose-600 hover:underline"
+                  >
+                    Clear All
+                  </button>
+                )}
+              </div>
+
+              {selectedPlans.length === 0 ? (
+                <div className="p-4 rounded-xl bg-white/80 dark:bg-slate-900/60 border border-dashed border-sky-300 dark:border-sky-800 text-xs font-semibold text-slate-500 text-center">
+                  Right side se <strong>Exam Category → Sub-Exam → Plan Tier (Basic / Premium / Elite)</strong> select karein.
+                </div>
+              ) : (
+                <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                  {selectedPlans.map((p) => (
+                    <div
+                      key={p.id}
+                      className="p-3 rounded-xl bg-white dark:bg-[#0f172a] border border-sky-200/80 dark:border-slate-800 flex items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300">
+                            {p.exam}
+                          </span>
+                          <span className="text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-orange-100 text-[#FF7014] dark:bg-orange-500/15">
+                            {p.planTier}
+                          </span>
+                        </div>
+                        <p className="text-xs font-extrabold text-slate-900 dark:text-white truncate mt-1">
+                          {p.title}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <div className="text-right">
+                          <span className="text-[10px] line-through text-slate-400 block">
+                            ₹{Number(p.price_inr || 0).toLocaleString("en-IN")}
+                          </span>
+                          <span className="text-xs font-black text-[#FF7014]">₹0</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => toggleSelectSeries(p.id)}
+                          className="p-1 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-600"
+                          title="Remove"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="pt-2 border-t border-sky-200/70 dark:border-sky-800/40 flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                    Total Official Invoice Amount
+                  </p>
+                  <p className="text-[11px] text-slate-500">
+                    Sends ₹0 PDF Receipt + Terms + Privacy
+                  </p>
+                </div>
+                <div className="text-right">
+                  {totalMrpSelected > 0 && (
+                    <span className="text-xs line-through text-slate-400 mr-1.5">
+                      ₹{totalMrpSelected.toLocaleString("en-IN")}
                     </span>
-                  ) : null}
-                  <span className="text-base font-black text-[#FF7014]">₹0</span>
+                  )}
+                  <span className="text-xl font-black text-[#FF7014]">₹0</span>
                 </div>
               </div>
 
               <button
                 type="submit"
-                disabled={grantingUser}
+                disabled={grantingUser || selectedPlans.length === 0}
                 className="w-full py-3.5 bg-[#FF7014] hover:bg-[#e55f0b] disabled:opacity-50 text-white rounded-xl font-extrabold text-sm shadow-md shadow-orange-500/20 flex items-center justify-center gap-2 transition-all"
               >
                 {grantingUser ? (
@@ -451,88 +750,297 @@ export default function AdminAccess() {
                 ) : (
                   <Send className="w-4 h-4" />
                 )}
-                {grantingUser ? "Unlocking & Sending ₹0 Receipt..." : "Grant ₹0 Access & Send Purchase Email"}
+                {grantingUser
+                  ? "Unlocking Selected Plan(s) & Sending ₹0 Mail..."
+                  : selectedPlans.length > 1
+                    ? `Grant ₹0 Access for ${selectedPlans.length} Plans`
+                    : "Grant ₹0 Access & Send Purchase Email"}
               </button>
-            </form>
-          </motion.div>
+            </div>
+          </div>
 
-          {/* Demo Account Generator */}
-          <div className="bg-white dark:bg-[#0f172a] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-7">
-            <div className="flex items-center gap-3.5 mb-5">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                <UserPlus className="w-5 h-5" />
-              </div>
+          {/* RIGHT: Guided Steps 2 -> 3 -> 4 */}
+          <div className="xl:col-span-8 space-y-6">
+            {/* Quick search bar */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white">Create Demo Sandbox</h2>
-                <p className="text-xs text-slate-500 font-semibold">Instant verified testing account</p>
+                <h2 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+                  <Unlock className="w-5 h-5 text-[#FF7014]" />
+                  Kaunsa Access Dena Hai? (Pick Exam &amp; Plan Tier)
+                </h2>
+                <p className="text-xs text-slate-500 font-semibold">
+                  Step-by-step Category, Sub-Exam aur Basic/Premium/Elite plan choose karein — ya quick search use karein.
+                </p>
+              </div>
+              <div className="relative w-full sm:w-64 shrink-0">
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={planSearchQuery}
+                  onChange={(e) => setPlanSearchQuery(e.target.value)}
+                  placeholder="Quick search JEE Elite, CPA..."
+                  className="w-full pl-9 pr-8 py-2 bg-slate-50 dark:bg-[#020617] border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-semibold outline-none focus:border-primary"
+                />
+                {planSearchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setPlanSearchQuery("")}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
             </div>
 
-            <form className="flex flex-col gap-3" onSubmit={handleCreateDemo}>
-              {demoMessage && (
-                <div
-                  className={`p-3 rounded-xl border text-xs font-bold ${
-                    demoMessage.type === "success"
-                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                      : "bg-rose-50 text-rose-700 border-rose-200"
-                  }`}
-                >
-                  {demoMessage.text}
-                </div>
-              )}
+            {!planSearchQuery.trim() && (
+              <>
+                {/* STEP 2: Exam Category */}
+                <div className="space-y-2.5">
+                  <div className="flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[11px] font-black flex items-center justify-center">
+                      2
+                    </span>
+                    <span className="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                      <Layers className="w-3.5 h-3.5 text-primary" />
+                      Select Exam Category
+                    </span>
+                  </div>
 
-              <input
-                type="text"
-                required
-                value={demoName}
-                onChange={(e) => setDemoName(e.target.value)}
-                placeholder="Demo Name (e.g. Sales Demo)"
-                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#020617] border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold"
-              />
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input
-                  type="email"
-                  required
-                  value={demoEmail}
-                  onChange={(e) => setDemoEmail(e.target.value)}
-                  placeholder="demo@examboost.in"
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#020617] border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold"
-                />
-                <input
-                  type="text"
-                  required
-                  minLength={6}
-                  value={demoPassword}
-                  onChange={(e) => setDemoPassword(e.target.value)}
-                  placeholder="Password (min 6)"
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#020617] border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold"
-                />
+                  <div className="flex flex-wrap gap-2">
+                    {categories.map((cat) => {
+                      const active = cat.name === activeCategory;
+                      const selectedInCat = selectedPlans.filter((p) => p.category === cat.name).length;
+                      return (
+                        <button
+                          key={cat.name}
+                          type="button"
+                          onClick={() => setActiveCategory(cat.name)}
+                          className={`px-3.5 py-2 rounded-xl text-xs font-extrabold border transition-all flex items-center gap-2 ${
+                            active
+                              ? "bg-primary text-white border-primary shadow-sm shadow-primary/25"
+                              : "bg-slate-50 dark:bg-[#020617] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-primary/50"
+                          }`}
+                        >
+                          <span>{cat.name}</span>
+                          <span
+                            className={`px-1.5 py-0.5 rounded-md text-[10px] font-black ${
+                              active
+                                ? "bg-white/20 text-white"
+                                : "bg-slate-200/80 dark:bg-slate-800 text-slate-500"
+                            }`}
+                          >
+                            {cat.count}
+                          </span>
+                          {selectedInCat > 0 && (
+                            <span className="w-4 h-4 rounded-full bg-[#FF7014] text-white text-[10px] font-black flex items-center justify-center">
+                              {selectedInCat}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* STEP 3: Specific Exam Track (e.g. JEE Main vs JEE Advanced) */}
+                <div className="space-y-2.5">
+                  <div className="flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[11px] font-black flex items-center justify-center">
+                      3
+                    </span>
+                    <span className="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                      <GraduationCap className="w-3.5 h-3.5 text-primary" />
+                      Select Exam Track ({activeCategory})
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+                    {examTracks.map((trk) => {
+                      const active = trk.exam === activeExam;
+                      const selectedInExam = selectedPlans.filter((p) => p.exam === trk.exam).length;
+                      return (
+                        <button
+                          key={trk.exam}
+                          type="button"
+                          onClick={() => setActiveExam(trk.exam)}
+                          className={`p-3 rounded-xl border text-left transition-all relative ${
+                            active
+                              ? "bg-[#EDF7FD] dark:bg-sky-950/40 border-primary ring-2 ring-primary/20"
+                              : "bg-white dark:bg-[#020617]/50 border-slate-200 dark:border-slate-800 hover:border-primary/40"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate">
+                              {trk.exam}
+                            </span>
+                            {selectedInExam > 0 && (
+                              <span className="px-1.5 py-0.5 rounded-full bg-[#FF7014] text-white text-[10px] font-black shrink-0">
+                                {selectedInExam}
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-[11px] font-semibold text-slate-500 block mt-0.5">
+                            {trk.count} {trk.count === 1 ? "Plan" : "Plans"} available
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* STEP 4: Tier / Plan Cards (Basic vs Premium vs Elite) */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-full bg-[#FF7014] text-white text-[11px] font-black flex items-center justify-center">
+                    {planSearchQuery.trim() ? "★" : "4"}
+                  </span>
+                  <span className="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                    <Award className="w-3.5 h-3.5 text-[#FF7014]" />
+                    {planSearchQuery.trim()
+                      ? `Search Results (${visiblePlans.length})`
+                      : `Choose Plan Tier for ${activeExam} (Basic / Premium / Elite)`}
+                  </span>
+                </div>
+                <span className="text-[11px] font-semibold text-slate-400">
+                  Click card(s) to select
+                </span>
               </div>
 
-              <label className="flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={grantAllAccess}
-                  onChange={(e) => setGrantAllAccess(e.target.checked)}
-                  className="rounded accent-emerald-600"
-                />
-                Grant All-Access Platform Pass automatically
-              </label>
+              {fetchingUsers ? (
+                <div className="py-16 flex justify-center">
+                  <Loader2 className="w-7 h-7 animate-spin text-primary" />
+                </div>
+              ) : visiblePlans.length === 0 ? (
+                <div className="py-12 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 text-center text-sm text-slate-400 font-semibold">
+                  No plans found matching your filter.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {visiblePlans.map((plan) => {
+                    const isSelected = selectedSeriesIds.includes(plan.id);
+                    const isAlreadyOwned = ownedSeriesSet.has(plan.id);
+                    const isElite = /elite|ultimate|pro|mentorship|complete/i.test(plan.planTier);
+                    const isPopular = /premium|popular/i.test(plan.planTier);
 
-              <button
-                type="submit"
-                disabled={loadingDemo}
-                className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all"
-              >
-                {loadingDemo ? <Loader2 className="w-4 h-4 animate-spin" /> : <PlusCircle className="w-4 h-4" />}
-                {loadingDemo ? "Creating..." : "Create Demo Account"}
-              </button>
-            </form>
+                    return (
+                      <button
+                        key={plan.id}
+                        type="button"
+                        disabled={isAlreadyOwned}
+                        onClick={() => toggleSelectSeries(plan.id)}
+                        className={`text-left rounded-2xl p-5 border transition-all flex flex-col justify-between gap-4 relative ${
+                          isAlreadyOwned
+                            ? "bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/40 opacity-80 cursor-not-allowed"
+                            : isSelected
+                              ? "bg-gradient-to-b from-[#EDF7FD] to-white dark:from-sky-950/50 dark:to-[#0f172a] border-[#FF7014] ring-2 ring-[#FF7014]/25 shadow-md"
+                              : "bg-slate-50/70 dark:bg-[#020617]/60 border-slate-200 dark:border-slate-800 hover:border-primary/60 hover:bg-white dark:hover:bg-[#0f172a]"
+                        }`}
+                      >
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <span
+                              className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider ${
+                                isElite
+                                  ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900"
+                                  : isPopular
+                                    ? "bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300"
+                                    : "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                              }`}
+                            >
+                              {plan.planTier}
+                            </span>
+
+                            {isAlreadyOwned ? (
+                              <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-black">
+                                Already Owned
+                              </span>
+                            ) : isSelected ? (
+                              <span className="w-6 h-6 rounded-full bg-[#FF7014] text-white flex items-center justify-center shadow-sm">
+                                <Check className="w-3.5 h-3.5 stroke-[3]" />
+                              </span>
+                            ) : (
+                              <span className="text-[10px] font-bold text-slate-400">
+                                #{plan.id}
+                              </span>
+                            )}
+                          </div>
+
+                          <div>
+                            {planSearchQuery.trim() && (
+                              <p className="text-[10px] font-bold text-primary uppercase tracking-wider mb-0.5">
+                                {plan.category} • {plan.exam}
+                              </p>
+                            )}
+                            <h3 className="text-base font-black text-slate-900 dark:text-white leading-snug">
+                              {plan.title}
+                            </h3>
+                            <p className="text-xs font-bold text-slate-500 mt-1">
+                              {plan.total_tests} {plan.unitLabel || "Tests"} •{" "}
+                              <span className="text-slate-700 dark:text-slate-300">
+                                {plan.validity}
+                              </span>
+                            </p>
+                          </div>
+
+                          {plan.highlights && plan.highlights.length > 0 && (
+                            <ul className="space-y-1.5 pt-1 border-t border-slate-200/70 dark:border-slate-800">
+                              {plan.highlights.slice(0, 3).map((hl, idx) => (
+                                <li
+                                  key={idx}
+                                  className="text-[11px] font-medium text-slate-600 dark:text-slate-400 flex items-start gap-1.5 leading-snug"
+                                >
+                                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                                  <span>{hl}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+
+                        <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+                          <div>
+                            <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400 block">
+                              Free Grant Value
+                            </span>
+                            <div className="flex items-baseline gap-1.5">
+                              <span className="text-lg font-black text-[#FF7014]">₹0</span>
+                              {plan.price_inr > 0 && (
+                                <span className="text-xs line-through text-slate-400 font-semibold">
+                                  MRP ₹{Number(plan.price_inr).toLocaleString("en-IN")}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <span
+                            className={`px-3 py-1.5 rounded-lg text-xs font-extrabold ${
+                              isAlreadyOwned
+                                ? "bg-emerald-100 text-emerald-700"
+                                : isSelected
+                                  ? "bg-[#FF7014] text-white"
+                                  : "bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-200"
+                            }`}
+                          >
+                            {isAlreadyOwned ? "Unlocked" : isSelected ? "Selected" : "Select"}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
         </div>
+      </motion.form>
 
-        {/* Right Column: Active Free Grants Ledger */}
-        <div className="lg:col-span-7 bg-white dark:bg-[#0f172a] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col min-h-[620px]">
+      {/* Bottom Grid: Granted Access Ledger (Left 8 cols) + Quick Demo Account Generator (Right 4 cols) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Granted Access Ledger */}
+        <div className="lg:col-span-8 bg-white dark:bg-[#0f172a] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col min-h-[520px]">
           <div className="p-6 border-b border-slate-200 dark:border-slate-800 flex flex-col gap-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
@@ -541,31 +1049,20 @@ export default function AdminAccess() {
                   Granted Access Ledger ({filteredGrants.length})
                 </h2>
                 <p className="text-xs text-slate-500 font-semibold">
-                  All ₹0 grants &amp; All-Access passes with 1-click ₹0 receipt resend and revoke
+                  Specific ₹0 exam grants with 1-click official ₹0 receipt resend &amp; revoke
                 </p>
               </div>
-              <div className="flex gap-1.5">
-                {(
-                  [
-                    { id: "all", label: "All" },
-                    { id: "all-access", label: "All-Access" },
-                    { id: "series", label: "Series" },
-                  ] as const
-                ).map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setLedgerFilter(tab.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                      ledgerFilter === tab.id
-                        ? "bg-primary text-white"
-                        : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
+              <select
+                value={ledgerCategoryFilter}
+                onChange={(e) => setLedgerCategoryFilter(e.target.value)}
+                className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#020617] border border-slate-200 dark:border-slate-800 text-xs font-bold outline-none"
+              >
+                {ledgerCategories.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat === "all" ? "All Categories" : cat}
+                  </option>
                 ))}
-              </div>
+              </select>
             </div>
 
             <div className="relative">
@@ -574,13 +1071,13 @@ export default function AdminAccess() {
                 type="text"
                 value={searchLedger}
                 onChange={(e) => setSearchLedger(e.target.value)}
-                placeholder="Search by student name, email, or series title..."
+                placeholder="Search by student name, email, exam (JEE Main, US CPA), or plan tier..."
                 className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-[#020617] border border-slate-200 dark:border-slate-800 rounded-xl text-xs sm:text-sm font-semibold outline-none"
               />
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-6 space-y-3">
+          <div className="flex-1 overflow-y-auto p-6 space-y-3 max-h-[600px]">
             {fetchingUsers ? (
               <div className="py-20 flex justify-center">
                 <Loader2 className="w-7 h-7 animate-spin text-primary" />
@@ -603,6 +1100,9 @@ export default function AdminAccess() {
                         <h4 className="font-bold text-sm text-slate-900 dark:text-white">
                           {g.fullName}
                         </h4>
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-100 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300">
+                          {g.exam}
+                        </span>
                         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
                           {g.seriesTitle}
                         </span>
@@ -655,6 +1155,84 @@ export default function AdminAccess() {
               })
             )}
           </div>
+        </div>
+
+        {/* Demo Sandbox Generator (Uses Specific Selected Plans — never All-Access) */}
+        <div className="lg:col-span-4 bg-white dark:bg-[#0f172a] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-7">
+          <div className="flex items-center gap-3.5 mb-5">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <UserPlus className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                Create Demo Sandbox
+              </h2>
+              <p className="text-xs text-slate-500 font-semibold">
+                Verified testing account with exact selected plans
+              </p>
+            </div>
+          </div>
+
+          <form className="flex flex-col gap-3" onSubmit={handleCreateDemo}>
+            {demoMessage && (
+              <div
+                className={`p-3 rounded-xl border text-xs font-bold ${
+                  demoMessage.type === "success"
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    : "bg-rose-50 text-rose-700 border-rose-200"
+                }`}
+              >
+                {demoMessage.text}
+              </div>
+            )}
+
+            <input
+              type="text"
+              required
+              value={demoName}
+              onChange={(e) => setDemoName(e.target.value)}
+              placeholder="Demo Name (e.g. JEE Tester)"
+              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#020617] border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold"
+            />
+            <input
+              type="email"
+              required
+              value={demoEmail}
+              onChange={(e) => setDemoEmail(e.target.value)}
+              placeholder="demo-jee@examboost.in"
+              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#020617] border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold"
+            />
+            <input
+              type="text"
+              required
+              minLength={6}
+              value={demoPassword}
+              onChange={(e) => setDemoPassword(e.target.value)}
+              placeholder="Password (min 6 chars)"
+              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#020617] border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold"
+            />
+
+            <label className="flex items-start gap-2 text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer pt-1">
+              <input
+                type="checkbox"
+                checked={demoUseSelectedPlans}
+                onChange={(e) => setDemoUseSelectedPlans(e.target.checked)}
+                className="mt-0.5 rounded accent-emerald-600"
+              />
+              <span>
+                Unlock currently selected plan(s) ({selectedPlans.length > 0 ? selectedPlans.map((p) => p.title).join(", ") : "none selected above"})
+              </span>
+            </label>
+
+            <button
+              type="submit"
+              disabled={loadingDemo}
+              className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all mt-1"
+            >
+              {loadingDemo ? <Loader2 className="w-4 h-4 animate-spin" /> : <PlusCircle className="w-4 h-4" />}
+              {loadingDemo ? "Creating..." : "Create Demo Account"}
+            </button>
+          </form>
         </div>
       </div>
     </div>
