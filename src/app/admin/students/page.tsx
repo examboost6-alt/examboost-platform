@@ -37,6 +37,8 @@ type StudentRow = {
   photo_path?: string | null;
   created_at?: string | null;
   total_visits?: number; // Added from API
+  purchased_plans?: string[];
+  total_spent?: number;
 };
 
 type AnonymousVisitor = {
@@ -314,7 +316,7 @@ export default function AdminStudentsPage() {
                   <tr className="bg-slate-50/80 dark:bg-[#020617]/50 border-b border-slate-200 dark:border-slate-800 text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest">
                     <th className="p-4 pl-6 font-black uppercase">Enrolled Profile</th>
                     <th className="p-4 font-black uppercase">Verified Contact</th>
-                    <th className="p-4 font-black uppercase">Examination Goal</th>
+                    <th className="p-4 font-black uppercase">Purchased Plans</th>
                     <th className="p-4 font-black uppercase text-center">Total Visits</th>
                     <th className="p-4 pr-6 font-black uppercase text-right">Access Controls</th>
                   </tr>
@@ -364,7 +366,20 @@ export default function AdminStudentsPage() {
                           <span className="font-semibold text-slate-600 dark:text-slate-300">{r.phone || "—"}</span>
                         </td>
                         <td className="p-4">
-                          <span className="font-semibold text-slate-600 dark:text-slate-300">{r.target_exam || "—"}</span>
+                          {r.purchased_plans && r.purchased_plans.length > 0 ? (
+                            <div className="flex flex-col gap-1">
+                              <span className="inline-flex w-fit items-center rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400">
+                                {r.purchased_plans.join(", ")}
+                              </span>
+                              <span className="text-[11px] font-extrabold text-slate-500">
+                                Paid: ₹{(r.total_spent || 0).toLocaleString("en-IN")}
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="text-slate-400 font-semibold">
+                              {r.target_exam || "Free / Unpurchased"}
+                            </span>
+                          )}
                         </td>
                         <td className="p-4 text-center">
                           <span className="inline-flex items-center justify-center min-w-[2rem] bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-500/10 dark:text-indigo-400 dark:border-indigo-500/20 px-2.5 py-1 rounded-lg font-black text-xs shadow-sm">

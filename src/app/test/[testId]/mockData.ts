@@ -1,10 +1,33 @@
 export const jeeSubjectsList = ['Physics', 'Chemistry', 'Mathematics'];
 export const neetSubjectsList = ['Physics', 'Chemistry', 'Botany', 'Zoology'];
+export {
+  cpaSubjectsList,
+  CPA_QUESTION_BANK,
+  getCpaMockQuestions,
+  getCpaSubjectsForTest,
+} from './cpaMockData';
+export {
+  calculateCpaScaledScore,
+  getCpaPaperConfig,
+} from './cpaBlueprintConfig';
+import { CPA_QUESTION_BANK } from './cpaMockData';
+import {
+  generateParametricCpaMcq,
+  generateParametricCpaTbs,
+} from './cpaParametricBank';
+import type { CpaSectionCode } from './cpaBlueprintConfig';
 
 export type QuestionType = {
     id: number;
     subject: string;
     type: 'MCQ' | 'Numerical';
+    diagramId?: string;
+    topic?: string;
+    formula?: string;
+    solutionEn?: string;
+    solutionHi?: string;
+    mistakeHintEn?: string;
+    mistakeHintHi?: string;
     textEn: string;
     textHi: string;
     options?: { id: number; textEn: string; textHi: string }[];
@@ -48,30 +71,117 @@ import { mock12Questions } from './data/mock12';
 import { mock13Questions } from './data/mock13';
 import { mock14Questions } from './data/mock14';
 import { mock15Questions } from './data/mock15';
+import {
+    chemistryDiagramQuestions,
+    mathDiagramQuestions,
+    physicsDiagramQuestions,
+} from './data/jeeDiagramBank';
+
+/**
+ * Injects all 30 JEE-authentic diagram questions (10 per subject: 8 MCQ + 2 Numerical)
+ * into every JEE mock while preserving the 75-question pattern (id 1..75, 20 MCQ + 5 Numerical per subject).
+ * Rotation offset staggers Q1 across different mock tests / plan free demos.
+ */
+const injectJeeDiagramQuestions = (
+    baseQuestions: QuestionType[],
+    rotationOffset = 0
+): QuestionType[] => {
+    const merged = [...baseQuestions];
+
+    const applySlice = (
+        questions: typeof physicsDiagramQuestions,
+        mcqIndices: number[],
+        numIndices: number[]
+    ) => {
+        const mcqs = questions.filter((q) => q.type === 'MCQ');
+        const nums = questions.filter((q) => q.type === 'Numerical');
+
+        mcqIndices.forEach((slotIdx, i) => {
+            const source = mcqs[(i + rotationOffset) % mcqs.length];
+            const existing = merged[slotIdx];
+            if (source && existing) {
+                merged[slotIdx] = {
+                    ...source,
+                    id: existing.id,
+                    subject: existing.subject,
+                };
+            }
+        });
+
+        numIndices.forEach((slotIdx, i) => {
+            const source = nums[(i + rotationOffset) % nums.length];
+            const existing = merged[slotIdx];
+            if (source && existing) {
+                merged[slotIdx] = {
+                    ...source,
+                    id: existing.id,
+                    subject: existing.subject,
+                };
+            }
+        });
+    };
+
+    // Physics: indices 0..19 (MCQ), 20..24 (Numerical)
+    applySlice(physicsDiagramQuestions, [0, 1, 2, 3, 4, 5, 6, 7], [20, 21]);
+    // Chemistry: indices 25..44 (MCQ), 45..49 (Numerical)
+    applySlice(chemistryDiagramQuestions, [25, 26, 27, 28, 29, 30, 31, 32], [45, 46]);
+    // Mathematics: indices 50..69 (MCQ), 70..74 (Numerical)
+    applySlice(mathDiagramQuestions, [50, 51, 52, 53, 54, 55, 56, 57], [70, 71]);
+
+    return merged;
+};
+
+const ALL_JEE_MOCK_POOL = [
+    mock1Questions,
+    mock2Questions,
+    mock3Questions,
+    mock4Questions,
+    mock5Questions,
+    mock6Questions,
+    mock7Questions,
+    mock8Questions,
+    mock9Questions,
+    mock10Questions,
+    mock11Questions,
+    mock12Questions,
+    mock13Questions,
+    mock14Questions,
+    mock15Questions,
+];
 
 export const getJeeMockQuestions = (testId: string): QuestionType[] => {
-    // Extract the test number from the testId, handling both 'test-1' and 'mock-eng-1-test-1' formats
     const match = testId.match(/test-(\d+)/);
-    const testNum = match ? parseInt(match[1]) : 1;
+    const rawNum = match ? parseInt(match[1], 10) : 1;
 
-    switch (testNum) {
-        case 1: return mock1Questions;
-        case 2: return mock2Questions;
-        case 3: return mock3Questions;
-        case 4: return mock4Questions;
-        case 5: return mock5Questions;
-        case 6: return mock6Questions;
-        case 7: return mock7Questions;
-        case 8: return mock8Questions;
-        case 9: return mock9Questions;
-        case 10: return mock10Questions;
-        case 11: return mock11Questions;
-        case 12: return mock12Questions;
-        case 13: return mock13Questions;
-        case 14: return mock14Questions;
-        case 15: return mock15Questions;
-        default: return mock1Questions;
+    // Guarantee Basic, Premium, and Elite Free Full Mock 01 load 3 completely distinct papers!
+    let mockShift = 0;
+    let diagramRotation = 0;
+
+    if (testId.startsWith('mock-eng-premium') || testId.startsWith('mock-eng-main-premium')) {
+        mockShift = 1; // Free Mock 01 loads mock2Questions (split-dielectric capacitor Q1, distinct 75 Qs)
+        diagramRotation = 3;
+    } else if (testId.startsWith('mock-eng-elite') || testId.startsWith('mock-eng-main-elite')) {
+        mockShift = 2; // Free Mock 01 loads mock3Questions (prism optics Q1, distinct 75 Qs)
+        diagramRotation = 6;
+    } else if (testId.startsWith('mock-eng-basic') || testId.startsWith('mock-eng-main-basic')) {
+        mockShift = 0; // Free Mock 01 loads mock1Questions (pulley tension Q1)
+        diagramRotation = 0;
+    } else if (testId.startsWith('mock-eng-adv-premium')) {
+        mockShift = 4;
+        diagramRotation = 2;
+    } else if (testId.startsWith('mock-eng-adv-elite')) {
+        mockShift = 5;
+        diagramRotation = 5;
+    } else if (testId.startsWith('mock-eng-adv-basic') || testId.startsWith('mock-eng-2')) {
+        mockShift = 3;
+        diagramRotation = 1;
     }
+
+    const poolIndex = (Math.max(1, rawNum) - 1 + mockShift) % ALL_JEE_MOCK_POOL.length;
+    return injectJeeDiagramQuestions(
+        ALL_JEE_MOCK_POOL[poolIndex],
+        (diagramRotation + Math.max(0, rawNum - 1)) % 8
+    );
 };
 
 const neetFallbackGen = Array.from({ length: 180 }).map((_, i) => {
@@ -152,7 +262,60 @@ export const SYLLABUS: any = {
 };
 
 export const generateAIMockQuestions = (params: any): { qs: QuestionType[], subs: string[] } => {
-    const { selectedChapters = [], questionCount = 30, examType = 'Engineering', difficulty = 'Mixed' } = params;
+    const { selectedChapters = [], questionCount = 30, examType = 'Engineering', difficulty = 'Mixed', subject: targetCpaSec = 'FAR', cpaIncludeTbs = true } = params;
+
+    if (examType === 'US CPA') {
+        const chapList: string[] = Array.isArray(selectedChapters)
+            ? selectedChapters
+            : [
+                ...(Array.isArray(selectedChapters?.['11th']) ? selectedChapters['11th'] : []),
+                ...(Array.isArray(selectedChapters?.['12th']) ? selectedChapters['12th'] : []),
+              ];
+        const secCode: CpaSectionCode =
+            targetCpaSec === 'AUD' || targetCpaSec === 'REG' || targetCpaSec === 'BAR' || targetCpaSec === 'ISC' || targetCpaSec === 'TCP'
+                ? targetCpaSec
+                : 'FAR';
+        const seed = Date.now() % 90000;
+        const questions: QuestionType[] = [];
+        const normalizedBank = CPA_QUESTION_BANK.map((q) => ({
+            ...q,
+            options: q.options?.map((o, idx) => ({ ...o, id: idx + 1 })),
+            correctOption: typeof q.correctOption === 'number' ? q.correctOption + 1 : undefined,
+        }));
+        const matchingStatic = normalizedBank.filter(
+            (q) => q.subject === secCode || (secCode === 'BAR' && q.subject === 'Discipline')
+        );
+        const tbsSlots = cpaIncludeTbs ? Math.max(2, Math.floor(questionCount * 0.2)) : 0;
+        const mcqSlots = questionCount - tbsSlots;
+
+        for (let i = 0; i < mcqSlots; i++) {
+            const chapName = chapList[i % Math.max(1, chapList.length)] || `${secCode} Blueprint Topic`;
+            if (i < matchingStatic.length && matchingStatic[i].type === 'MCQ' && (i + seed) % 2 === 0) {
+                questions.push({
+                    ...matchingStatic[i],
+                    id: i + 1,
+                    subject: 'T1: MCQ',
+                    topic: matchingStatic[i].topic || chapName,
+                });
+            } else {
+                const item = generateParametricCpaMcq(secCode, seed + i * 19, 'T1: MCQ');
+                questions.push({
+                    ...item,
+                    id: i + 1,
+                    topic: `${chapName} • ${item.topic}`,
+                });
+            }
+        }
+        for (let j = 0; j < tbsSlots; j++) {
+            const tbsItem = generateParametricCpaTbs(secCode, seed + 500 + j * 29, 'T2: TBS');
+            questions.push({
+                ...tbsItem,
+                id: mcqSlots + j + 1,
+            });
+        }
+        const subs = tbsSlots > 0 ? ['T1: MCQ', 'T2: TBS'] : ['T1: MCQ'];
+        return { qs: questions, subs };
+    }
     
     // Build a map of chapter to subject
     const chapterToSubject: Record<string, string> = {};

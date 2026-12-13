@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import Razorpay from 'razorpay';
 import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
+import { resolveEngineeringSeriesId } from '@/lib/engineeringPlans';
+import { resolveMedicalSeriesId } from '@/lib/medicalPlans';
+import { resolveCpaSeriesId } from '@/lib/cpaPlans';
 
 function getSupabaseAdmin() {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -54,11 +57,15 @@ export async function POST(req: Request) {
             authenticatedUserEmail = userRes.user.email || null;
         }
 
-        // Resolve numeric seriesId from request
+        // Resolve numeric seriesId from request (supports numeric IDs and Engineering/Medical/CPA plan slugs)
+        const resolvedSlugId =
+            resolveCpaSeriesId(seriesId ?? courseId) ??
+            resolveMedicalSeriesId(seriesId ?? courseId) ??
+            resolveEngineeringSeriesId(seriesId ?? courseId);
         const numericSeriesId =
             seriesId !== undefined && seriesId !== null && Number.isFinite(Number(seriesId))
                 ? Number(seriesId)
-                : null;
+                : resolvedSlugId;
 
         let authoritativeAmountInr: number | null = null;
         let resolvedProductTitle = 'ExamBoost Test Series';
@@ -162,6 +169,14 @@ export async function POST(req: Request) {
                 {
                     success: false,
                     code: 'GATEWAY_UNCONFIGURED',
+                    sandboxAvailable: process.env.NODE_ENV !== 'production',
+                    product: numericSeriesId
+                      ? {
+                          id: numericSeriesId,
+                          title: resolvedProductTitle,
+                          priceInr: authoritativeAmountInr,
+                        }
+                      : undefined,
                     error: 'Razorpay payment gateway keys are not configured in this environment.',
                 },
                 { status: 503 }

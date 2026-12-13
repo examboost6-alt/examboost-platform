@@ -78,10 +78,40 @@ export async function GET(req: Request) {
             return v;
         }).sort((a: any, b: any) => new Date(b.lastActive).getTime() - new Date(a.lastActive).getTime());
 
-        // Enqueue profile total visits
+        // Enrich profiles with visits + real purchases
+        const [{ data: purchaseRows }, { data: seriesRows }] = await Promise.all([
+            supabaseAdmin
+                .from("purchases")
+                .select("user_id, series_id, amount, status")
+                .eq("status", "success"),
+            supabaseAdmin
+                .from("test_series")
+                .select("id, title"),
+        ]);
+
+        const seriesTitleMap: Record<number, string> = {};
+        (seriesRows || []).forEach((s: any) => {
+            seriesTitleMap[Number(s.id)] = s.title;
+        });
+
+        const purchaseMap: Record<string, { titles: string[]; totalSpent: number }> = {};
+        (purchaseRows || []).forEach((p: any) => {
+            if (!purchaseMap[p.user_id]) {
+                purchaseMap[p.user_id] = { titles: [], totalSpent: 0 };
+            }
+            const sid = Number(p.series_id);
+            const label = sid === 0 ? "All-Access Pass" : (seriesTitleMap[sid] || `Series #${sid}`);
+            if (!purchaseMap[p.user_id].titles.includes(label)) {
+                purchaseMap[p.user_id].titles.push(label);
+            }
+            purchaseMap[p.user_id].totalSpent += Number(p.amount || 0);
+        });
+
         const enrichedProfiles = (profiles || []).map((p: any) => ({
             ...p,
-            total_visits: profileViewMap[p.id] || 0
+            total_visits: profileViewMap[p.id] || 0,
+            purchased_plans: purchaseMap[p.id]?.titles || [],
+            total_spent: purchaseMap[p.id]?.totalSpent || 0,
         }));
 
         return NextResponse.json({

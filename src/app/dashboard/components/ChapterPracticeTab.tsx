@@ -37,11 +37,7 @@ export default function ChapterPracticeTab({
   return (
     <div className="space-y-6">
       {/* Homepage-Matched Navy AI Generator Banner */}
-      <div className="relative bg-gradient-to-r from-[#142B50] via-[#163B70] to-[#164A83] rounded-[22px] p-5 sm:p-7 text-white shadow-[0_18px_40px_-18px_rgba(20,43,80,0.45)] flex flex-col md:flex-row items-start md:items-center justify-between gap-4 overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-[#FF7014]/20 blur-2xl pointer-events-none"
-        />
+      <div className="relative bg-[#142B50] rounded-[20px] p-5 sm:p-7 text-white border border-slate-700/40 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 overflow-hidden">
         <div className="relative z-10 flex items-center gap-4">
           <GlassIcon3D icon={Sparkles} variant="orange" size="lg" styleMode="clay" />
           <div>

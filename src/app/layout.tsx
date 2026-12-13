@@ -4,6 +4,7 @@ import { ReactNode } from 'react';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { PwaInstallBootstrap } from '@/components/PwaInstallManager';
 import Script from 'next/script';
 
 import { Inter } from 'next/font/google';
@@ -87,9 +88,9 @@ export const metadata: Metadata = {
         },
     },
     icons: {
-        icon: '/logo.png',
-        apple: '/logo.png',
-        shortcut: '/logo.png',
+        icon: '/icon-192.png',
+        apple: '/apple-touch-icon.png',
+        shortcut: '/icon-192.png',
     },
     verification: {
         google: 'your-google-verification-code',
@@ -202,6 +203,7 @@ export default function RootLayout({
             </head>
             <body className={`antialiased font-sans ${inter.variable} overflow-x-clip`}>
                 <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
+                    <PwaInstallBootstrap />
                     <AnalyticsTracker />
                     <Navbar />
                     <main className="overflow-x-clip flex-1 w-full">

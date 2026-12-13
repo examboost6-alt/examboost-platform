@@ -650,22 +650,31 @@ export default function ProfileSettingsTab({
                   <label className="block text-xs font-extrabold text-[#142B50] dark:text-slate-200 mb-2">
                     Default CBT Question Language
                   </label>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    {(["English", "Hindi"] as const).map((lang) => (
-                      <button
-                        key={lang}
-                        type="button"
-                        onClick={() => setDefaultLang(lang)}
-                        className={`h-11 rounded-[12px] border text-xs font-extrabold transition-all ${
-                          defaultLang === lang
-                            ? "bg-[#142B50] dark:bg-[#164A83] text-white border-[#142B50]"
-                            : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-[#142B50] dark:text-slate-300"
-                        }`}
-                      >
-                        {lang === "Hindi" ? "हिन्दी (Hindi)" : "English"}
-                      </button>
-                    ))}
-                  </div>
+                  {examData.id === "us-cpa" ? (
+                    <div className="h-11 px-4 rounded-[12px] bg-[#142B50] text-white text-xs font-extrabold flex items-center justify-between">
+                      <span>English (AICPA Prometric Standard)</span>
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#FF7014] text-white">
+                        Fixed
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {(["English", "Hindi"] as const).map((lang) => (
+                        <button
+                          key={lang}
+                          type="button"
+                          onClick={() => setDefaultLang(lang)}
+                          className={`h-11 rounded-[12px] border text-xs font-extrabold transition-all ${
+                            defaultLang === lang
+                              ? "bg-[#142B50] dark:bg-[#164A83] text-white border-[#142B50]"
+                              : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-[#142B50] dark:text-slate-300"
+                          }`}
+                        >
+                          {lang === "Hindi" ? "हिन्दी (Hindi)" : "English"}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div>

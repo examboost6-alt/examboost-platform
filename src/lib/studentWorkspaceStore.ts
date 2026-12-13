@@ -145,7 +145,22 @@ export async function isTestAuthorizedForStudent(
   if (
     cleanId === 'mock-eng-1-test-1' ||
     cleanId === 'mock-eng-2-test-1' ||
+    cleanId === 'mock-eng-2-test-2' ||
+    cleanId === 'mock-eng-2-test-3' ||
+    cleanId === 'mock-eng-basic-test-1' ||
+    cleanId === 'mock-eng-premium-test-1' ||
+    cleanId === 'mock-eng-elite-test-1' ||
+    cleanId === 'mock-eng-main-basic-test-1' ||
+    cleanId === 'mock-eng-main-premium-test-1' ||
+    cleanId === 'mock-eng-main-elite-test-1' ||
+    cleanId === 'mock-eng-adv-basic-test-1' ||
+    cleanId === 'mock-eng-adv-premium-test-1' ||
+    cleanId === 'mock-eng-adv-elite-test-1' ||
     cleanId === 'mock-med-1-test-1' ||
+    cleanId === 'mock-cpa-1-test-1' ||
+    cleanId === 'mock-cpa-basic-test-1' ||
+    cleanId === 'mock-cpa-premium-test-1' ||
+    cleanId === 'mock-cpa-elite-test-1' ||
     cleanId.includes('daily-challenge')
   ) {
     return { authorized: true, isFreeTest: true };
@@ -194,15 +209,23 @@ export async function isTestAuthorizedForStudent(
     };
   }
 
-  if (cleanId.startsWith('mock-eng-2')) {
+  if (cleanId.startsWith('mock-eng-2') || cleanId.startsWith('mock-eng-adv')) {
     const ok = workspaces.some((w) => w.workspaceKey === 'jee-advanced');
     return ok
       ? { authorized: true }
       : { authorized: false, reason: 'JEE Advanced package entitlement is required.' };
   }
 
-  if (cleanId.startsWith('mock-eng-1')) {
-    const ok = workspaces.some((w) => w.workspaceKey === 'jee-main');
+  if (
+    cleanId.startsWith('mock-eng-1') ||
+    cleanId.startsWith('mock-eng-main') ||
+    cleanId.startsWith('mock-eng-basic') ||
+    cleanId.startsWith('mock-eng-premium') ||
+    cleanId.startsWith('mock-eng-elite')
+  ) {
+    const ok = workspaces.some(
+      (w) => w.workspaceKey === 'jee-main' || w.workspaceKey === 'jee-advanced'
+    );
     return ok
       ? { authorized: true }
       : { authorized: false, reason: 'JEE Main package entitlement is required.' };
@@ -219,6 +242,13 @@ export async function isTestAuthorizedForStudent(
     return ok
       ? { authorized: true }
       : { authorized: false, reason: 'NEET package entitlement is required.' };
+  }
+
+  if (cleanId.startsWith('mock-cpa-')) {
+    const ok = workspaces.some((w) => w.workspaceKey === 'finance-accounting');
+    return ok
+      ? { authorized: true }
+      : { authorized: false, reason: 'US CPA Test Series package entitlement is required.' };
   }
 
   return hasAnyActive

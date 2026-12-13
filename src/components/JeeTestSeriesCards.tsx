@@ -1,10 +1,70 @@
 "use client";
 
 import React, { useState } from 'react';
+import Link from 'next/link';
+import { ORDERED_JEE_ADVANCED_PLANS } from '@/lib/engineeringPlans';
 import { CheckCircle, Target, Award, X, FileText, ShoppingCart, Eye, Calendar, Clock, BookOpen, Layers } from 'lucide-react';
 
 export default function JeeTestSeriesCards({ examName = 'JEE Main' }: { examName?: string }) {
     const [selectedPackage, setSelectedPackage] = useState<"essential" | "ultimate" | null>(null);
+
+    if (examName === 'JEE Advanced') {
+        return (
+            <div className="space-y-6 max-w-6xl mx-auto">
+                <div className="rounded-2xl border border-indigo-200 dark:border-indigo-900/50 bg-indigo-50/70 dark:bg-indigo-950/30 p-4 text-center text-xs sm:text-sm font-semibold text-indigo-900 dark:text-indigo-200">
+                    Each complete JEE Advanced mock session includes both <strong>Paper 1 and Paper 2</strong> together. Quantities below are listed in individual papers (valid till JEE Advanced 2027 cycle).
+                </div>
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    {ORDERED_JEE_ADVANCED_PLANS.map((plan) => (
+                        <div key={plan.seriesId} className={`bg-white dark:bg-gray-900 rounded-2xl overflow-hidden border shadow-sm flex flex-col justify-between p-6 ${plan.key === 'premium' ? 'border-2 border-[#FF7014] shadow-lg' : 'border-gray-200 dark:border-gray-800'}`}>
+                            <div>
+                                <div className="flex items-center justify-between gap-2 mb-3">
+                                    <span className="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">{plan.name}</span>
+                                    <span className="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-bold uppercase text-slate-700 dark:text-slate-300">{plan.badgeText}</span>
+                                </div>
+                                <h3 className="text-xl font-bold text-gray-900 dark:text-white">{plan.title}</h3>
+                                <div className="flex items-baseline gap-2 mt-3 mb-4">
+                                    <span className="text-3xl font-black text-gray-900 dark:text-white">₹{plan.priceInr.toLocaleString('en-IN')}</span>
+                                    <span className="text-xs text-gray-500 font-semibold">/ {plan.billingLabel} • {plan.headlineCountText}</span>
+                                </div>
+                                {plan.sessionNote && (
+                                    <p className="text-xs font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/50 rounded-lg px-3 py-2 mb-4">{plan.sessionNote}</p>
+                                )}
+                                <div className="rounded-xl border border-gray-200 dark:border-gray-800 divide-y divide-gray-100 dark:divide-gray-800 text-xs mb-4">
+                                    {plan.breakdown.map((b) => (
+                                        <div key={b.key} className="flex justify-between px-3 py-2 font-semibold text-gray-700 dark:text-gray-300">
+                                            <span>{b.label}</span>
+                                            <span className="font-extrabold text-gray-900 dark:text-white">{b.count}</span>
+                                        </div>
+                                    ))}
+                                    <div className="flex justify-between px-3 py-2 font-black bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white">
+                                        <span>Total</span>
+                                        <span className="text-[#FF7014]">{plan.totalPapers}</span>
+                                    </div>
+                                </div>
+                                <ul className="space-y-2 mb-6">
+                                    {plan.features.map((feat) => (
+                                        <li key={feat} className="flex items-start gap-2 text-xs text-gray-700 dark:text-gray-300 font-medium">
+                                            <CheckCircle className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                                            <span>{feat}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                            <div className="space-y-2">
+                                <Link href={`/series/${plan.seriesId}?buy=1`} className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-bold bg-[#FF7014] text-white hover:bg-[#E8600A] transition-colors text-sm">
+                                    <ShoppingCart className="w-4 h-4" /> Buy {plan.title} • ₹{plan.priceInr.toLocaleString('en-IN')}
+                                </Link>
+                                <Link href={`/series/${plan.seriesId}`} className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg font-bold bg-gray-100 text-gray-900 hover:bg-gray-200 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 transition-colors text-xs">
+                                    <Eye className="w-4 h-4" /> View Paired Sessions &amp; Details
+                                </Link>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
+    }
 
     // Deep, detailed data for JEE series
     const packages = {

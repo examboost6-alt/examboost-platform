@@ -7,6 +7,10 @@ import Image from "next/image";
 import { useTheme } from "next-themes";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import {
+  InstallAppGuideModal,
+  usePwaInstall,
+} from "@/components/PwaInstallManager";
+import {
   LayoutDashboard,
   Trophy,
   ClipboardCheck,
@@ -32,7 +36,8 @@ import {
   Sun,
   Moon,
   ArrowUpRight,
-  ExternalLink,
+  Download,
+  Smartphone,
 } from "lucide-react";
 
 import HomeSectionBackdrop from "@/components/HomeSectionBackdrop";
@@ -47,6 +52,10 @@ import ProfileSettingsTab, {
   StudentProfileState,
 } from "./components/ProfileSettingsTab";
 import { EXAM_DATA, ExamData } from "./dashboardData";
+import {
+  buildLiveCpaDashboardData,
+  DEFAULT_CPA_EXAM_DATA,
+} from "./liveWorkspaceAdapter";
 
 type SearchHit = {
   kind: "Mock Test" | "Test Series" | "Chapter";
@@ -63,6 +72,7 @@ export default function StudentDashboard() {
   // Navigation states
   const [activeNav, setActiveNav] = useState<string>("dashboard");
   const [selectedExamKey, setSelectedExamKey] = useState<string>("JEE Main 2027");
+  const [liveCpaData, setLiveCpaData] = useState<ExamData | null>(null);
   const [examDropOpen, setExamDropOpen] = useState(false);
   const [headerExamDropOpen, setHeaderExamDropOpen] = useState(false);
 
@@ -78,6 +88,8 @@ export default function StudentDashboard() {
   const [supportOpen, setSupportOpen] = useState(false);
   const [cleanBackground, setCleanBackground] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [appBannerDismissed, setAppBannerDismissed] = useState(false);
+  const { isInstalled, showGuide, setShowGuide, deviceKind, installApp } = usePwaInstall();
 
   // Student Profile
   const [student, setStudent] = useState<StudentProfileState>({
@@ -91,15 +103,32 @@ export default function StudentDashboard() {
     photoUrl: "/aarav_sharma.jpg",
   });
 
-  const availableExams = Object.keys(EXAM_DATA);
+  const allExamData: Record<string, ExamData> = useMemo(
+    () => ({
+      ...EXAM_DATA,
+      "US CPA 2027": liveCpaData || DEFAULT_CPA_EXAM_DATA,
+    }),
+    [liveCpaData]
+  );
+
+  const availableExams = Object.keys(allExamData);
   const currentExamData: ExamData =
-    EXAM_DATA[selectedExamKey] || EXAM_DATA["JEE Main 2027"];
+    allExamData[selectedExamKey] || allExamData["JEE Main 2027"];
 
   useEffect(() => {
     setMounted(true);
     try {
       const savedBg = localStorage.getItem("examboost_clean_bg");
       if (savedBg === "true") setCleanBackground(true);
+      const dismissed = localStorage.getItem("eb_app_banner_dismissed");
+      if (dismissed === "1") setAppBannerDismissed(true);
+
+      const sp = new URLSearchParams(window.location.search);
+      const tab = sp.get("tab");
+      if (tab === "test-series" || tab === "series") setActiveNav("series");
+      else if (tab === "purchases") setActiveNav("purchases");
+      else if (tab === "results" || tab === "perf") setActiveNav("perf");
+      if (sp.get("welcome") === "app") setAppBannerDismissed(false);
     } catch {}
   }, []);
 
@@ -175,13 +204,36 @@ export default function StudentDashboard() {
             Boolean(user.email && adminEmails.includes(user.email.toLowerCase()))
         );
 
-        const fetchedExam =
+        const baseExamKeys = [...Object.keys(EXAM_DATA), "US CPA 2027"];
+        let fetchedExam =
           profile?.target_exam ||
-          (availableExams.includes(user.user_metadata?.target_exam)
+          (baseExamKeys.includes(user.user_metadata?.target_exam)
             ? user.user_metadata.target_exam
             : "JEE Main 2027");
 
-        if (availableExams.includes(fetchedExam)) {
+        // Hydrate live workspace & purchased series (e.g. US CPA Elite 80 tests, Weak Chapters, History)
+        if (data.session.access_token) {
+          try {
+            const wsRes = await fetch("/api/student/workspace", {
+              headers: {
+                Authorization: `Bearer ${data.session.access_token}`,
+              },
+              cache: "no-store",
+            });
+            if (wsRes.ok) {
+              const wsJson = await wsRes.json();
+              const liveCpa = buildLiveCpaDashboardData(wsJson);
+              if (liveCpa && mountedFlag) {
+                setLiveCpaData(liveCpa);
+                if (!profile?.target_exam || /cpa/i.test(profile.target_exam)) {
+                  fetchedExam = "US CPA 2027";
+                }
+              }
+            }
+          } catch (_) {}
+        }
+
+        if (baseExamKeys.includes(fetchedExam)) {
           setSelectedExamKey(fetchedExam);
         }
 
@@ -230,11 +282,19 @@ export default function StudentDashboard() {
     router.push(`/test/${testId}/instructions`);
   };
 
+  const isCpaMode = currentExamData.id === "us-cpa";
+
   const handleSelectExam = (examName: string) => {
     setSelectedExamKey(examName);
     setStudent((s) => ({ ...s, targetExam: examName }));
     setExamDropOpen(false);
     setHeaderExamDropOpen(false);
+    if (
+      allExamData[examName]?.id === "us-cpa" &&
+      (activeNav === "mocks" || activeNav === "chapterwise")
+    ) {
+      setActiveNav("series");
+    }
   };
 
   const switchNav = (navId: string) => {
@@ -282,31 +342,33 @@ export default function StudentDashboard() {
       }
     });
 
-    Object.entries(currentExamData.chapters).forEach(([subject, list]) => {
-      list.forEach((ch) => {
-        if (
-          ch.name.toLowerCase().includes(q) ||
-          subject.toLowerCase().includes(q)
-        ) {
-          hits.push({
-            kind: "Chapter",
-            title: ch.name,
-            subtitle: `${subject} · ${ch.questionsCount} Questions`,
-            action: () => {
-              setSearchQuery("");
-              setSearchFocused(false);
-              switchNav("chapterwise");
-            },
-          });
-        }
+    if (!isCpaMode) {
+      Object.entries(currentExamData.chapters).forEach(([subject, list]) => {
+        list.forEach((ch) => {
+          if (
+            ch.name.toLowerCase().includes(q) ||
+            subject.toLowerCase().includes(q)
+          ) {
+            hits.push({
+              kind: "Chapter",
+              title: ch.name,
+              subtitle: `${subject} · ${ch.questionsCount} Questions`,
+              action: () => {
+                setSearchQuery("");
+                setSearchFocused(false);
+                switchNav("chapterwise");
+              },
+            });
+          }
+        });
       });
-    });
+    }
 
     return hits.slice(0, 8);
   }, [searchQuery, currentExamData]);
 
   // Sidebar navigation items (all current options preserved with sharper icons)
-  const navItems = [
+  const allNavItems = [
     {
       id: "dashboard",
       label: "Dashboard",
@@ -367,6 +429,11 @@ export default function StudentDashboard() {
     },
   ];
 
+  // For US CPA, hide standalone Mock Papers & Chapter Practice options (all 80 CPA assessments live cleanly in My Test Series)
+  const navItems = isCpaMode
+    ? allNavItems.filter((item) => item.id !== "mocks" && item.id !== "chapterwise")
+    : allNavItems;
+
   const activeSectionTitle: Record<string, string> = {
     dashboard: "Overview",
     series: "My Test Series",
@@ -379,7 +446,7 @@ export default function StudentDashboard() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#F7FAFC] dark:bg-[#060D1A] text-[#142B50] dark:text-slate-100 font-sans antialiased flex flex-col lg:flex-row relative overflow-x-clip selection:bg-[#164A83] selection:text-white">
+    <div className="min-h-screen w-full bg-[#EEF4FB] dark:bg-[#060D1A] text-[#142B50] dark:text-slate-100 font-sans antialiased flex flex-col lg:flex-row relative overflow-x-clip selection:bg-[#164A83] selection:text-white">
       {/* Subtle homepage-matched grid + wave backdrop (cleanly softened for dashboard focus; hidden on Profile & Settings or when Plain Background is ON) */}
       {!cleanBackground && activeNav !== "settings" && (
         <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-45 dark:opacity-35">
@@ -395,9 +462,16 @@ export default function StudentDashboard() {
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
-        {/* Brand Logo Header matching Navbar 1:1 */}
+        {/* Brand Logo Header (App-Contained, stays inside Dashboard) */}
         <div className="px-5 h-16 md:h-[72px] flex items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800/80 shrink-0">
-          <Link href="/" className="flex items-center group">
+          <button
+            type="button"
+            onClick={() => {
+              switchNav("dashboard");
+              setMobileOpen(false);
+            }}
+            className="flex items-center group cursor-pointer"
+          >
             <div className="w-28 h-7 flex items-center justify-start relative">
               <Image
                 src="/logo.png"
@@ -416,7 +490,7 @@ export default function StudentDashboard() {
                 className="object-contain object-left scale-[1.18] origin-left hidden dark:block"
               />
             </div>
-          </Link>
+          </button>
 
           <button
             type="button"
@@ -445,17 +519,17 @@ export default function StudentDashboard() {
                   fn();
                   setMobileOpen(false);
                 }}
-                className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-[12px] text-[13px] font-bold transition-all text-left cursor-pointer ${
+                className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-[12px] text-[13px] font-bold transition-colors text-left cursor-pointer ${
                   active
-                    ? "bg-gradient-to-r from-[#142B50] via-[#173B72] to-[#1D4ED8] text-white shadow-[0_10px_24px_-8px_rgba(29,78,216,0.58)]"
+                    ? "bg-[#142B50] text-white"
                     : "text-[#142B50]/85 dark:text-slate-300 hover:bg-[#EDF6FD] dark:hover:bg-slate-800/80 hover:text-[#164A83] dark:hover:text-white"
                 }`}
               >
                 <span className="flex items-center gap-3 min-w-0">
                   <span
-                    className={`w-7 h-7 rounded-[9px] flex items-center justify-center shrink-0 transition-all ${
+                    className={`w-7 h-7 rounded-[9px] flex items-center justify-center shrink-0 transition-colors ${
                       active
-                        ? "bg-[#FF7014] text-white shadow-[0_0_12px_rgba(255,112,20,0.75)]"
+                        ? "bg-[#FF7014] text-white"
                         : "bg-slate-100 dark:bg-slate-800 text-[#164A83] dark:text-sky-300"
                     }`}
                   >
@@ -506,15 +580,21 @@ export default function StudentDashboard() {
               <Headphones className="w-4 h-4 text-[#164A83] dark:text-sky-300 shrink-0" />
               <span>Help &amp; Support</span>
             </button>
-            <Link
-              href="/"
-              className="w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-[12px] text-[13px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-[#E5F3FC]/70 dark:hover:bg-slate-800 hover:text-[#142B50] dark:hover:text-white transition-colors"
-            >
-              <span className="flex items-center gap-3">
-                <ExternalLink className="w-4 h-4 text-[#164A83] dark:text-sky-300 shrink-0" />
-                <span>Main Website</span>
-              </span>
-            </Link>
+            {!isInstalled && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  installApp();
+                }}
+                className="w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-[12px] text-[13px] font-bold bg-[#FFF1E6] dark:bg-[#FF7014]/15 text-[#142B50] dark:text-orange-200 hover:bg-[#FFE4CE] transition-colors"
+              >
+                <span className="flex items-center gap-3">
+                  <Download className="w-4 h-4 text-[#FF7014] shrink-0" />
+                  <span>Install Student App</span>
+                </span>
+              </button>
+            )}
             <button
               type="button"
               onClick={handleLogout}
@@ -550,8 +630,12 @@ export default function StudentDashboard() {
             <Menu className="w-5 h-5" />
           </button>
 
-          {/* Compact Mobile Logo */}
-          <Link href="/" className="lg:hidden shrink-0">
+          {/* Compact Mobile Logo (App-Contained) */}
+          <button
+            type="button"
+            onClick={() => switchNav("dashboard")}
+            className="lg:hidden shrink-0 cursor-pointer"
+          >
             <div className="w-20 sm:w-24 h-6 relative">
               <Image
                 src="/logo.png"
@@ -568,7 +652,7 @@ export default function StudentDashboard() {
                 className="object-contain object-left hidden dark:block"
               />
             </div>
-          </Link>
+          </button>
 
           {/* Working Search Bar */}
           <div ref={searchBoxRef} className="relative flex-1 max-w-md hidden sm:block">
@@ -581,7 +665,11 @@ export default function StudentDashboard() {
                 setSearchQuery(e.target.value);
                 setSearchFocused(true);
               }}
-              placeholder="Search mock papers, series, chapters..."
+              placeholder={
+                isCpaMode
+                  ? "Search US CPA mocks, TBS suites, series..."
+                  : "Search mock papers, series, chapters..."
+              }
               aria-label="Search dashboard content"
               className="w-full pl-9 pr-8 py-2 text-[13px] bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 rounded-[12px] placeholder:text-slate-400 text-[#142B50] dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:border-[#164A83] dark:focus:border-sky-400 focus:ring-4 focus:ring-[#E5F3FC] dark:focus:ring-slate-800/60 transition-all"
             />
@@ -827,7 +915,48 @@ export default function StudentDashboard() {
           aria-label="Dashboard workspace"
           className="flex-1 px-4 sm:px-7 xl:px-9 py-6 sm:py-8 pb-24 lg:pb-10"
         >
-          <div className="max-w-[1220px] mx-auto">
+          <div className="max-w-[1220px] mx-auto space-y-5">
+            {/* Compact Responsive Student App Download Banner (Laptop & Phone) */}
+            {!isInstalled && !appBannerDismissed && (
+              <div className="rounded-2xl border border-[#1E3A66]/20 bg-[#142B50] px-4 py-3.5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                    <Smartphone className="w-4 h-4 text-[#FF9B57]" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-extrabold text-white truncate">
+                      Install ExamBoost Student App (Laptop &amp; Phone)
+                    </p>
+                    <p className="text-[11px] text-sky-200 truncate">
+                      Launch your dashboard &amp; tests directly as a fast standalone desktop/mobile app.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={installApp}
+                    className="px-3.5 py-2 rounded-xl bg-[#FF7014] hover:bg-[#E8600A] text-white text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Download App</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Dismiss install banner"
+                    onClick={() => {
+                      setAppBannerDismissed(true);
+                      try {
+                        localStorage.setItem("eb_app_banner_dismissed", "1");
+                      } catch {}
+                    }}
+                    className="p-1.5 rounded-lg text-sky-200 hover:bg-white/10"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
             {activeNav === "dashboard" && (
               <OverviewTab
                 examData={currentExamData}
@@ -841,14 +970,16 @@ export default function StudentDashboard() {
               />
             )}
 
-            {(activeNav === "series" || activeNav === "mocks") && (
+            {(activeNav === "series" ||
+              activeNav === "mocks" ||
+              (isCpaMode && activeNav === "chapterwise")) && (
               <TestSeriesTab
                 examData={currentExamData}
                 onStartTest={handleStartTest}
               />
             )}
 
-            {activeNav === "chapterwise" && (
+            {activeNav === "chapterwise" && !isCpaMode && (
               <ChapterPracticeTab
                 examData={currentExamData}
                 onStartTest={handleStartTest}
@@ -901,13 +1032,30 @@ export default function StudentDashboard() {
         className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#081326]/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 px-2 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] shadow-[0_-6px_24px_-10px_rgba(20,43,80,0.12)]"
       >
         <div className="grid grid-cols-5 gap-1 max-w-lg mx-auto">
-          {[
-            { id: "dashboard", label: "Home", icon: LayoutDashboard, fn: () => switchNav("dashboard") },
-            { id: "series", label: "Mocks", icon: ClipboardCheck, fn: () => switchNav("series") },
-            { id: "chapterwise", label: "Practice", icon: BookOpenCheck, fn: () => switchNav("chapterwise") },
-            { id: "perf", label: "Results", icon: TrendingUp, fn: () => switchNav("perf") },
-            { id: "more", label: "Menu", icon: Menu, fn: () => setMobileOpen(true) },
-          ].map(({ id, label, icon: Icon, fn }) => {
+          {(isCpaMode
+            ? [
+                { id: "dashboard", label: "Home", icon: LayoutDashboard, fn: () => switchNav("dashboard") },
+                { id: "series", label: "Series", icon: Trophy, fn: () => switchNav("series") },
+                {
+                  id: "ai",
+                  label: "AI Gen",
+                  icon: Sparkles,
+                  fn: () =>
+                    router.push(
+                      `/series/${currentExamData.series[0]?.id || "mock-cpa-elite"}/ai-generator`
+                    ),
+                },
+                { id: "perf", label: "Results", icon: TrendingUp, fn: () => switchNav("perf") },
+                { id: "more", label: "Menu", icon: Menu, fn: () => setMobileOpen(true) },
+              ]
+            : [
+                { id: "dashboard", label: "Home", icon: LayoutDashboard, fn: () => switchNav("dashboard") },
+                { id: "series", label: "Mocks", icon: ClipboardCheck, fn: () => switchNav("series") },
+                { id: "chapterwise", label: "Practice", icon: BookOpenCheck, fn: () => switchNav("chapterwise") },
+                { id: "perf", label: "Results", icon: TrendingUp, fn: () => switchNav("perf") },
+                { id: "more", label: "Menu", icon: Menu, fn: () => setMobileOpen(true) },
+              ]
+          ).map(({ id, label, icon: Icon, fn }) => {
             const active =
               activeNav === id || (id === "series" && activeNav === "mocks");
             return (
@@ -1066,6 +1214,11 @@ export default function StudentDashboard() {
           </div>
         </div>
       )}
+      <InstallAppGuideModal
+        open={showGuide}
+        deviceKind={deviceKind}
+        onClose={() => setShowGuide(false)}
+      />
     </div>
   );
 }

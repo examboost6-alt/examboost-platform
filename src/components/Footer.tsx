@@ -155,7 +155,7 @@ export default function Footer() {
                         <ul className="space-y-3.5">
                             <li><Link href="/exams/ssc-exams" className="hover:text-[#FF7014] transition-colors font-semibold text-sm text-slate-600 dark:text-slate-400">SSC CGL</Link></li>
                             <li><Link href="/exams/upsc-civil-services" className="hover:text-[#FF7014] transition-colors font-semibold text-sm text-slate-600 dark:text-slate-400">UPSC CSE</Link></li>
-                            <li><Link href="/exams/engineering-entrance/jee" className="hover:text-[#FF7014] transition-colors font-semibold text-sm text-slate-600 dark:text-slate-400">IIT JEE</Link></li>
+                            <li><Link href="/exams/engineering-entrance" className="hover:text-[#FF7014] transition-colors font-semibold text-sm text-slate-600 dark:text-slate-400">IIT JEE</Link></li>
                             <li><Link href="/exams/medical-entrance" className="hover:text-[#FF7014] transition-colors font-semibold text-sm text-slate-600 dark:text-slate-400">NEET UG</Link></li>
                             <li><Link href="/exams/banking" className="hover:text-[#FF7014] transition-colors font-semibold text-sm text-slate-600 dark:text-slate-400">Banking (PO)</Link></li>
                         </ul>
@@ -172,20 +172,20 @@ export default function Footer() {
                                     <MapPin className="w-4 h-4 shrink-0" />
                                 </div>
                                 <span className="text-sm font-medium leading-relaxed">
-                                    123 Education Hub, Sector 62, Noida, Uttar Pradesh, 201309
+                                    ExamBoost Online Digital Education Platform, India
                                 </span>
                             </li>
                             <li className="flex items-center gap-3.5 text-slate-600 dark:text-slate-400">
                                 <div className="w-9 h-9 rounded-[10px] bg-[#E5F3FC] dark:bg-[#164A83]/25 flex items-center justify-center shrink-0 text-[#164A83] dark:text-sky-300 border border-[#164A83]/15 dark:border-sky-400/20">
                                     <Mail className="w-4 h-4 shrink-0" />
                                 </div>
-                                <span className="text-sm font-medium">support@examboost.in</span>
+                                <a href="mailto:info@examboost.in" className="text-sm font-medium hover:text-[#FF7014] transition-colors">info@examboost.in</a>
                             </li>
                             <li className="flex items-center gap-3.5 text-slate-600 dark:text-slate-400">
                                 <div className="w-9 h-9 rounded-[10px] bg-[#E5F3FC] dark:bg-[#164A83]/25 flex items-center justify-center shrink-0 text-[#164A83] dark:text-sky-300 border border-[#164A83]/15 dark:border-sky-400/20">
                                     <Phone className="w-4 h-4 shrink-0" />
                                 </div>
-                                <span className="text-sm font-medium">1800-123-4567</span>
+                                <a href="tel:+911140581354" className="text-sm font-medium hover:text-[#FF7014] transition-colors">+91-11-4058-1354</a>
                             </li>
                         </ul>
                     </div>

@@ -84,67 +84,58 @@ const GLOW_VARIANT_CONFIG: Record<
   }
 > = {
   blue: {
-    gradient: "from-[#38BDF8] via-[#2563EB] to-[#1D4ED8]",
-    border: "border-sky-300/50",
-    shadow:
-      "shadow-[0_6px_18px_-3px_rgba(37,99,235,0.55),inset_0_1px_1.5px_rgba(255,255,255,0.75)]",
-    halo: "bg-sky-400/35",
+    gradient: "from-[#1D4ED8] to-[#164A83]",
+    border: "border-[#164A83]/20",
+    shadow: "shadow-xs",
+    halo: "",
   },
   indigo: {
-    gradient: "from-[#818CF8] via-[#4F46E5] to-[#3730A3]",
-    border: "border-indigo-300/50",
-    shadow:
-      "shadow-[0_6px_18px_-3px_rgba(79,70,229,0.55),inset_0_1px_1.5px_rgba(255,255,255,0.75)]",
-    halo: "bg-indigo-400/35",
+    gradient: "from-[#4338CA] to-[#312E81]",
+    border: "border-indigo-700/20",
+    shadow: "shadow-xs",
+    halo: "",
   },
   cyan: {
-    gradient: "from-[#22D3EE] via-[#06B6D4] to-[#0284C7]",
-    border: "border-cyan-200/55",
-    shadow:
-      "shadow-[0_6px_18px_-3px_rgba(6,182,212,0.55),inset_0_1px_1.5px_rgba(255,255,255,0.8)]",
-    halo: "bg-cyan-400/35",
+    gradient: "from-[#0284C7] to-[#0369A1]",
+    border: "border-sky-700/20",
+    shadow: "shadow-xs",
+    halo: "",
   },
   orange: {
-    gradient: "from-[#FF9F43] via-[#FF7014] to-[#EA580C]",
-    border: "border-orange-200/60",
-    shadow:
-      "shadow-[0_6px_20px_-3px_rgba(255,112,20,0.6),inset_0_1px_1.5px_rgba(255,255,255,0.8)]",
-    halo: "bg-[#FF7014]/35",
+    gradient: "from-[#FF7014] to-[#E8600A]",
+    border: "border-[#E8600A]/25",
+    shadow: "shadow-xs",
+    halo: "",
   },
   amber: {
-    gradient: "from-[#FCD34D] via-[#F59E0B] to-[#D97706]",
-    border: "border-amber-200/60",
-    shadow:
-      "shadow-[0_6px_18px_-3px_rgba(245,158,11,0.55),inset_0_1px_1.5px_rgba(255,255,255,0.85)]",
-    halo: "bg-amber-400/35",
+    gradient: "from-[#D97706] to-[#B45309]",
+    border: "border-amber-700/20",
+    shadow: "shadow-xs",
+    halo: "",
   },
   purple: {
-    gradient: "from-[#C084FC] via-[#9333EA] to-[#6D28D9]",
-    border: "border-purple-200/50",
-    shadow:
-      "shadow-[0_6px_18px_-3px_rgba(147,51,234,0.55),inset_0_1px_1.5px_rgba(255,255,255,0.75)]",
-    halo: "bg-purple-400/35",
+    gradient: "from-[#7E22CE] to-[#581C87]",
+    border: "border-purple-700/20",
+    shadow: "shadow-xs",
+    halo: "",
   },
   rose: {
-    gradient: "from-[#FDA4AF] via-[#F43F5E] to-[#E11D48]",
-    border: "border-rose-200/50",
-    shadow:
-      "shadow-[0_6px_18px_-3px_rgba(244,63,94,0.55),inset_0_1px_1.5px_rgba(255,255,255,0.75)]",
-    halo: "bg-rose-400/35",
+    gradient: "from-[#E11D48] to-[#BE123C]",
+    border: "border-rose-700/20",
+    shadow: "shadow-xs",
+    halo: "",
   },
   emerald: {
-    gradient: "from-[#34D399] via-[#10B981] to-[#059669]",
-    border: "border-emerald-200/55",
-    shadow:
-      "shadow-[0_6px_18px_-3px_rgba(16,185,129,0.55),inset_0_1px_1.5px_rgba(255,255,255,0.8)]",
-    halo: "bg-emerald-400/35",
+    gradient: "from-[#059669] to-[#047857]",
+    border: "border-emerald-700/20",
+    shadow: "shadow-xs",
+    halo: "",
   },
   slate: {
-    gradient: "from-[#334155] via-[#1E293B] to-[#0F172A]",
-    border: "border-slate-400/40",
-    shadow:
-      "shadow-[0_6px_18px_-3px_rgba(15,23,42,0.45),inset_0_1px_1.5px_rgba(255,255,255,0.55)]",
-    halo: "bg-slate-400/25",
+    gradient: "from-[#1E293B] to-[#142B50]",
+    border: "border-slate-700/25",
+    shadow: "shadow-xs",
+    halo: "",
   },
 };
 
@@ -190,16 +181,11 @@ export function GlassIcon3D({
   const v = GLOW_VARIANT_CONFIG[variant] || GLOW_VARIANT_CONFIG.blue;
   return (
     <div className={`relative shrink-0 inline-flex items-center justify-center ${className}`}>
-      {/* Subtle outer colored glow halo */}
-      <span
-        aria-hidden="true"
-        className={`absolute inset-0 rounded-[14px] blur-[8px] opacity-65 pointer-events-none transition-opacity duration-200 group-hover:opacity-95 ${v.halo}`}
-      />
       <div
-        className={`relative flex items-center justify-center bg-gradient-to-br ${v.gradient} border ${v.border} ${v.shadow} transition-all duration-200 group-hover:scale-105 group-hover:-translate-y-0.5 select-none ${s.box}`}
+        className={`relative flex items-center justify-center bg-gradient-to-br ${v.gradient} border ${v.border} ${v.shadow} transition-colors duration-200 select-none ${s.box}`}
       >
         <Icon
-          className={`relative z-10 ${s.ico} text-white drop-shadow-[0_1.5px_3px_rgba(0,0,0,0.28)]`}
+          className={`relative z-10 ${s.ico} text-white`}
           strokeWidth={s.stroke}
         />
       </div>

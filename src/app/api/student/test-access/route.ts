@@ -23,7 +23,22 @@ export async function GET(req: Request) {
   const isKnownFree =
     testId === 'mock-eng-1-test-1' ||
     testId === 'mock-eng-2-test-1' ||
+    testId === 'mock-eng-2-test-2' ||
+    testId === 'mock-eng-2-test-3' ||
+    testId === 'mock-eng-basic-test-1' ||
+    testId === 'mock-eng-premium-test-1' ||
+    testId === 'mock-eng-elite-test-1' ||
+    testId === 'mock-eng-main-basic-test-1' ||
+    testId === 'mock-eng-main-premium-test-1' ||
+    testId === 'mock-eng-main-elite-test-1' ||
+    testId === 'mock-eng-adv-basic-test-1' ||
+    testId === 'mock-eng-adv-premium-test-1' ||
+    testId === 'mock-eng-adv-elite-test-1' ||
     testId === 'mock-med-1-test-1' ||
+    testId === 'mock-cpa-1-test-1' ||
+    testId === 'mock-cpa-basic-test-1' ||
+    testId === 'mock-cpa-premium-test-1' ||
+    testId === 'mock-cpa-elite-test-1' ||
     testId.includes('daily-challenge');
 
   const auth = await authenticateStudentRequest(req);

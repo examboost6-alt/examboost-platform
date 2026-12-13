@@ -148,11 +148,11 @@ export const EXAM_CATEGORIES: CategoryNavMeta[] = [
   {
     slug: "finance-accounting",
     label: "CPA / CMA / CIA / EA",
-    shortLabel: "CPA / CMA / CIA / EA",
+    shortLabel: "US CPA & Global",
     icon: Calculator,
-    hubHref: "/exams?category=finance-accounting",
-    accent: "#0F766E",
-    description: "US CPA, US CMA, CIA & IRS Enrolled Agent (EA) simulation test series.",
+    hubHref: "/exams/us-cpa",
+    accent: "#164A83",
+    description: "US CPA (FAR, AUD, REG, BAR, ISC, TCP), US CMA, CIA & Enrolled Agent simulations.",
   },
 ];
 

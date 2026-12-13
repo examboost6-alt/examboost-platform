@@ -9,12 +9,17 @@ export const PACKAGE_METADATA_BY_TITLE_PUBLIC: Record<
     pyqCount?: number | null;
   }
 > = {
-  'JEE Main Premium': { planTier: 'Premium' },
-  'JEE Main Elite': { planTier: 'Elite' },
-  'JEE Advanced Premium': { planTier: 'Premium' },
-  'JEE Advanced Elite': { planTier: 'Elite' },
-  'NEET Premium': { planTier: 'Premium' },
-  'NEET Elite': { planTier: 'Elite' },
+  'JEE Main Basic': { validity: 'Till JEE Main 2027 Exam Cycle', planTier: 'Basic', pyqIncluded: true, pyqCount: 5 },
+  'JEE Main Premium': { validity: 'Till JEE Main 2027 Exam Cycle', planTier: 'Premium', pyqIncluded: true, pyqCount: 5 },
+  'JEE Main Elite': { validity: 'Till JEE Main 2027 Exam Cycle', planTier: 'Elite', pyqIncluded: true, pyqCount: 5 },
+  'JEE Advanced Basic': { validity: 'Till JEE Advanced 2027 Exam Cycle', planTier: 'Basic', pyqIncluded: true, pyqCount: 4 },
+  'JEE Advanced Premium': { validity: 'Till JEE Advanced 2027 Exam Cycle', planTier: 'Premium', pyqIncluded: true, pyqCount: 5 },
+  'JEE Advanced Elite': { validity: 'Till JEE Advanced 2027 Exam Cycle', planTier: 'Elite', pyqIncluded: true, pyqCount: 5 },
+  'NEET UG Basic': { validity: 'Till NEET UG 2027 Exam Cycle', planTier: 'Basic', pyqIncluded: true, pyqCount: 5 },
+  'NEET UG Premium': { validity: 'Till NEET UG 2027 Exam Cycle', planTier: 'Premium', pyqIncluded: true, pyqCount: 5 },
+  'NEET UG Elite': { validity: 'Till NEET UG 2027 Exam Cycle', planTier: 'Elite', pyqIncluded: true, pyqCount: 5 },
+  'NEET Premium': { validity: 'Till NEET UG 2027 Exam Cycle', planTier: 'Premium', pyqIncluded: true, pyqCount: 5 },
+  'NEET Elite': { validity: 'Till NEET UG 2027 Exam Cycle', planTier: 'Elite', pyqIncluded: true, pyqCount: 5 },
   'UPSC CSE Prelims General': { validity: 'Till Prelims Exam', planTier: 'Essential', pyqIncluded: false },
   'UPSC CSE Prelims Ultimate': { validity: 'Till Mains Exam', planTier: 'Ultimate', pyqIncluded: true, pyqCount: 15 },
   'UPSC CSE Mains General': { validity: 'Till Mains Exam', planTier: 'Essential', pyqIncluded: false },
@@ -61,6 +66,9 @@ export const PACKAGE_METADATA_BY_TITLE_PUBLIC: Record<
   'US CMA Complete Test Series (Part 1 & Part 2)': { validity: '18 Months', planTier: 'Ultimate', pyqIncluded: false },
   'CIA (Certified Internal Auditor) Full Test Series': { validity: '12 Months', planTier: 'Complete Pack', pyqIncluded: false },
   'EA (Enrolled Agent - IRS SEE) Complete Test Series': { validity: '12 Months', planTier: 'Complete Pack', pyqIncluded: false },
+  'US CPA Basic': { validity: '12 Months Access', planTier: 'Basic', pyqIncluded: true, pyqCount: 4 },
+  'US CPA Premium': { validity: '18 Months Access', planTier: 'Premium', pyqIncluded: true, pyqCount: 6 },
+  'US CPA Elite': { validity: '24 Months Access', planTier: 'Elite', pyqIncluded: true, pyqCount: 7 },
 };
 
 export function inferCategorySlugFromText(haystack: string): InferenceCategorySlug {

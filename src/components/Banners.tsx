@@ -6,7 +6,7 @@ import { ChevronRight } from 'lucide-react';
 import HomeSectionBackdrop from './HomeSectionBackdrop';
 
 const banners = [
-    { id: 1, src: '/jee-mains-banner.svg', alt: 'JEE Mains Prep', link: '/exams/engineering-entrance/jee' },
+    { id: 1, src: '/jee-mains-banner.svg', alt: 'JEE Mains Prep', link: '/exams/engineering-entrance' },
     { id: 2, src: '/neet-banner.svg', alt: 'NEET UG Prep', link: '/exams/medical-entrance/neet-ug' },
     { id: 3, src: '/ssc-cgl-banner.svg', alt: 'SSC CGL Prep', link: '/exams/ssc-exams/ssc-cgl' },
     { id: 4, src: '/upsc-banner.svg', alt: 'UPSC CSE Prep', link: '/exams/upsc-civil-services' },

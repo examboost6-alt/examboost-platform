@@ -2,6 +2,14 @@ import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import Razorpay from 'razorpay';
 import { createClient } from '@supabase/supabase-js';
+import { resolveEngineeringSeriesId } from '@/lib/engineeringPlans';
+import { resolveMedicalSeriesId } from '@/lib/medicalPlans';
+import { resolveCpaSeriesId } from '@/lib/cpaPlans';
+import {
+    buildPurchaseReceiptPayload,
+    sendPurchaseReceiptEmail,
+    type EmailSendResult,
+} from '@/lib/purchaseReceipt';
 
 function getSupabaseAdmin() {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -49,6 +57,8 @@ export async function POST(req: Request) {
 
         // Authenticate caller via Bearer token when available
         let verifiedUserId = bodyUserId as string | undefined;
+        let verifiedUserEmail = '';
+        let verifiedUserName = '';
         const authHeader = req.headers.get('authorization') || '';
         const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
         if (token) {
@@ -66,6 +76,12 @@ export async function POST(req: Request) {
                 );
             }
             verifiedUserId = userRes.user.id;
+            verifiedUserEmail = userRes.user.email || '';
+            verifiedUserName =
+                userRes.user.user_metadata?.full_name ||
+                userRes.user.user_metadata?.first_name ||
+                verifiedUserEmail.split('@')[0] ||
+                'Student';
         }
 
         if (!verifiedUserId) {
@@ -93,15 +109,21 @@ export async function POST(req: Request) {
             );
         }
 
-        // 2. Resolve numeric series ID cleanly
+        // 2. Resolve numeric series ID cleanly (supports numeric IDs and Engineering/Medical/CPA plan slugs)
         const directNum = Number(seriesId);
-        const numExtracted = String(seriesId).replace(/[^0-9]/g, '');
+        const mappedSlugId =
+            resolveCpaSeriesId(seriesId) ??
+            resolveMedicalSeriesId(seriesId) ??
+            resolveEngineeringSeriesId(seriesId);
+        const numExtracted = String(seriesId || '').replace(/[^0-9]/g, '');
         const numericSeriesId =
             Number.isInteger(directNum) && directNum > 0
                 ? directNum
-                : numExtracted
-                  ? parseInt(numExtracted, 10)
-                  : -1;
+                : mappedSlugId
+                  ? mappedSlugId
+                  : numExtracted
+                    ? parseInt(numExtracted, 10)
+                    : -1;
 
         // 3. Idempotency check for duplicate Razorpay callbacks
         const { data: duplicateByPayment } = await supabase
@@ -130,15 +152,17 @@ export async function POST(req: Request) {
         // 4. Authoritative backend lookup of product price from test_series
         let authoritativeAmountInr: number | null = null;
         let productTitle = 'ExamBoost Test Series';
+        let dbSeriesRow: any = null;
 
         if (numericSeriesId > 0) {
             const { data: series, error: seriesErr } = await supabase
                 .from('test_series')
-                .select('id, title, price, price_inr, is_active')
+                .select('*')
                 .eq('id', numericSeriesId)
                 .maybeSingle();
 
             if (!seriesErr && series) {
+                dbSeriesRow = series;
                 const dbPrice = Number(series.price_inr ?? series.price);
                 if (Number.isFinite(dbPrice) && dbPrice > 0) {
                     authoritativeAmountInr = dbPrice;
@@ -262,6 +286,35 @@ export async function POST(req: Request) {
             );
         }
 
+        // 8. Automatically generate PDF receipt and email directly to student
+        let emailReceipt: EmailSendResult | null = null;
+        try {
+            if (!verifiedUserEmail) {
+                const { data: uLookup } = await supabase.auth.admin.getUserById(verifiedUserId);
+                verifiedUserEmail = uLookup?.user?.email || '';
+                verifiedUserName =
+                    verifiedUserName ||
+                    uLookup?.user?.user_metadata?.full_name ||
+                    verifiedUserEmail.split('@')[0] ||
+                    'Student';
+            }
+            const receiptPayload = buildPurchaseReceiptPayload({
+                purchaseId: inserted.id,
+                orderId: razorpay_order_id,
+                paymentId: razorpay_payment_id,
+                seriesId: numericSeriesId,
+                amountPaid: expectedInr,
+                purchasedAtIso: inserted.created_at,
+                studentId: verifiedUserId,
+                studentName: verifiedUserName || 'Student',
+                studentEmail: verifiedUserEmail,
+                dbSeries: dbSeriesRow,
+            });
+            emailReceipt = await sendPurchaseReceiptEmail(receiptPayload);
+        } catch (receiptErr) {
+            console.error('Receipt automation error (verify):', receiptErr);
+        }
+
         return NextResponse.json({
             success: true,
             purchase: inserted,
@@ -270,6 +323,7 @@ export async function POST(req: Request) {
                 title: productTitle,
                 priceInr: expectedInr,
             },
+            emailReceipt,
             message: 'Payment verified and recorded successfully',
         });
     } catch (error: any) {

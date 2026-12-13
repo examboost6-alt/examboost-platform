@@ -1,21 +1,25 @@
 {
-  "name": "ExamBoost Platform",
+  "name": "ExamBoost Student App",
   "short_name": "ExamBoost",
-  "description": "India's Most Advanced Preparation Engine",
-  "start_url": "/",
+  "description": "Standalone ExamBoost Student Dashboard & Exam Preparation Engine for Laptop & Mobile.",
+  "start_url": "/dashboard",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#2B579A",
+  "orientation": "any",
+  "background_color": "#142B50",
+  "theme_color": "#142B50",
   "icons": [
     {
-      "src": "/favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
-      "src": "/logo.png",
+      "src": "/icon-512.png",
+      "sizes": "512x512",
       "type": "image/png",
-      "sizes": "full"
+      "purpose": "any maskable"
     }
   ]
 }

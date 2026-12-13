@@ -94,13 +94,51 @@ export async function POST(req: Request) {
 
     if (action === 'save_custom_test' && body.customTest) {
       const rec = body.customTest as CustomTestRecord;
-      const nextMeta = await saveWorkspaceMeta(auth.supabase, auth.user, (cur) => ({
-        ...cur,
-        customTests: [rec, ...(cur.customTests || [])].slice(0, 30),
-      }));
+      const nowMs = Date.now();
+      const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+      const MAX_CREDITS_PER_CYCLE = 20;
+      const MAX_PAPERS_PER_WINDOW = 2;
+
+      let blockedCode: string | null = null;
+      let blockedMessage = '';
+
+      const nextMeta = await saveWorkspaceMeta(auth.supabase, auth.user, (cur) => {
+        const existing = cur.customTests || [];
+        if (existing.length >= MAX_CREDITS_PER_CYCLE) {
+          blockedCode = 'CREDITS_EXHAUSTED';
+          blockedMessage = 'All 20 AI custom test credits in your current plan have been used.';
+          return cur;
+        }
+        const recentCount = existing.filter((t) => {
+          const ts = new Date(t.createdAt).getTime();
+          return Number.isFinite(ts) && nowMs - ts < ONE_DAY_MS;
+        }).length;
+        if (recentCount >= MAX_PAPERS_PER_WINDOW) {
+          blockedCode = 'AI_GENERATOR_BUSY';
+          blockedMessage = 'Your custom test queue is currently busy. Please try again shortly.';
+          return cur;
+        }
+        const stamped: CustomTestRecord = {
+          ...rec,
+          createdAt: rec.createdAt || new Date(nowMs).toISOString(),
+        };
+        return {
+          ...cur,
+          customTests: [stamped, ...existing].slice(0, 30),
+        };
+      });
+
+      if (blockedCode) {
+        return NextResponse.json(
+          { success: false, code: blockedCode, error: blockedMessage },
+          { status: 429 }
+        );
+      }
+
       return NextResponse.json({
         success: true,
         customTests: nextMeta.customTests || [],
+        creditsRemaining: Math.max(0, MAX_CREDITS_PER_CYCLE - (nextMeta.customTests || []).length),
       });
     }
 

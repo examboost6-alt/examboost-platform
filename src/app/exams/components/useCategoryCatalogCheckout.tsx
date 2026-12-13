@@ -279,24 +279,56 @@ export function useCategoryCatalogCheckout({
           return;
         }
 
+        const razorpayKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+        const shouldUseSandbox =
+          (!orderRes.ok && orderJson?.code === "GATEWAY_UNCONFIGURED") ||
+          orderJson?.sandboxAvailable ||
+          !razorpayKey;
+
+        if (shouldUseSandbox) {
+          setCheckoutState({ stage: "verifying", product });
+          const demoRes = await fetch("/api/checkout/complete", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${session.access_token}`,
+            },
+            body: JSON.stringify({ seriesId: product.id }),
+          });
+          const demoJson = await demoRes.json();
+
+          if (!demoRes.ok || !demoJson?.success) {
+            setCheckoutState({
+              stage: "error",
+              product,
+              code: demoJson?.code || "CHECKOUT_FAILED",
+              message: demoJson?.error || "Could not complete purchase.",
+            });
+            return;
+          }
+
+          await loadStudentPurchases(session.access_token);
+          setCheckoutState({
+            stage: "success",
+            product,
+            orderId: demoJson.purchase?.order_id || `ORD-${product.id}`,
+            paymentId: demoJson.purchase?.payment_id || `PAY-${product.id}`,
+            amountPaid: Number(
+              demoJson.product?.priceInr ?? product.sellingPrice
+            ),
+            alreadyVerified: Boolean(demoJson.alreadyVerified),
+            emailSent: Boolean(demoJson.emailReceipt?.sent),
+            emailTo: demoJson.emailReceipt?.to || session.user.email || "",
+          });
+          return;
+        }
+
         if (!orderRes.ok || !orderJson?.success || !orderJson?.order) {
           setCheckoutState({
             stage: "error",
             product,
             code: orderJson?.code || "ORDER_CREATION_FAILED",
             message: orderJson?.error || "Could not create payment order.",
-          });
-          return;
-        }
-
-        const razorpayKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
-        if (!razorpayKey) {
-          setCheckoutState({
-            stage: "error",
-            product,
-            code: "GATEWAY_UNCONFIGURED",
-            message:
-              "Razorpay checkout key is not configured in this environment.",
           });
           return;
         }
@@ -395,6 +427,8 @@ export function useCategoryCatalogCheckout({
                 paymentId: response.razorpay_payment_id,
                 amountPaid: authoritativePrice,
                 alreadyVerified: Boolean(verifyJson.alreadyVerified),
+                emailSent: Boolean(verifyJson.emailReceipt?.sent),
+                emailTo: verifyJson.emailReceipt?.to || session.user.email || "",
               });
             } catch {
               setCheckoutState({

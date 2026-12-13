@@ -7,14 +7,18 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
+  Download,
   Loader2,
   Lock,
+  MailCheck,
   RefreshCw,
   ShieldCheck,
   ShoppingBag,
   X,
 } from "lucide-react";
 import type { CatalogSeriesProduct } from "@/lib/testSeriesCatalog";
+import { downloadStudentReceiptPdf } from "@/lib/downloadReceiptClient";
+import { InstallAppInlineButton } from "@/components/PwaInstallManager";
 
 export type CheckoutFlowState =
   | { stage: "idle" }
@@ -29,6 +33,8 @@ export type CheckoutFlowState =
       paymentId: string;
       amountPaid: number;
       alreadyVerified?: boolean;
+      emailSent?: boolean;
+      emailTo?: string;
     }
   | {
       stage: "pending";
@@ -165,6 +171,27 @@ export default function CheckoutModals({
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
               <span>Server-verified pricing • Secured by Razorpay</span>
             </div>
+            <p className="text-center text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+              By completing payment, you agree to ExamBoost&apos;s{" "}
+              <a
+                href="/terms"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-[#164A83] dark:text-sky-300 underline"
+              >
+                Terms &amp; Conditions
+              </a>{" "}
+              and{" "}
+              <a
+                href="/privacy-policy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-[#164A83] dark:text-sky-300 underline"
+              >
+                Privacy Policy
+              </a>
+              .
+            </p>
           </div>
         )}
 
@@ -231,6 +258,26 @@ export default function CheckoutModals({
             </div>
 
             <div className="space-y-2.5">
+              {state.emailSent && state.emailTo && (
+                <div className="flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800">
+                  <MailCheck className="h-4 w-4 shrink-0" />
+                  <span className="truncate">
+                    PDF receipt &amp; plan details sent to {state.emailTo}
+                  </span>
+                </div>
+              )}
+
+              <InstallAppInlineButton label="Download Student App (Laptop & Phone)" />
+
+              <button
+                type="button"
+                onClick={() => downloadStudentReceiptPdf(state.orderId)}
+                className="w-full py-3 px-5 rounded-[14px] border border-[#164A83]/25 bg-[#EDF7FD] hover:bg-[#E5F3FC] text-[#142B50] font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Download className="w-4 h-4 text-[#FF7014]" />
+                <span>Download Official PDF Receipt</span>
+              </button>
+
               <button
                 type="button"
                 onClick={onGoToDashboard}

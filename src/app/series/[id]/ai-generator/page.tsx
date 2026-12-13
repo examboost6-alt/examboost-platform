@@ -15,14 +15,41 @@ import {
   type Question 
 } from '@/lib/simpleQuestionGenerator';
 
+import { getSupabaseClient } from '@/lib/supabaseClient';
+
 const MOCK_DB: any = {
-  'mock-eng-1': { exam: 'Engineering', title: 'Shikhar JEE Main 2026' },
-  'mock-eng-2': { exam: 'Engineering', title: 'Vijay IIT Advance 2026' },
-  'mock-med-1': { exam: 'Medical', title: 'ExamBoost NEET Shourya 2026' }
+  'mock-eng-main-basic': { exam: 'Engineering', title: 'JEE Main Basic', workspaceKey: 'jee-main' },
+  'mock-eng-main-premium': { exam: 'Engineering', title: 'JEE Main Premium', workspaceKey: 'jee-main' },
+  'mock-eng-main-elite': { exam: 'Engineering', title: 'JEE Main Elite', workspaceKey: 'jee-main' },
+  'mock-eng-adv-basic': { exam: 'Engineering', title: 'JEE Advanced Basic', workspaceKey: 'jee-advanced' },
+  'mock-eng-adv-premium': { exam: 'Engineering', title: 'JEE Advanced Premium', workspaceKey: 'jee-advanced' },
+  'mock-eng-adv-elite': { exam: 'Engineering', title: 'JEE Advanced Elite', workspaceKey: 'jee-advanced' },
+  '65': { exam: 'Engineering', title: 'JEE Main Basic', workspaceKey: 'jee-main' },
+  '61': { exam: 'Engineering', title: 'JEE Main Premium', workspaceKey: 'jee-main' },
+  '62': { exam: 'Engineering', title: 'JEE Main Elite', workspaceKey: 'jee-main' },
+  '66': { exam: 'Engineering', title: 'JEE Advanced Basic', workspaceKey: 'jee-advanced' },
+  '63': { exam: 'Engineering', title: 'JEE Advanced Premium', workspaceKey: 'jee-advanced' },
+  '64': { exam: 'Engineering', title: 'JEE Advanced Elite', workspaceKey: 'jee-advanced' },
+  'mock-eng-1': { exam: 'Engineering', title: 'JEE Main Elite', workspaceKey: 'jee-main' },
+  'mock-eng-2': { exam: 'Engineering', title: 'JEE Advanced Elite', workspaceKey: 'jee-advanced' },
+  'mock-med-neet-basic': { exam: 'Medical', title: 'NEET UG Basic', workspaceKey: 'neet' },
+  'mock-med-neet-premium': { exam: 'Medical', title: 'NEET UG Premium', workspaceKey: 'neet' },
+  'mock-med-neet-elite': { exam: 'Medical', title: 'NEET UG Elite', workspaceKey: 'neet' },
+  '67': { exam: 'Medical', title: 'NEET UG Basic', workspaceKey: 'neet' },
+  '68': { exam: 'Medical', title: 'NEET UG Premium', workspaceKey: 'neet' },
+  '69': { exam: 'Medical', title: 'NEET UG Elite', workspaceKey: 'neet' },
+  'mock-med-1': { exam: 'Medical', title: 'NEET UG Elite', workspaceKey: 'neet' },
+  'mock-cpa-basic': { exam: 'US CPA', title: 'US CPA Basic', workspaceKey: 'finance-accounting' },
+  'mock-cpa-premium': { exam: 'US CPA', title: 'US CPA Premium', workspaceKey: 'finance-accounting' },
+  'mock-cpa-elite': { exam: 'US CPA', title: 'US CPA Elite', workspaceKey: 'finance-accounting' },
+  '70': { exam: 'US CPA', title: 'US CPA Basic', workspaceKey: 'finance-accounting' },
+  '55': { exam: 'US CPA', title: 'US CPA Premium', workspaceKey: 'finance-accounting' },
+  '56': { exam: 'US CPA', title: 'US CPA Elite', workspaceKey: 'finance-accounting' }
 };
 
 const BOOKS = {
-  'NCERT': { name: 'NCERT', priority: 1, available: true }
+  'NCERT': { name: 'NCERT', priority: 1, available: true },
+  'AICPA': { name: 'AICPA Blueprints & Becker Standard', priority: 1, available: true }
 };
 
 const SYLLABUS: any = {
@@ -53,6 +80,32 @@ const SYLLABUS: any = {
         { name: 'The Living World', class: '11th', books: ['NCERT'] }, { name: 'Biological Classification', class: '11th', books: ['NCERT'] }, { name: 'Plant Kingdom', class: '11th', books: ['NCERT'] }, { name: 'Animal Kingdom', class: '11th', books: ['NCERT'] }, { name: 'Morphology of Flowering Plants', class: '11th', books: ['NCERT'] }, { name: 'Anatomy of Flowering Plants', class: '11th', books: ['NCERT'] }, { name: 'Structural Organisation', class: '11th', books: ['NCERT'] }, { name: 'Cell: The Unit of Life', class: '11th', books: ['NCERT'] }, { name: 'Biomolecules (11th)', class: '11th', books: ['NCERT'] }, { name: 'Cell Cycle and Division', class: '11th', books: ['NCERT'] }, { name: 'Photosynthesis', class: '11th', books: ['NCERT'] }, { name: 'Respiration in Plants', class: '11th', books: ['NCERT'] }, { name: 'Plant Growth', class: '11th', books: ['NCERT'] }, { name: 'Breathing & Exchange', class: '11th', books: ['NCERT'] }, { name: 'Body Fluids & Circulation', class: '11th', books: ['NCERT'] }, { name: 'Excretory Products', class: '11th', books: ['NCERT'] }, { name: 'Locomotion & Movement', class: '11th', books: ['NCERT'] }, { name: 'Neural Control', class: '11th', books: ['NCERT'] }, { name: 'Chemical Coordination', class: '11th', books: ['NCERT'] },
         { name: 'Reproduction in Organisms', class: '12th', books: ['NCERT'] }, { name: 'Sexual Reproduction in Plants', class: '12th', books: ['NCERT'] }, { name: 'Human Reproduction', class: '12th', books: ['NCERT'] }, { name: 'Reproductive Health', class: '12th', books: ['NCERT'] }, { name: 'Principles of Inheritance', class: '12th', books: ['NCERT'] }, { name: 'Molecular Basis of Inheritance', class: '12th', books: ['NCERT'] }, { name: 'Evolution', class: '12th', books: ['NCERT'] }, { name: 'Human Health & Disease', class: '12th', books: ['NCERT'] }, { name: 'Microbes in Human Welfare', class: '12th', books: ['NCERT'] }, { name: 'Biotechnology: Principles', class: '12th', books: ['NCERT'] }, { name: 'Biotechnology Applications', class: '12th', books: ['NCERT'] }, { name: 'Organisms & Populations', class: '12th', books: ['NCERT'] }, { name: 'Ecosystem', class: '12th', books: ['NCERT'] }, { name: 'Biodiversity & Conservation', class: '12th', books: ['NCERT'] }
     ] }
+  ],
+  'US CPA': [
+    { subject: 'FAR', chapters: [
+      { name: 'Financial Statements & Revenue Recognition (ASC 606)', class: 'Core', books: ['AICPA'] },
+      { name: 'Leases (ASC 842) & Bonds / Debt', class: 'Core', books: ['AICPA'] },
+      { name: 'Consolidations & Intercompany Eliminations', class: 'Core', books: ['AICPA'] },
+      { name: 'Statement of Cash Flows & EPS', class: 'Core', books: ['AICPA'] },
+      { name: 'Governmental (GASB) & Not-for-Profit Accounting', class: 'Core', books: ['AICPA'] }
+    ] },
+    { subject: 'AUD', chapters: [
+      { name: 'Audit Risk, Materiality & Internal Control (COSO)', class: 'Core', books: ['AICPA'] },
+      { name: 'Audit Evidence, Sampling & Substantive Testing', class: 'Core', books: ['AICPA'] },
+      { name: 'Audit Reports, SSARS & SSAE Engagements', class: 'Core', books: ['AICPA'] },
+      { name: 'AICPA Ethics & Independence Rules', class: 'Core', books: ['AICPA'] }
+    ] },
+    { subject: 'REG', chapters: [
+      { name: 'Individual Taxation, AGI & Deductions', class: 'Core', books: ['AICPA'] },
+      { name: 'Property Transactions, Section 1231 & Like-Kind Exchanges', class: 'Core', books: ['AICPA'] },
+      { name: 'C-Corp, S-Corp & Partnership Taxation (Form 1120 / 1065)', class: 'Core', books: ['AICPA'] },
+      { name: 'Business Law, Contracts & Agency (UCC)', class: 'Core', books: ['AICPA'] }
+    ] },
+    { subject: 'BAR / ISC / TCP', chapters: [
+      { name: 'BAR: Financial Analysis & Technical Accounting', class: 'Discipline', books: ['AICPA'] },
+      { name: 'ISC: IT Governance, Cybersecurity & SOC Reports', class: 'Discipline', books: ['AICPA'] },
+      { name: 'TCP: Tax Compliance, Basis & Wealth Planning', class: 'Discipline', books: ['AICPA'] }
+    ] }
   ]
 };
 
@@ -62,13 +115,15 @@ export default function AIGenerator() {
   const seriesId = params.id as string;
   const courseData = MOCK_DB[seriesId] || { exam: 'Engineering', title: 'Custom AI Mock' };
 
+  const isCpaExam = courseData.exam === 'US CPA';
+
   const [isClient, setIsClient] = useState(false);
   const { theme, setTheme } = useTheme();
 
   const [activeSubjectIndex, setActiveSubjectIndex] = useState(0);
   const [classFilter, setClassFilter] = useState<'All' | '11th' | '12th'>('All');
   const [selectedChapters, setSelectedChapters] = useState<string[]>([]);
-  const [selectedBooks, setSelectedBooks] = useState<string[]>(['NCERT']);
+  const [selectedBooks, setSelectedBooks] = useState<string[]>(isCpaExam ? ['AICPA'] : ['NCERT']);
   const [difficulty, setDifficulty] = useState('Mixed');
   const [questionCount, setQuestionCount] = useState(30);
   const [mixedGradeMode, setMixedGradeMode] = useState(false);
@@ -80,7 +135,33 @@ export default function AIGenerator() {
 
   useEffect(() => {
     setIsClient(true);
-  }, []);
+    try {
+      const qs = new URLSearchParams(window.location.search);
+      const secParam = qs.get('section');
+      const topicParam = qs.get('topic');
+      const curSubjects = SYLLABUS[courseData.exam] || SYLLABUS['Engineering'];
+      let targetIdx = 0;
+      if (secParam) {
+        const foundIdx = curSubjects.findIndex(
+          (s: any) =>
+            s.subject.toLowerCase() === secParam.toLowerCase() ||
+            s.subject.toLowerCase().includes(secParam.toLowerCase())
+        );
+        if (foundIdx >= 0) {
+          targetIdx = foundIdx;
+          setActiveSubjectIndex(foundIdx);
+        }
+      }
+      if (topicParam && curSubjects[targetIdx]?.chapters?.length) {
+        const matched = curSubjects[targetIdx].chapters.find(
+          (c: any) =>
+            c.name.toLowerCase().includes(topicParam.toLowerCase()) ||
+            topicParam.toLowerCase().includes(c.name.split(' ')[0].toLowerCase())
+        );
+        setSelectedChapters([matched ? matched.name : curSubjects[targetIdx].chapters[0].name]);
+      }
+    } catch {}
+  }, [courseData.exam]);
 
   const subjects = SYLLABUS[courseData.exam] || SYLLABUS['Engineering'];
   const activeSubject = subjects[activeSubjectIndex];
@@ -120,6 +201,8 @@ export default function AIGenerator() {
   const getAvailableBooks = () => {
     const subjectBooks = Object.entries(BOOKS)
       .filter(([key, value]) => {
+        if (isCpaExam) return key === 'AICPA';
+        if (key === 'AICPA') return false;
         const book = value as any;
         return !book.subject || book.subject === activeSubject.subject;
       })
@@ -150,10 +233,10 @@ export default function AIGenerator() {
     
     try {
       // Determine stream based on course data
-      const stream = courseData.exam === 'Engineering' ? 'JEE' : 'NEET';
-      
-      // Initialize stream-specific question database
-      const questionDB = getStreamQuestionDatabase(stream);
+      const stream = isCpaExam ? 'US CPA' : courseData.exam === 'Engineering' ? 'JEE' : 'NEET';
+
+      // Initialize stream-specific question database (for JEE/NEET)
+      const questionDB = isCpaExam ? [] : getStreamQuestionDatabase(stream as 'JEE' | 'NEET');
       
       // Filter questions by selected subjects and chapters
       let filteredQuestions = questionDB.filter(q => q.subject === activeSubject.subject);
@@ -193,6 +276,60 @@ export default function AIGenerator() {
         generatedQuestions: finalQuestions,
         totalQuestionsAvailable: filteredQuestions.length
       };
+
+      const flatChapters = mixedGradeMode
+        ? [...selected11thChapters, ...selected12thChapters]
+        : selectedChapters;
+
+      // Enforce credit tracking & pacing silently via backend when signed in
+      const supabase = getSupabaseClient();
+      const sessionRes = supabase ? await supabase.auth.getSession() : null;
+      const accessToken = sessionRes?.data?.session?.access_token;
+
+      const customRecord = {
+        id: `custom-${Date.now()}`,
+        title: `${activeSubject.subject} Custom Paper (${questionCount} Qs)`,
+        workspaceKey: courseData.workspaceKey || (courseData.exam === 'Engineering' ? 'jee-main' : 'neet'),
+        examType: isCpaExam ? 'US CPA' : courseData.exam === 'Medical' ? 'Medical' : 'Engineering',
+        subject: activeSubject.subject,
+        chapters: flatChapters,
+        difficulty,
+        questionCount,
+        durationMinutes: Math.max(15, questionCount),
+        createdAt: new Date().toISOString(),
+      };
+
+      if (accessToken) {
+        const saveRes = await fetch('/api/student/profile', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${accessToken}`,
+          },
+          body: JSON.stringify({
+            action: 'save_custom_test',
+            customTest: customRecord,
+          }),
+        });
+        if (!saveRes.ok) {
+          const errJson = await saveRes.json().catch(() => ({}));
+          setIsGenerating(false);
+          alert(errJson?.error || 'Custom test queue is currently busy. Please try again shortly.');
+          return;
+        }
+      } else if (typeof localStorage !== 'undefined') {
+        const key = 'examboost_ai_gen_history';
+        const prevRaw = localStorage.getItem(key);
+        const prevList: number[] = prevRaw ? JSON.parse(prevRaw) : [];
+        const now = Date.now();
+        const recent = prevList.filter((ts) => now - ts < 24 * 60 * 60 * 1000);
+        if (recent.length >= 2) {
+          setIsGenerating(false);
+          alert('Custom test queue is currently busy. Please try again shortly.');
+          return;
+        }
+        localStorage.setItem(key, JSON.stringify([...recent, now]));
+      }
 
       sessionStorage.setItem('aiMockParams', JSON.stringify(mockParams));
       
@@ -286,7 +423,7 @@ export default function AIGenerator() {
               </div>
               <div className="hidden sm:block w-px h-12 bg-gradient-to-b from-transparent via-slate-300 dark:via-slate-700 to-transparent"></div>
               <div className="flex flex-col items-center gap-2 group">
-                <div className="text-4xl font-black text-purple-600 dark:text-purple-400 group-hover:-translate-y-1 transition-transform">{courseData.exam === 'Engineering' ? 'JEE' : 'NEET'}</div>
+                <div className="text-4xl font-black text-purple-600 dark:text-purple-400 group-hover:-translate-y-1 transition-transform">{isCpaExam ? 'CPA' : courseData.exam === 'Engineering' ? 'JEE' : 'NEET'}</div>
                 <div className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 flex items-center gap-1.5"><BookOpen className="w-3.5 h-3.5" /> Stream</div>
               </div>
               <div className="hidden sm:block w-px h-12 bg-gradient-to-b from-transparent via-slate-300 dark:via-slate-700 to-transparent"></div>
@@ -404,13 +541,14 @@ export default function AIGenerator() {
                             {selectedBooks.includes(book.key) && <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div>}
                           </div>
                           {book.name}
-                          {book.priority === 1 && <span className="ml-auto text-xs bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 px-2 py-0.5 rounded-full">NCERT</span>}
+                          {book.priority === 1 && <span className="ml-auto text-xs bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 px-2 py-0.5 rounded-full">{isCpaExam ? 'AICPA' : 'NCERT'}</span>}
                         </button>
                       ))}
                     </div>
                   </div>
 
-                  {/* Mixed Grade Mode Toggle */}
+                  {/* Mixed Grade Mode Toggle (JEE / NEET only) */}
+                  {!isCpaExam && (
                   <div className="mb-8">
                     <div className="flex items-center justify-between mb-3">
                       <label className="text-xs font-bold uppercase tracking-widest text-slate-500">Mixed Grade Mode</label>
@@ -431,6 +569,7 @@ export default function AIGenerator() {
                       {mixedGradeMode ? 'Select chapters from both 11th and 12th grade' : 'Select chapters from filtered grade only'}
                     </p>
                   </div>
+                  )}
 
                   {/* Question Count Segment */}
                   <div>
@@ -539,6 +678,7 @@ export default function AIGenerator() {
                       </p>
                     </div>
 
+                    {!isCpaExam && (
                     <div
                       className="flex items-center gap-1.5 sm:gap-2 bg-slate-100 dark:bg-slate-800/50 p-1.5 rounded-xl border border-slate-200 dark:border-slate-700/50 self-start sm:self-auto shrink-0 overflow-x-auto [&::-webkit-scrollbar]:hidden w-full sm:w-auto"
                       style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
@@ -557,11 +697,12 @@ export default function AIGenerator() {
                         </button>
                       ))}
                     </div>
+                    )}
                   </div>
 
                   <div className="flex items-center justify-between mb-4">
                     <div className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest flex items-center gap-2">
-                       <Layers className="w-4 h-4 hidden sm:block" /> {mixedGradeMode ? 'Mixed Grade Selection' : (classFilter === 'All' ? 'All Chapters' : `Class ${classFilter} Syllabus`)}
+                       <Layers className="w-4 h-4 hidden sm:block" /> {isCpaExam ? 'AICPA Blueprint Units' : mixedGradeMode ? 'Mixed Grade Selection' : (classFilter === 'All' ? 'All Chapters' : `Class ${classFilter} Syllabus`)}
                     </div>
                     <button
                       onClick={() => {

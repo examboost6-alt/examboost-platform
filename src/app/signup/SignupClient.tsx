@@ -261,7 +261,7 @@ export default function SignupClient() {
                                     <div className="flex items-start gap-2.5 py-1">
                                         <input type="checkbox" id="terms" required className="w-4 h-4 mt-0.5 rounded border-slate-300 text-orange-600 focus:ring-orange-500 dark:bg-slate-900 dark:border-slate-700 shrink-0" />
                                         <label htmlFor="terms" className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 select-none cursor-pointer">
-                                            I agree to the <Link href="#" className="font-bold text-[#F97316] dark:text-orange-400 hover:underline">Terms of Service</Link> and <Link href="#" className="font-bold text-[#F97316] dark:text-orange-400 hover:underline">Privacy Policy</Link>.
+                                            I agree to the <Link href="/terms" target="_blank" className="font-bold text-[#F97316] dark:text-orange-400 hover:underline">Terms &amp; Conditions</Link> and <Link href="/privacy-policy" target="_blank" className="font-bold text-[#F97316] dark:text-orange-400 hover:underline">Privacy Policy</Link>.
                                         </label>
                                     </div>
 

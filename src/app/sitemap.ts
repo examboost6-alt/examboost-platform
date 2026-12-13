@@ -19,8 +19,6 @@ const routes = [
     '/refund',
 
     '/exams/engineering-entrance',
-    '/exams/engineering-entrance/jee',
-    '/exams/engineering-entrance/jee/jee-advanced',
     '/exams/engineering-entrance/bitsat',
     '/exams/engineering-entrance/viteee',
     '/exams/engineering-entrance/srmjeee',

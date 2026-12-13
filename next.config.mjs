@@ -26,6 +26,7 @@ const nextConfig = {
     },
     experimental: {
         optimizePackageImports: ['lucide-react', 'react-icons', 'framer-motion'],
+        serverComponentsExternalPackages: ['pdfkit', 'nodemailer'],
     },
 };
 

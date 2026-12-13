@@ -1,150 +1,429 @@
 "use client";
 
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { DollarSign, Download, Calendar, Filter, CreditCard, TrendingUp, TrendingDown, ArrowUpRight } from "lucide-react";
+import {
+  AlertTriangle,
+  CreditCard,
+  DollarSign,
+  Download,
+  RefreshCw,
+  Search,
+  TrendingUp,
+} from "lucide-react";
+import { getSupabaseClient } from "@/lib/supabaseClient";
+
+type AdminPurchaseRow = {
+  id: number;
+  order_id: string;
+  payment_id: string;
+  user_id: string;
+  student_name: string;
+  student_email: string;
+  student_phone: string;
+  student_state: string;
+  series_id: number;
+  series_title: string;
+  series_exam: string;
+  amount: number;
+  status: string;
+  payment_method: string;
+  created_at: string;
+};
+
+type PurchasesSummary = {
+  totalRevenue: number;
+  todaysRevenue: number;
+  successfulCount: number;
+  failedCount: number;
+  failedAmount: number;
+  refundedCount: number;
+  totalRecords: number;
+  topSeries: {
+    seriesId: number;
+    title: string;
+    sales: number;
+    revenue: number;
+  }[];
+};
 
 export default function AdminFinances() {
-  const transactions = [
-    { id: "TRX-9482", user: "Rahul Sharma", item: "JEE Main Ultimate Mock", amount: "₹1,299", date: "Oct 24, 2025 · 14:32", status: "Success", method: "UPI" },
-    { id: "TRX-9481", user: "Priya Patel", item: "NEET UG Dropper Series", amount: "₹999", date: "Oct 24, 2025 · 13:15", status: "Success", method: "Card" },
-    { id: "TRX-9480", user: "Amit Kumar", item: "UPSC Prelims Master", amount: "₹1,499", date: "Oct 24, 2025 · 11:45", status: "Failed", method: "Netbanking" },
-    { id: "TRX-9479", user: "Sneha Reddy", item: "SSC CGL Tier 1", amount: "₹499", date: "Oct 24, 2025 · 09:20", status: "Success", method: "UPI" },
-    { id: "TRX-9478", user: "Vikram Singh", item: "Banking PO Mock", amount: "₹399", date: "Oct 23, 2025 · 21:10", status: "Refunded", method: "Card" },
-    { id: "TRX-9477", user: "Anjali Gupta", item: "JEE Advanced Target", amount: "₹1,999", date: "Oct 23, 2025 · 18:45", status: "Success", method: "UPI" },
-  ];
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [purchases, setPurchases] = useState<AdminPurchaseRow[]>([]);
+  const [summary, setSummary] = useState<PurchasesSummary>({
+    totalRevenue: 0,
+    todaysRevenue: 0,
+    successfulCount: 0,
+    failedCount: 0,
+    failedAmount: 0,
+    refundedCount: 0,
+    totalRecords: 0,
+    topSeries: [],
+  });
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const fetchPurchases = useCallback(async (isInitial = false) => {
+    if (isInitial) setLoading(true);
+    else setRefreshing(true);
+
+    try {
+      const supabase = getSupabaseClient();
+      const sessionRes = supabase ? await supabase.auth.getSession() : null;
+      const token = sessionRes?.data?.session?.access_token;
+      if (!token) {
+        setError("Admin session unavailable.");
+        return;
+      }
+
+      const res = await fetch(`/api/admin/purchases?t=${Date.now()}`, {
+        cache: "no-store",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const json = await res.json();
+      if (!res.ok || !json?.success) {
+        setError(json?.error || "Failed to load purchases.");
+        return;
+      }
+
+      setError(null);
+      setPurchases(json.purchases || []);
+      if (json.summary) setSummary(json.summary);
+    } catch (e: any) {
+      setError(e?.message || "Could not load purchase records.");
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchPurchases(true);
+    const interval = setInterval(() => fetchPurchases(false), 10000);
+    return () => clearInterval(interval);
+  }, [fetchPurchases]);
+
+  const filteredPurchases = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return purchases.filter((row) => {
+      if (statusFilter !== "all" && row.status !== statusFilter) return false;
+      if (!q) return true;
+      return (
+        row.student_name.toLowerCase().includes(q) ||
+        row.student_email.toLowerCase().includes(q) ||
+        row.student_phone.toLowerCase().includes(q) ||
+        row.series_title.toLowerCase().includes(q) ||
+        row.order_id.toLowerCase().includes(q) ||
+        row.payment_id.toLowerCase().includes(q)
+      );
+    });
+  }, [purchases, statusFilter, searchQuery]);
+
+  const exportCsv = () => {
+    const header = [
+      "Order ID",
+      "Payment ID",
+      "Student Name",
+      "Email",
+      "Phone",
+      "Series / Plan",
+      "Amount (INR)",
+      "Method",
+      "Status",
+      "Date",
+    ];
+    const escape = (v: unknown) =>
+      `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const rows = filteredPurchases.map((r) => [
+      escape(r.order_id),
+      escape(r.payment_id),
+      escape(r.student_name),
+      escape(r.student_email),
+      escape(r.student_phone),
+      escape(r.series_title),
+      r.amount,
+      escape(r.payment_method),
+      escape(r.status),
+      escape(new Date(r.created_at).toISOString()),
+    ]);
+    const csv = [header.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `examboost-purchases-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="flex flex-col gap-8 pb-8">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <h1 className="text-3xl font-black text-slate-900 dark:text-white mb-2">Finance & Sales</h1>
-          <p className="text-slate-500 font-medium">Track revenue, manage transactions, and review sales performance.</p>
+          <h1 className="mb-1 text-3xl font-black text-slate-900 dark:text-white">
+            Finances &amp; All Purchases
+          </h1>
+          <p className="font-medium text-slate-500">
+            Live record of every plan purchase, student enrollment, order ID, and
+            revenue across ExamBoost.
+          </p>
         </div>
-        <div className="flex gap-3">
-          <button className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 rounded-xl font-bold text-sm shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-            <Calendar className="w-4 h-4" /> Last 30 Days
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => fetchPurchases(false)}
+            className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-800 dark:bg-[#0f172a] dark:text-slate-300"
+          >
+            <RefreshCw
+              className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`}
+            />
+            <span>Refresh Live</span>
           </button>
-          <button className="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-secondary text-white rounded-xl font-bold text-sm shadow-md transition-all shadow-primary/20">
-            <Download className="w-4 h-4" /> Export Report
+          <button
+            type="button"
+            onClick={exportCsv}
+            disabled={filteredPurchases.length === 0}
+            className="flex cursor-pointer items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white shadow-md shadow-primary/20 transition-all hover:bg-secondary disabled:opacity-50"
+          >
+            <Download className="h-4 w-4" />
+            <span>Export CSV</span>
           </button>
         </div>
       </div>
 
-      {/* Analytics Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      {error && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-700">
+          {error}
+        </div>
+      )}
+
+      {/* Live KPI Cards */}
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
         {[
-          { label: "Total Revenue", amount: "₹42.5L", change: "+15.2%", trend: "up", icon: DollarSign, color: "text-emerald-500", bg: "bg-emerald-50 dark:bg-emerald-500/10" },
-          { label: "Monthly Recurring", amount: "₹18.4L", change: "+8.4%", trend: "up", icon: TrendingUp, color: "text-primary", bg: "bg-blue-50 dark:bg-primary/10" },
-          { label: "Successful Sales", amount: "12,450", change: "+12.1%", trend: "up", icon: CreditCard, color: "text-secondary", bg: "bg-indigo-50 dark:bg-secondary/10" },
-          { label: "Refunds", amount: "₹45K", change: "-2.5%", trend: "down", icon: TrendingDown, color: "text-rose-500", bg: "bg-rose-50 dark:bg-rose-500/10" }
+          {
+            label: "Total Revenue",
+            amount: `₹${summary.totalRevenue.toLocaleString("en-IN")}`,
+            sub: `${summary.successfulCount} verified orders`,
+            icon: DollarSign,
+            color: "text-emerald-600",
+            bg: "bg-emerald-50 dark:bg-emerald-500/10",
+          },
+          {
+            label: "Today's Revenue",
+            amount: `₹${summary.todaysRevenue.toLocaleString("en-IN")}`,
+            sub: "Live daily total",
+            icon: TrendingUp,
+            color: "text-primary",
+            bg: "bg-blue-50 dark:bg-primary/10",
+          },
+          {
+            label: "Successful Purchases",
+            amount: summary.successfulCount.toLocaleString("en-IN"),
+            sub: `Across ${summary.topSeries.length} active plans`,
+            icon: CreditCard,
+            color: "text-indigo-600",
+            bg: "bg-indigo-50 dark:bg-indigo-500/10",
+          },
+          {
+            label: "Failed / Refunded",
+            amount: `${summary.failedCount + summary.refundedCount}`,
+            sub: `₹${summary.failedAmount.toLocaleString("en-IN")} dropped`,
+            icon: AlertTriangle,
+            color: "text-rose-600",
+            bg: "bg-rose-50 dark:bg-rose-500/10",
+          },
         ].map((stat, i) => {
           const Icon = stat.icon;
           return (
-            <motion.div 
-              initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}
-              key={stat.label} 
-              className="bg-white dark:bg-[#0f172a] rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] relative overflow-hidden"
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.06 }}
+              key={stat.label}
+              className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-[#0f172a]"
             >
-              <div className="flex justify-between items-start mb-4">
-                <div className={`p-3 rounded-xl ${stat.bg} ${stat.color}`}>
-                  <Icon className="w-6 h-6" />
+              <div className="mb-4 flex items-start justify-between">
+                <div className={`rounded-xl p-3 ${stat.bg} ${stat.color}`}>
+                  <Icon className="h-6 w-6" />
                 </div>
-                <div className={`flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full ${
-                  stat.trend === 'up' 
-                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400' 
-                    : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400' // Using green for refunds down too
-                }`}>
-                  <ArrowUpRight className={`w-3.5 h-3.5 ${stat.trend === 'down' ? 'rotate-90' : ''}`} />
-                  {stat.change}
-                </div>
+                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                  {stat.sub}
+                </span>
               </div>
-              <p className="text-slate-500 font-semibold text-sm mb-1">{stat.label}</p>
-              <h3 className="text-2xl font-black text-slate-800 dark:text-white tracking-tight">{stat.amount}</h3>
+              <p className="mb-1 text-sm font-semibold text-slate-500">
+                {stat.label}
+              </p>
+              <h3 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+                {loading ? "..." : stat.amount}
+              </h3>
             </motion.div>
           );
         })}
       </div>
 
-      {/* Main List Area */}
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}
-        className="bg-white dark:bg-[#0f172a] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden"
-      >
-        <div className="p-4 md:p-6 border-b border-slate-200 dark:border-slate-800 flex flex-col md:flex-row justify-between md:items-center gap-4 bg-slate-50/50 dark:bg-[#0f172a]/50">
-          <h2 className="text-lg font-bold text-slate-800 dark:text-white">Recent Transactions</h2>
-          <div className="flex gap-3">
-            <select className="px-3 py-2 bg-white dark:bg-[#020617] border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 outline-none">
-              <option>Status: All</option>
-              <option>Success</option>
-              <option>Failed</option>
-              <option>Refunded</option>
+      {/* Plan-wise Sales Breakdown */}
+      {summary.topSeries.length > 0 && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0f172a]">
+          <h2 className="mb-3 text-base font-extrabold text-slate-900 dark:text-white">
+            Sales Breakdown by Plan / Series
+          </h2>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {summary.topSeries.map((s) => (
+              <div
+                key={`${s.seriesId}-${s.title}`}
+                className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-900/50"
+              >
+                <p className="truncate text-xs font-extrabold text-slate-800 dark:text-white">
+                  {s.title}
+                </p>
+                <div className="mt-2 flex items-baseline justify-between">
+                  <span className="text-lg font-black text-primary">
+                    ₹{s.revenue.toLocaleString("en-IN")}
+                  </span>
+                  <span className="text-xs font-bold text-slate-500">
+                    {s.sales} {s.sales === 1 ? "order" : "orders"}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Full Purchases Ledger */}
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-[#0f172a]">
+        <div className="flex flex-col justify-between gap-4 border-b border-slate-200 bg-slate-50/50 p-4 md:flex-row md:items-center md:p-6 dark:border-slate-800 dark:bg-[#0f172a]/50">
+          <div>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              All Student Purchases ({filteredPurchases.length})
+            </h2>
+            <p className="text-xs font-medium text-slate-500">
+              Directly synced with Supabase `purchases` ledger
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <div className="relative">
+              <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search student, email, order, plan..."
+                className="w-60 rounded-xl border border-slate-200 bg-white py-2 pr-3 pl-9 text-sm font-medium text-slate-700 outline-none focus:border-primary dark:border-slate-700 dark:bg-[#020617] dark:text-slate-200"
+              />
+            </div>
+
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-700 outline-none dark:border-slate-700 dark:bg-[#020617] dark:text-slate-300"
+            >
+              <option value="all">Status: All</option>
+              <option value="success">Success</option>
+              <option value="failed">Failed</option>
+              <option value="refunded">Refunded</option>
             </select>
-            <button className="px-3 py-2 bg-white dark:bg-[#020617] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-50 flex items-center justify-center transition-colors">
-              <Filter className="w-4 h-4" />
-            </button>
           </div>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="bg-slate-50/80 dark:bg-[#020617]/50 border-b border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-500 uppercase tracking-wider">
-                <th className="p-4 pl-6">Transaction ID & Date</th>
-                <th className="p-4">Customer</th>
-                <th className="p-4">Purchased Item</th>
+              <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-bold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-[#020617]/50">
+                <th className="p-4 pl-6">Order &amp; Date</th>
+                <th className="p-4">Student</th>
+                <th className="p-4">Purchased Plan / Series</th>
                 <th className="p-4">Method</th>
                 <th className="p-4">Amount</th>
                 <th className="p-4 pr-6">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-              {transactions.map((trx) => (
-                <tr key={trx.id} className="hover:bg-slate-50/50 dark:hover:bg-white/[0.02] transition-colors group">
-                  <td className="p-4 pl-6">
-                    <p className="font-bold text-sm text-primary dark:text-accent cursor-pointer mb-0.5">{trx.id}</p>
-                    <p className="font-medium text-[11px] text-slate-500 tracking-tight">{trx.date}</p>
-                  </td>
-                  <td className="p-4">
-                    <p className="font-bold text-sm text-slate-800 dark:text-slate-200">{trx.user}</p>
-                  </td>
-                  <td className="p-4">
-                    <p className="font-semibold text-sm text-slate-700 dark:text-slate-300 line-clamp-1">{trx.item}</p>
-                  </td>
-                  <td className="p-4">
-                    <span className="inline-flex px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-400">
-                      {trx.method}
-                    </span>
-                  </td>
-                  <td className="p-4 text-sm font-black text-slate-800 dark:text-white">
-                    {trx.amount}
-                  </td>
-                  <td className="p-4 pr-6">
-                    <span className={`inline-flex items-center px-2 py-1 rounded-md text-xs font-bold ${
-                      trx.status === 'Success' 
-                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400' 
-                        : trx.status === 'Failed'
-                          ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-400'
-                          : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400'
-                    }`}>
-                      {trx.status}
-                    </span>
+              {loading ? (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="p-8 text-center text-sm font-semibold text-slate-500"
+                  >
+                    Loading live purchases from database...
                   </td>
                 </tr>
-              ))}
+              ) : filteredPurchases.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="p-8 text-center text-sm font-semibold text-slate-500"
+                  >
+                    No matching purchases found.
+                  </td>
+                </tr>
+              ) : (
+                filteredPurchases.map((trx) => (
+                  <tr
+                    key={trx.id}
+                    className="transition-colors hover:bg-slate-50/60 dark:hover:bg-white/[0.02]"
+                  >
+                    <td className="p-4 pl-6">
+                      <p className="font-mono text-xs font-bold text-primary">
+                        {trx.order_id}
+                      </p>
+                      <p className="mt-0.5 text-[11px] font-medium text-slate-500">
+                        {new Date(trx.created_at).toLocaleString("en-IN", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </p>
+                    </td>
+                    <td className="p-4">
+                      <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                        {trx.student_name}
+                      </p>
+                      <p className="text-xs font-medium text-slate-500">
+                        {trx.student_email}
+                      </p>
+                    </td>
+                    <td className="p-4">
+                      <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
+                        {trx.series_title}
+                      </p>
+                      <p className="text-[11px] font-semibold text-slate-500">
+                        {trx.series_exam} • ID #{trx.series_id}
+                      </p>
+                    </td>
+                    <td className="p-4">
+                      <span className="inline-flex rounded-md bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                        {trx.payment_method}
+                      </span>
+                    </td>
+                    <td className="p-4 text-sm font-black text-slate-900 dark:text-white">
+                      ₹{trx.amount.toLocaleString("en-IN")}
+                    </td>
+                    <td className="p-4 pr-6">
+                      <span
+                        className={`inline-flex items-center rounded-md px-2.5 py-1 text-xs font-bold uppercase ${
+                          trx.status === "success"
+                            ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400"
+                            : trx.status === "failed"
+                              ? "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-400"
+                              : "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400"
+                        }`}
+                      >
+                        {trx.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
-        <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center text-sm font-medium text-slate-500 bg-white dark:bg-[#0f172a]">
-          <span>Showing 1 to 6 of 12,450 transactions</span>
-          <div className="flex gap-1">
-            <button className="px-3 py-1 border border-slate-200 dark:border-slate-800 rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50" disabled>Prev</button>
-            <button className="px-3 py-1 border border-primary bg-primary text-white rounded-md shadow-sm">1</button>
-            <button className="px-3 py-1 border border-slate-200 dark:border-slate-800 rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">2</button>
-            <button className="px-3 py-1 border border-slate-200 dark:border-slate-800 rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">Next</button>
-          </div>
-        </div>
-      </motion.div>
+      </div>
     </div>
   );
 }

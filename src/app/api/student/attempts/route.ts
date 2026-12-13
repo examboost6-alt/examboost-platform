@@ -12,6 +12,8 @@ import {
   type WorkspaceKey,
 } from '@/lib/studentEntitlements';
 import {
+  calculateCpaScaledScore,
+  getCpaMockQuestions,
   getJeeMockQuestions,
   getNeetMockQuestions,
   type QuestionType,
@@ -22,7 +24,8 @@ export const revalidate = 0;
 
 function scoreStaticQuestions(
   questions: QuestionType[],
-  responses: Record<number, number | string>
+  responses: Record<number, number | string>,
+  isCpa = false
 ) {
   let score = 0;
   let correct = 0;
@@ -50,15 +53,17 @@ function scoreStaticQuestions(
         isCorrect = parseFloat(String(ans)) === parseFloat(String(q.correctAnswer));
       }
       if (isCorrect) {
-        score += 4;
+        score += isCpa ? 1 : 4;
         correct++;
         bucket.correct++;
-        bucket.score += 4;
+        bucket.score += isCpa ? 1 : 4;
       } else {
-        score -= 1;
+        if (!isCpa) {
+          score -= 1;
+          bucket.score -= 1;
+        }
         incorrect++;
         bucket.incorrect++;
-        bucket.score -= 1;
       }
     } else {
       unattempted++;
@@ -78,10 +83,14 @@ function scoreStaticQuestions(
     };
   });
 
+  const finalScore = isCpa
+    ? calculateCpaScaledScore(questions, responses).scaledScore
+    : score;
+
   return {
     totalQuestions: questions.length,
-    maxMarks: questions.length * 4,
-    score,
+    maxMarks: isCpa ? 99 : questions.length * 4,
+    score: finalScore,
     correctCount: correct,
     incorrectCount: incorrect,
     unattemptedCount: unattempted,
@@ -198,23 +207,28 @@ export async function POST(req: Request) {
 
     const { workspaces } = await loadStudentEntitlementsFromDb(auth.supabase, auth.user.id);
 
-    const isNeet = testId.includes('med') || Boolean(body.isNeet);
-    const isJeeAdv = testId.includes('mock-eng-2');
+    const isCpa = testId.includes('cpa') || Boolean(body.isCpa);
+    const isNeet = !isCpa && (testId.includes('med') || Boolean(body.isNeet));
+    const isJeeAdv = !isCpa && testId.includes('mock-eng-2');
     const isCustom = testId.includes('ai-mock') || testId.includes('daily-challenge');
 
     // Compute score authoritatively on the backend
     let computed;
-    if (!isCustom && (testId.includes('mock-eng') || testId.includes('mock-med'))) {
-      const qs = isNeet ? getNeetMockQuestions(testId) : getJeeMockQuestions(testId);
-      computed = scoreStaticQuestions(qs, responses);
+    if (!isCustom && (isCpa || testId.includes('mock-eng') || testId.includes('mock-med'))) {
+      const qs = isCpa
+        ? getCpaMockQuestions(testId)
+        : isNeet
+          ? getNeetMockQuestions(testId)
+          : getJeeMockQuestions(testId);
+      computed = scoreStaticQuestions(qs, responses, isCpa);
     } else if (questionSnapshots && questionSnapshots.length > 0) {
-      computed = scoreStaticQuestions(questionSnapshots, responses);
+      computed = scoreStaticQuestions(questionSnapshots, responses, isCpa);
     } else {
       const totalQ = Math.max(1, Number(body.totalQuestions || 30));
       const answeredCount = Object.keys(responses).length;
       computed = {
         totalQuestions: totalQ,
-        maxMarks: totalQ * 4,
+        maxMarks: isCpa ? 99 : totalQ * 4,
         score: Number(body.score || 0),
         correctCount: Number(body.correctCount || 0),
         incorrectCount: Number(body.incorrectCount || 0),
@@ -224,21 +238,25 @@ export async function POST(req: Request) {
       };
     }
 
-    const workspaceKey: WorkspaceKey = isNeet
-      ? 'neet'
-      : isJeeAdv
-        ? 'jee-advanced'
-        : testId.includes('mock-eng')
-          ? 'jee-main'
-          : workspaces[0]?.workspaceKey || 'jee-main';
+    const workspaceKey: WorkspaceKey = isCpa
+      ? 'finance-accounting'
+      : isNeet
+        ? 'neet'
+        : isJeeAdv
+          ? 'jee-advanced'
+          : testId.includes('mock-eng')
+            ? 'jee-main'
+            : workspaces[0]?.workspaceKey || 'jee-main';
 
-    const examLabel = isNeet
-      ? 'NEET UG'
-      : isJeeAdv
-        ? 'JEE Advanced'
-        : testId.includes('mock-eng')
-          ? 'JEE Main'
-          : workspaces[0]?.examLabel || 'ExamBoost Test';
+    const examLabel = isCpa
+      ? 'US CPA'
+      : isNeet
+        ? 'NEET UG'
+        : isJeeAdv
+          ? 'JEE Advanced'
+          : testId.includes('mock-eng')
+            ? 'JEE Main'
+            : workspaces[0]?.examLabel || 'ExamBoost Test';
 
     const testTitle = String(
       body.testTitle ||

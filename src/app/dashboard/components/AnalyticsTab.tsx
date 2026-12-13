@@ -55,11 +55,7 @@ export default function AnalyticsTab({
   return (
     <div className="space-y-6">
       {/* Top Header Banner matching Homepage #142B50 -> #164A83 + #FF7014 */}
-      <div className="bg-gradient-to-r from-[#142B50] via-[#163B70] to-[#164A83] rounded-[22px] p-5 sm:p-7 text-white shadow-[0_18px_40px_-18px_rgba(20,43,80,0.45)] relative overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-[#FF7014]/20 blur-2xl pointer-events-none"
-        />
+      <div className="bg-[#142B50] rounded-[20px] p-5 sm:p-7 text-white border border-slate-700/40 relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <GlassIcon3D icon={BarChart3} variant="orange" size="lg" styleMode="clay" />
@@ -69,11 +65,15 @@ export default function AnalyticsTab({
                   Performance &amp; Forensic Analytics
                 </h2>
                 <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#FF7014] text-white">
-                  {examData.stats.percentile} Percentile
+                  {examData.id === "us-cpa"
+                    ? `${examData.stats.percentile}% Readiness`
+                    : `${examData.stats.percentile} Percentile`}
                 </span>
               </div>
               <p className="text-xs text-sky-100/85 mt-1 max-w-xl">
-                Track your accuracy, time management, and predicted All India Rank for {examData.shortName}.
+                {examData.id === "us-cpa"
+                  ? `Track weighted MCQ + TBS accuracy, weak blueprint chapters, and AICPA 75 passing readiness for ${examData.shortName}.`
+                  : `Track your accuracy, time management, and predicted All India Rank for ${examData.shortName}.`}
               </p>
             </div>
           </div>
@@ -81,7 +81,7 @@ export default function AnalyticsTab({
           <div className="flex items-center gap-4 bg-white/10 backdrop-blur-md px-4 py-2.5 rounded-[14px] border border-white/15 w-full md:w-auto justify-between md:justify-start">
             <div>
               <p className="text-[10px] text-sky-200 uppercase font-bold">
-                Predicted Rank
+                {examData.id === "us-cpa" ? "AICPA Standard" : "Predicted Rank"}
               </p>
               <p className="text-sm font-black text-[#FF9A52]">
                 {examData.stats.estimatedAir}
@@ -389,6 +389,21 @@ export default function AnalyticsTab({
                     style={{ width: `${t.mastery}%` }}
                   />
                 </div>
+                {t.status === "Weak" && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      router.push(
+                        `/series/${examData.series[0]?.id || "mock-cpa-elite"}/ai-generator?topic=${encodeURIComponent(
+                          t.topic
+                        )}&section=${encodeURIComponent(t.subject)}`
+                      )
+                    }
+                    className="mt-2.5 w-full py-1.5 rounded-[10px] bg-[#FF7014] hover:bg-[#E8600A] text-white text-[11px] font-extrabold transition-colors flex items-center justify-center gap-1"
+                  >
+                    Practice Weak Topic <ArrowRight className="w-3 h-3" />
+                  </button>
+                )}
               </div>
             </div>
           ))}
@@ -444,7 +459,9 @@ export default function AnalyticsTab({
                     type="button"
                     onClick={() =>
                       router.push(
-                        `/test/${test.id}/analysis?score=${test.score || 180}&correct=45&incorrect=10&unattempted=20`
+                        examData.id === "us-cpa"
+                          ? `/test/${test.id}/analysis?score=${test.score || 0}&isCpa=true`
+                          : `/test/${test.id}/analysis?score=${test.score || 180}&correct=45&incorrect=10&unattempted=20`
                       )
                     }
                     className="flex-1 sm:flex-none text-xs font-extrabold text-white bg-[#142B50] hover:bg-[#164A83] px-3.5 py-2 rounded-[10px] transition-colors flex items-center justify-center gap-1.5"

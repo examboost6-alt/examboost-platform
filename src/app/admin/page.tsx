@@ -30,6 +30,7 @@ export default function AdvancedAdminDashboard() {
   const [testActivityData, setTestActivityData] = useState<any[]>([]);
   const [drilldown, setDrilldown] = useState({ topCourseTitle: 'N/A', topCourseRev: 0, recurringRev: 0, failedCount: 0, failedRisk: 0 });
   const [liveUsers, setLiveUsers] = useState<any[]>([]);
+  const [recentPurchases, setRecentPurchases] = useState<any[]>([]);
   const [topStudents, setTopStudents] = useState<any[]>([]);
   const [insights, setInsights] = useState<any[]>([]);
 
@@ -39,13 +40,26 @@ export default function AdvancedAdminDashboard() {
     if (!supabase) return;
     
     try {
-      // 1. Fetch RAW Tables
-      const [{ data: profiles }, { data: purchases }, { data: tests }, { data: views }] = await Promise.all([
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData?.session?.access_token;
+
+      // 1. Fetch RAW Tables + Authoritative Admin Purchases API (with Bearer token)
+      const [{ data: profiles }, adminPurchaseJson, { data: tests }, { data: views }] = await Promise.all([
         supabase.from('profiles').select('id, created_at, full_name'),
-        supabase.from('purchases').select('amount, created_at, series_id, status, user_id'),
+        token
+          ? fetch(`/api/admin/purchases?t=${Date.now()}`, {
+              cache: 'no-store',
+              headers: { Authorization: `Bearer ${token}` },
+            }).then((r) => r.json()).catch(() => null)
+          : Promise.resolve(null),
         supabase.from('user_tests').select('id, created_at, score, user_id, test_id'),
         supabase.from('page_views').select('id, created_at, device_type, user_id, path').order('created_at', { ascending: false }).limit(2000)
       ]);
+
+      const purchases = Array.isArray(adminPurchaseJson?.purchases)
+        ? adminPurchaseJson.purchases
+        : [];
+      setRecentPurchases(purchases.slice(0, 12));
 
       const now = new Date();
       const oneWeekAgo = new Date(); oneWeekAgo.setDate(now.getDate() - 7);
@@ -134,19 +148,21 @@ export default function AdvancedAdminDashboard() {
       setTestActivityData(Object.entries(tb).map(([time, attempts]) => ({ time, attempts })));
 
       // --- FINANCIAL DRILLDOWN ---
-      const courseRev: Record<string, number> = {};
+      const courseRev: Record<string, { title: string; rev: number }> = {};
       let failCount = 0; let failRisk = 0;
       (purchases || []).forEach((p:any) => {
          if (p.status !== 'success') {
              failCount++; failRisk += (Number(p.amount)||0);
          } else {
-             const sid = String(p.series_id || 'general');
-             courseRev[sid] = (courseRev[sid] || 0) + (Number(p.amount)||0);
+             const sid = String(p.series_id ?? 'general');
+             const title = p.series_title || `Series ID #${sid}`;
+             if (!courseRev[sid]) courseRev[sid] = { title, rev: 0 };
+             courseRev[sid].rev += (Number(p.amount)||0);
          }
       });
-      let topC = 'N/A', topR = 0;
-      Object.entries(courseRev).forEach(([c, r]) => { if(r > topR) { topR = r; topC = c; }});
-      setDrilldown({ topCourseTitle: `Series ID #${topC}`, topCourseRev: topR, recurringRev: Math.floor(topR*0.4), failedCount: failCount, failedRisk: failRisk });
+      let topC = 'No Sales Yet', topR = 0;
+      Object.values(courseRev).forEach((c) => { if(c.rev > topR) { topR = c.rev; topC = c.title; }});
+      setDrilldown({ topCourseTitle: topC, topCourseRev: topR, recurringRev: totalRevenue, failedCount: failCount, failedRisk: failRisk });
 
       // --- GLOBAL LEADERBOARD SNAPSHOT ---
       const uScores: Record<string, { tot:number, cnt:number }> = {};
@@ -249,7 +265,7 @@ export default function AdvancedAdminDashboard() {
             </div>
           </div>
           <p className="text-slate-500 max-w-2xl text-sm md:text-base leading-relaxed">
-            Monitor real-time metrics, student telemetry, and financial insights across all CollegeBuddy environments.
+            Monitor real-time metrics, student purchases, telemetry, and revenue across all ExamBoost test series.
           </p>
         </div>
 
@@ -463,6 +479,94 @@ export default function AdvancedAdminDashboard() {
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Live Recent Student Purchases Table (Directly on Main Admin Dashboard) */}
+      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 lg:p-8 w-full">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+          <div>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-1">
+              Recent Student Purchases ({recentPurchases.length})
+            </h2>
+            <p className="text-sm text-slate-500 font-medium">
+              Every plan checkout and access grant synced live from the database
+            </p>
+          </div>
+          <Link
+            href="/admin/finances"
+            className="text-sm font-bold text-primary flex items-center gap-1 hover:text-secondary transition-colors"
+          >
+            View All Purchases <ArrowUpRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <div className="w-full overflow-x-auto custom-scrollbar">
+          {recentPurchases.length > 0 ? (
+            <table className="w-full text-left whitespace-nowrap">
+              <thead>
+                <tr className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase font-bold text-slate-400 tracking-wider">
+                  <th className="pb-3 px-3">Student</th>
+                  <th className="pb-3 px-3">Purchased Plan / Series</th>
+                  <th className="pb-3 px-3">Order ID</th>
+                  <th className="pb-3 px-3">Amount</th>
+                  <th className="pb-3 px-3">Date</th>
+                  <th className="pb-3 px-3 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {recentPurchases.map((p: any) => (
+                  <tr
+                    key={p.id}
+                    className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors"
+                  >
+                    <td className="py-3.5 px-3">
+                      <p className="font-bold text-slate-900 dark:text-white text-sm">
+                        {p.student_name}
+                      </p>
+                      <p className="text-xs text-slate-500">{p.student_email}</p>
+                    </td>
+                    <td className="py-3.5 px-3">
+                      <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                        {p.series_title}
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        {p.payment_method}
+                      </p>
+                    </td>
+                    <td className="py-3.5 px-3 font-mono text-xs text-slate-600 dark:text-slate-300">
+                      {p.order_id}
+                    </td>
+                    <td className="py-3.5 px-3 text-sm font-black text-slate-900 dark:text-white">
+                      ₹{Number(p.amount || 0).toLocaleString("en-IN")}
+                    </td>
+                    <td className="py-3.5 px-3 text-xs text-slate-500">
+                      {new Date(p.created_at).toLocaleDateString("en-IN", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </td>
+                    <td className="py-3.5 px-3 text-right">
+                      <span
+                        className={`inline-flex px-2.5 py-1 rounded-full text-xs font-bold uppercase ${
+                          p.status === "success"
+                            ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400"
+                            : "bg-rose-100 text-rose-700 dark:bg-rose-500/10 dark:text-rose-400"
+                        }`}
+                      >
+                        {p.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <div className="py-10 text-center text-slate-400 font-medium bg-slate-50 dark:bg-slate-800/30 rounded-2xl">
+              No purchase records found yet.
+            </div>
+          )}
         </div>
       </div>
 

@@ -11,6 +11,7 @@ import {
 import { GlassIcon3D } from "./GlassIcon3D";
 import { ExamData } from "../dashboardData";
 import { useRouter } from "next/navigation";
+import { downloadStudentReceiptPdf } from "@/lib/downloadReceiptClient";
 
 interface PurchasesTabProps {
   examData: ExamData;
@@ -21,13 +22,16 @@ export default function PurchasesTab({ examData }: PurchasesTabProps) {
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [downloadedId, setDownloadedId] = useState<string | null>(null);
 
-  const handleDownloadInvoice = (id: string) => {
-    setDownloadingId(id);
-    setTimeout(() => {
-      setDownloadingId(null);
-      setDownloadedId(id);
+  const handleDownloadInvoice = async (orderId: string) => {
+    setDownloadingId(orderId);
+    const res = await downloadStudentReceiptPdf(orderId);
+    setDownloadingId(null);
+    if (res.ok) {
+      setDownloadedId(orderId);
       setTimeout(() => setDownloadedId(null), 3500);
-    }, 650);
+    } else if (res.error) {
+      alert(res.error);
+    }
   };
 
   return (

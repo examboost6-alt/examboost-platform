@@ -1,4 +1,5 @@
 import { PACKAGE_METADATA_BY_TITLE_PUBLIC, inferCategorySlugFromText } from './catalogHelpers';
+import { getCpaPaperConfig } from '@/app/test/[testId]/cpaBlueprintConfig';
 
 export type WorkspaceKey =
   | 'jee-main'
@@ -417,21 +418,44 @@ function buildMockTestsForWorkspace(
       }
     }
   } else if (workspaceKey === 'jee-advanced') {
-    for (let i = 1; i <= 15; i++) {
-      const id = `mock-eng-2-test-${i}`;
-      if (!results.some((r) => r.id === id)) {
+    const sessionCount =
+      /elite/i.test(pkg.planTier)
+        ? 10
+        : /premium/i.test(pkg.planTier)
+          ? 6
+          : 3;
+    for (let s = 1; s <= sessionCount; s++) {
+      const sessionNum = String(s).padStart(2, '0');
+      const p1Id = `mock-eng-2-test-${(s - 1) * 2 + 1}`;
+      const p2Id = `mock-eng-2-test-${(s - 1) * 2 + 2}`;
+      if (!results.some((r) => r.id === p1Id)) {
         results.push({
-          id,
+          id: p1Id,
           seriesId: pkg.seriesId,
-          title: `JEE Advanced Simulation Paper ${String(i).padStart(2, '0')}`,
+          title: `JEE Advanced Mock Session ${sessionNum} — Paper 1`,
           examLabel: 'JEE Advanced',
           workspaceKey: 'jee-advanced',
           categoryType: 'Full Syllabus',
-          totalQuestions: 75,
-          maxMarks: 300,
+          totalQuestions: 54,
+          maxMarks: 180,
           durationMinutes: 180,
           difficulty: 'Advanced',
-          isFree: i === 1,
+          isFree: s === 1,
+        });
+      }
+      if (!results.some((r) => r.id === p2Id)) {
+        results.push({
+          id: p2Id,
+          seriesId: pkg.seriesId,
+          title: `JEE Advanced Mock Session ${sessionNum} — Paper 2`,
+          examLabel: 'JEE Advanced',
+          workspaceKey: 'jee-advanced',
+          categoryType: 'Full Syllabus',
+          totalQuestions: 54,
+          maxMarks: 180,
+          durationMinutes: 180,
+          difficulty: 'Advanced',
+          isFree: s === 1,
         });
       }
     }
@@ -472,6 +496,42 @@ function buildMockTestsForWorkspace(
         });
       }
     }
+  } else if (workspaceKey === 'finance-accounting') {
+    const isBasicTier = /basic/i.test(pkg.planTier);
+    const isEliteTier = /elite|ultimate/i.test(pkg.planTier);
+    const prefix = isEliteTier
+      ? 'mock-cpa-elite'
+      : isBasicTier
+        ? 'mock-cpa-basic'
+        : 'mock-cpa-premium';
+    const totalCount = isEliteTier ? 80 : isBasicTier ? 25 : 50;
+
+    // Generate all 25 / 50 / 80 active CPA assessments matching /series/mock-cpa-* IDs 1:1
+    for (let i = 1; i <= totalCount; i++) {
+      const id = `${prefix}-test-${i}`;
+      const cfg = getCpaPaperConfig(id);
+      const categoryType: WorkspaceMockTest['categoryType'] =
+        cfg.paperKind === 'Full Exam'
+          ? 'Full Syllabus'
+          : cfg.paperKind === 'MCQ Drill'
+            ? 'Subject-wise'
+            : cfg.paperKind === 'TBS Simulation Set'
+              ? 'Intensive Mock'
+              : 'Chapter-wise';
+      results.push({
+        id,
+        seriesId: pkg.seriesId,
+        title: cfg.paperTitle,
+        examLabel: 'US CPA',
+        workspaceKey: 'finance-accounting',
+        categoryType,
+        totalQuestions: cfg.totalQuestions,
+        maxMarks: cfg.maxScaledScore,
+        durationMinutes: cfg.durationMinutes,
+        difficulty: isEliteTier ? 'Advanced' : cfg.paperKind === 'TBS Simulation Set' ? 'Advanced' : 'Moderate',
+        isFree: i === 1,
+      });
+    }
   }
 
   return results;
@@ -505,7 +565,9 @@ export function buildEntitlementPackage(
         ? 'Ultimate'
         : /pro/i.test(title)
           ? 'Pro'
-          : 'Premium');
+          : /basic/i.test(title)
+            ? 'Basic'
+            : 'Premium');
 
   const validityLabel: string =
     seriesRow?.validity || meta.validity || 'Active in Student Dashboard';
@@ -524,15 +586,23 @@ export function buildEntitlementPackage(
     isFree: Boolean(t.is_free),
   }));
 
-  const isJeeOrNeet =
+  const isJee =
     workspaceKey === 'jee-main' ||
     workspaceKey === 'jee-advanced' ||
-    workspaceKey === 'neet' ||
     sid === 0;
+  const isNeet = workspaceKey === 'neet' || sid === 0;
+
+  const isCpa = workspaceKey === 'finance-accounting' || sid === 0;
 
   const isEliteOrAdvancedTier = /elite|ultimate|pro/i.test(planTier);
+  const isPremiumOrHigher = /premium|elite|ultimate|pro/i.test(planTier);
 
-  const pyqIncluded = Boolean(meta.pyqIncluded) || sid === 0;
+  const pyqIncluded =
+    Boolean(meta.pyqIncluded) ||
+    sid === 0 ||
+    workspaceKey === 'jee-main' ||
+    workspaceKey === 'jee-advanced' ||
+    workspaceKey === 'finance-accounting';
   const pyqCount = meta.pyqCount ?? null;
 
   const totalTestsVal =
@@ -541,12 +611,21 @@ export function buildEntitlementPackage(
       : linkedTests.length > 0
         ? linkedTests.length
         : workspaceKey === 'jee-main' || workspaceKey === 'jee-advanced'
-          ? 15
+          ? 20
           : workspaceKey === 'neet'
             ? isEliteOrAdvancedTier
               ? 20
               : 15
-            : 0;
+            : workspaceKey === 'finance-accounting'
+              ? isEliteOrAdvancedTier
+                ? 80
+                : isPremiumOrHigher
+                  ? 50
+                  : 25
+              : 0;
+
+  const allowCustomBuilder =
+    isActive && (sid === 0 || (isJee || isCpa ? isEliteOrAdvancedTier : isNeet));
 
   return {
     purchaseId: Number(purchaseRow.id),
@@ -578,9 +657,9 @@ export function buildEntitlementPackage(
       allowMocks: isActive,
       allowPyqs: isActive && pyqIncluded,
       pyqCount,
-      allowCustomBuilder: isActive && isJeeOrNeet,
-      customBuilderMode: !isActive || !isJeeOrNeet ? 'none' : isEliteOrAdvancedTier ? 'advanced' : 'standard',
-      allowDetailedAnalytics: isActive && isEliteOrAdvancedTier,
+      allowCustomBuilder,
+      customBuilderMode: !allowCustomBuilder ? 'none' : isEliteOrAdvancedTier ? 'advanced' : 'standard',
+      allowDetailedAnalytics: isActive && isPremiumOrHigher,
     },
   };
 }
@@ -637,7 +716,7 @@ export function buildWorkspacesFromPackages(
   for (const pkg of activePkgs) {
     if (pkg.seriesId === 0 || hasAllAccess) {
       // Admin / All-Access expands the full JEE Main, JEE Advanced, and NEET workspaces
-      (['jee-main', 'jee-advanced', 'neet'] as WorkspaceKey[]).forEach((k) =>
+      (['jee-main', 'jee-advanced', 'neet', 'finance-accounting'] as WorkspaceKey[]).forEach((k) =>
         ensureWorkspace(k, pkg)
       );
     } else {

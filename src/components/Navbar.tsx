@@ -163,7 +163,8 @@ export default function Navbar() {
         { name: "Law", href: "/exams/law" },
         { name: "MBA", href: "/exams/mba" },
         { name: "Teaching", href: "/exams/teaching" },
-        { name: "CUET", href: "/exams/cuet" }
+        { name: "CUET", href: "/exams/cuet" },
+        { name: "US CPA", href: "/exams/us-cpa" }
     ];
 
     const prepareLinks = [
@@ -181,7 +182,8 @@ export default function Navbar() {
         pathname.startsWith('/admin') || 
         pathname.startsWith('/dashboard') || 
         pathname.startsWith('/onboarding') || 
-        pathname.includes('/engine') ||
+        pathname.startsWith('/test') ||
+        pathname.includes('/ai-generator') ||
         pathname.startsWith('/login') ||
         pathname.startsWith('/signup') ||
         pathname.startsWith('/forgot-password') ||

@@ -40,12 +40,12 @@ const testSeries: TestSeriesCard[] = [
         icon: <GraduationCap className="w-3.5 h-3.5 text-[#164A83] dark:text-sky-300" />,
     },
     {
-        id: 'mock-med-1',
-        href: '/series/mock-med-1',
+        id: 'mock-med-neet-premium',
+        href: '/exams/medical-entrance',
         category: 'MEDICAL',
-        title: 'NEET Test Series',
-        subtitle: 'NCERT-focused full syllabus & subject-wise mocks',
-        testsLabel: '180+ Tests',
+        title: 'NEET UG Test Series',
+        subtitle: '25 / 50 / 80 NCERT-aligned mocks, PYQs & AI builder • From ₹699',
+        testsLabel: 'Up to 80 Tests',
         image:
             'https://images.unsplash.com/photo-1505751172876-fa1923c5c528?q=80&w=900&auto=format&fit=crop',
         icon: <Stethoscope className="w-3.5 h-3.5 text-[#164A83] dark:text-sky-300" />,
