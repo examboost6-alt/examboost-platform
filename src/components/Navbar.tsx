@@ -87,16 +87,32 @@ export default function Navbar() {
     useEffect(() => {
         const supabase = getSupabaseClient();
         if (!supabase) return;
+        let cancelled = false;
+
+        const verifyActiveUser = async (session: any) => {
+            if (!session?.access_token) {
+                if (!cancelled) setHasSession(false);
+                return;
+            }
+            const { data: uData, error: uErr } = await supabase.auth.getUser();
+            if (uErr || !uData?.user) {
+                await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+                if (!cancelled) setHasSession(false);
+            } else if (!cancelled) {
+                setHasSession(true);
+            }
+        };
 
         supabase.auth.getSession().then(({ data }: { data: any }) => {
-            setHasSession(Boolean(data.session));
+            verifyActiveUser(data.session);
         });
 
         const { data: sub } = supabase.auth.onAuthStateChange((_event: any, session: any) => {
-            setHasSession(Boolean(session));
+            verifyActiveUser(session);
         });
 
         return () => {
+            cancelled = true;
             sub?.subscription?.unsubscribe();
         };
     }, []);

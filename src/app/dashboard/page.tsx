@@ -208,7 +208,18 @@ export default function StudentDashboard() {
           return;
         }
 
-        const user = session.user;
+        // Verify token & user still exist on Supabase Auth server (prevents deleted/stale localStorage sessions)
+        const { data: liveUserRes, error: liveUserErr } = await supabase.auth.getUser();
+        if (liveUserErr || !liveUserRes?.user) {
+          await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+          if (mountedFlag) {
+            setAuthStatus("unauthenticated");
+            router.replace("/login?next=/dashboard");
+          }
+          return;
+        }
+
+        const user = liveUserRes.user;
         const { data: profile } = await supabase
           .from("profiles")
           .select("*")
