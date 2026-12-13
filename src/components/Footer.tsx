@@ -158,6 +158,10 @@ export default function Footer() {
                             <li><Link href="/exams/engineering-entrance" className="hover:text-[#FF7014] transition-colors font-semibold text-sm text-slate-600 dark:text-slate-400">IIT JEE</Link></li>
                             <li><Link href="/exams/medical-entrance" className="hover:text-[#FF7014] transition-colors font-semibold text-sm text-slate-600 dark:text-slate-400">NEET UG</Link></li>
                             <li><Link href="/exams/banking" className="hover:text-[#FF7014] transition-colors font-semibold text-sm text-slate-600 dark:text-slate-400">Banking (PO)</Link></li>
+                            <li><Link href="/exams/us-cpa" className="hover:text-[#FF7014] transition-colors font-semibold text-sm text-slate-600 dark:text-slate-400">US CPA</Link></li>
+                            <li><Link href="/exams?category=finance-accounting&exam=US%20CMA" className="hover:text-[#FF7014] transition-colors font-semibold text-sm text-slate-600 dark:text-slate-400">US CMA</Link></li>
+                            <li><Link href="/exams?category=finance-accounting&exam=CIA" className="hover:text-[#FF7014] transition-colors font-semibold text-sm text-slate-600 dark:text-slate-400">CIA</Link></li>
+                            <li><Link href="/exams?category=finance-accounting&exam=EA%20(IRS%20SEE)" className="hover:text-[#FF7014] transition-colors font-semibold text-sm text-slate-600 dark:text-slate-400">EA (Enrolled Agent)</Link></li>
                         </ul>
                     </div>
 

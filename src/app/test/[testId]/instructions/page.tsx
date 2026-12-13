@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import {
   ArrowLeft,
   ArrowRight,
@@ -18,20 +17,6 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { getCpaPaperConfig } from "../cpaBlueprintConfig";
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  display: "swap",
-  variable: "--font-jakarta-inst",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-  variable: "--font-inter-inst",
-});
 
 export default function TestInstructions({
   params,
@@ -162,7 +147,7 @@ export default function TestInstructions({
 
   return (
     <div
-      className={`${plusJakarta.variable} ${inter.variable} min-h-screen w-full overflow-x-clip bg-white pt-0 pb-16 text-[#142B50] [font-family:var(--font-inter-inst),sans-serif] [&_.font-display]:[font-family:var(--font-jakarta-inst),sans-serif]`}
+      className="min-h-screen w-full overflow-x-clip bg-white pt-0 pb-16 text-[#142B50] [font-family:var(--font-inter-inst),sans-serif] [&_.font-display]:[font-family:var(--font-jakarta-inst),sans-serif]"
     >
       {/* ================================================================= */}
       {/* TOP BRIEFING HEADER (Matches ExamBoost Sky + Navy Aesthetic)      */}

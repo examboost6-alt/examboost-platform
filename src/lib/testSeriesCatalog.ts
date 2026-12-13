@@ -1138,7 +1138,7 @@ export function inferCategorySlug(
   return 'other';
 }
 
-const SLUG_TO_DISPLAY: Record<Exclude<ExamCategorySlug, 'all'> | 'other', string> = {
+export const SLUG_TO_DISPLAY: Record<Exclude<ExamCategorySlug, 'all'> | 'other', string> = {
   engineering: 'Engineering (JEE)',
   medical: 'Medical (NEET)',
   upsc: 'UPSC',

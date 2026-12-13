@@ -9,7 +9,6 @@ import React, {
   useState,
 } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import {
   AlertCircle,
   Bookmark,
@@ -49,20 +48,6 @@ import {
   neetSubjectsList,
   QuestionType,
 } from "../mockData";
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  display: "swap",
-  variable: "--font-jakarta-eng",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-  variable: "--font-inter-eng",
-});
 
 const SUBSCRIPT_DIGITS: Record<string, string> = {
   "0": "₀",
@@ -1029,7 +1014,7 @@ function UltraModernTestEngine() {
 
   return (
     <div
-      className={`${plusJakarta.variable} ${inter.variable} flex h-[100dvh] w-full flex-col overflow-hidden bg-[#F5F8FC] text-[#142B50] select-none [font-family:var(--font-inter-eng),sans-serif] [&_.font-display]:[font-family:var(--font-jakarta-eng),sans-serif]`}
+      className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[#F5F8FC] text-[#142B50] select-none [font-family:var(--font-inter-eng),sans-serif] [&_.font-display]:[font-family:var(--font-jakarta-eng),sans-serif]"
     >
       {/* ================================================================= */}
       {/* TOP BAR: BECKER/PROMETRIC FOR CPA vs CLEAN NTA FOR JEE/NEET       */}

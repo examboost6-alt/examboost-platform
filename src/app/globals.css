@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -11,6 +11,15 @@ html, body, button, input, textarea, select {
     :root {
         --background: #ffffff;
         --foreground: #0f172a;
+        --font-inter: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --font-inter-local: var(--font-inter);
+        --font-inter-series: var(--font-inter);
+        --font-inter-eng: var(--font-inter);
+        --font-inter-inst: var(--font-inter);
+        --font-jakarta: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-jakarta-series: var(--font-jakarta);
+        --font-jakarta-eng: var(--font-jakarta);
+        --font-jakarta-inst: var(--font-jakarta);
     }
 
     .dark {

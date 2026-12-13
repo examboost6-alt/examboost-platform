@@ -7,11 +7,15 @@ import Image from 'next/image';
 import {
     ArrowRight,
     BookOpenCheck,
+    Calculator,
     ChevronLeft,
     ChevronRight,
+    FileSpreadsheet,
     FileText,
     GraduationCap,
     Landmark,
+    PieChart,
+    ShieldCheck,
     Stethoscope,
 } from 'lucide-react';
 import HomeSectionBackdrop from './HomeSectionBackdrop';
@@ -71,6 +75,49 @@ const testSeries: TestSeriesCard[] = [
         image:
             'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?q=80&w=900&auto=format&fit=crop',
         icon: <BookOpenCheck className="w-3.5 h-3.5 text-[#164A83] dark:text-sky-300" />,
+    },
+    {
+        id: 'us-cpa',
+        href: '/exams/us-cpa',
+        category: 'US CPA',
+        title: 'US CPA Test Series',
+        subtitle: 'Core FAR, AUD, REG + BAR/ISC/TCP Prometric & TBS mocks • From ₹999',
+        testsLabel: 'Up to 80 Tests',
+        image: '/cpa-series-hero.jpg',
+        icon: <Calculator className="w-3.5 h-3.5 text-[#164A83] dark:text-sky-300" />,
+    },
+    {
+        id: 'us-cma',
+        href: '/exams?category=finance-accounting&exam=US%20CMA',
+        category: 'US CMA',
+        title: 'US CMA Part 1 & Part 2',
+        subtitle: 'IMA syllabus full mocks, essay scenarios & MCQ drills • From ₹1,299',
+        testsLabel: 'Up to 60 Tests',
+        image:
+            'https://images.unsplash.com/photo-1554224155-6726b3ff858f?q=80&w=900&auto=format&fit=crop',
+        icon: <PieChart className="w-3.5 h-3.5 text-[#164A83] dark:text-sky-300" />,
+    },
+    {
+        id: 'cia-auditor',
+        href: '/exams?category=finance-accounting&exam=CIA',
+        category: 'CIA',
+        title: 'CIA Full Test Series',
+        subtitle: 'IIA Parts 1, 2 & 3 internal audit mocks & domain drills • ₹2,199',
+        testsLabel: '55 Tests',
+        image:
+            'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?q=80&w=900&auto=format&fit=crop',
+        icon: <ShieldCheck className="w-3.5 h-3.5 text-[#164A83] dark:text-sky-300" />,
+    },
+    {
+        id: 'ea-irs-see',
+        href: '/exams?category=finance-accounting&exam=EA%20(IRS%20SEE)',
+        category: 'ENROLLED AGENT',
+        title: 'EA (IRS SEE) Complete Series',
+        subtitle: 'Prometric-style SEE Parts 1, 2 & 3 federal tax mocks • ₹1,999',
+        testsLabel: '50 Tests',
+        image:
+            'https://images.unsplash.com/photo-1586486855514-8c633cc6fd38?q=80&w=900&auto=format&fit=crop',
+        icon: <FileSpreadsheet className="w-3.5 h-3.5 text-[#164A83] dark:text-sky-300" />,
     },
 ];
 

@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import type { CatalogSeriesProduct } from "@/lib/testSeriesCatalog";
 import {
   CategoryCheckoutShell,
@@ -17,20 +16,6 @@ import {
   AiBuilderSection,
   AnalyticsSection,
 } from "./components/AiBuilderAndAnalytics";
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  display: "swap",
-  variable: "--font-jakarta",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-  variable: "--font-inter-local",
-});
 
 interface CpaClientProps {
   initialProducts: CatalogSeriesProduct[];
@@ -51,7 +36,7 @@ export default function CpaClient({
 
   return (
     <div
-      className={`${plusJakarta.variable} ${inter.variable} min-h-screen w-full overflow-x-clip bg-white text-[#142B50] selection:bg-[#164A83] selection:text-white [font-family:var(--font-inter-local),sans-serif] [&_.font-display]:[font-family:var(--font-jakarta),sans-serif]`}
+      className="min-h-screen w-full overflow-x-clip bg-white text-[#142B50] selection:bg-[#164A83] selection:text-white [font-family:var(--font-inter-local),sans-serif] [&_.font-display]:[font-family:var(--font-jakarta),sans-serif]"
     >
       <CategoryCheckoutShell controller={checkout} />
 

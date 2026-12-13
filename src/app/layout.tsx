@@ -7,14 +7,6 @@ import Footer from '@/components/Footer';
 import { PwaInstallBootstrap } from '@/components/PwaInstallManager';
 import Script from 'next/script';
 
-import { Inter } from 'next/font/google';
-
-const inter = Inter({
-    subsets: ['latin'],
-    display: 'swap',
-    variable: '--font-inter',
-});
-
 export const metadata: Metadata = {
     metadataBase: new URL('https://www.examboost.in'),
     title: {
@@ -201,7 +193,7 @@ export default function RootLayout({
                     }}
                 />
             </head>
-            <body className={`antialiased font-sans ${inter.variable} overflow-x-clip`}>
+            <body className="antialiased font-sans overflow-x-clip">
                 <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
                     <PwaInstallBootstrap />
                     <AnalyticsTracker />

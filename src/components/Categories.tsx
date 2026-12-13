@@ -69,6 +69,41 @@ const categories: ExamCategory[] = [
         href: '/exams/railways',
         image: '/railway_aspirant.png',
     },
+    {
+        name: 'US CPA',
+        categoryLabel: 'Global Finance',
+        subtitle: 'AICPA Evolution Blueprint mocks & TBS simulations for FAR, AUD, REG, BAR, ISC & TCP.',
+        count: '80+ Assessments',
+        href: '/exams/us-cpa',
+        image: '/cpa-series-hero.jpg',
+    },
+    {
+        name: 'US CMA',
+        categoryLabel: 'Management Accounting',
+        subtitle: 'IMA-aligned Part 1 & Part 2 full-length mocks, essay scenarios & quantitative drills.',
+        count: '60+ Tests',
+        href: '/exams?category=finance-accounting&exam=US%20CMA',
+        image:
+            'https://images.unsplash.com/photo-1554224155-6726b3ff858f?q=80&w=1000&auto=format&fit=crop',
+    },
+    {
+        name: 'CIA (Internal Auditor)',
+        categoryLabel: 'Internal Audit',
+        subtitle: 'Global IIA Standards Parts 1, 2 & 3 simulated exams & domain practice drills.',
+        count: '55+ Tests',
+        href: '/exams?category=finance-accounting&exam=CIA',
+        image:
+            'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?q=80&w=1000&auto=format&fit=crop',
+    },
+    {
+        name: 'EA (Enrolled Agent)',
+        categoryLabel: 'US Tax (IRS SEE)',
+        subtitle: 'Prometric-style IRS SEE Parts 1, 2 & 3 federal tax & representation mocks.',
+        count: '50+ Tests',
+        href: '/exams?category=finance-accounting&exam=EA%20(IRS%20SEE)',
+        image:
+            'https://images.unsplash.com/photo-1586486855514-8c633cc6fd38?q=80&w=1000&auto=format&fit=crop',
+    },
 ];
 
 export default function Categories() {

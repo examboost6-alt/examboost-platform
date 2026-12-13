@@ -8,10 +8,14 @@ import {
     BarChart3,
     Briefcase,
     Building2,
+    Calculator,
     ChevronRight,
     FileCheck2,
+    FileSpreadsheet,
     Landmark,
     MonitorCheck,
+    PieChart,
+    ShieldCheck,
     Stethoscope,
     Train,
 } from 'lucide-react';
@@ -23,6 +27,10 @@ const examCategories = [
     { name: 'SSC', href: '/exams/ssc-exams', icon: Building2 },
     { name: 'Banking', href: '/exams/banking', icon: Briefcase },
     { name: 'Railways', href: '/exams/railways', icon: Train },
+    { name: 'US CPA', href: '/exams/us-cpa', icon: Calculator },
+    { name: 'US CMA', href: '/exams?category=finance-accounting&exam=US%20CMA', icon: PieChart },
+    { name: 'CIA', href: '/exams?category=finance-accounting&exam=CIA', icon: ShieldCheck },
+    { name: 'EA (IRS SEE)', href: '/exams?category=finance-accounting&exam=EA%20(IRS%20SEE)', icon: FileSpreadsheet },
 ];
 
 export default function Hero() {
@@ -281,7 +289,7 @@ export default function Hero() {
                         </Link>
                     </div>
 
-                    <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-3">
+                    <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
                         {examCategories.map((cat) => {
                             const Icon = cat.icon;
                             return (

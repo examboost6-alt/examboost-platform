@@ -164,7 +164,10 @@ export default function Navbar() {
         { name: "MBA", href: "/exams/mba" },
         { name: "Teaching", href: "/exams/teaching" },
         { name: "CUET", href: "/exams/cuet" },
-        { name: "US CPA", href: "/exams/us-cpa" }
+        { name: "US CPA", href: "/exams/us-cpa" },
+        { name: "US CMA", href: "/exams?category=finance-accounting&exam=US%20CMA" },
+        { name: "CIA", href: "/exams?category=finance-accounting&exam=CIA" },
+        { name: "Enrolled Agent (EA)", href: "/exams?category=finance-accounting&exam=EA%20(IRS%20SEE)" }
     ];
 
     const prepareLinks = [

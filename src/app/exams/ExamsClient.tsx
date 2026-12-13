@@ -219,11 +219,13 @@ export default function ExamsClient({ initialCatalog, initialError = null }: Exa
     const params = new URLSearchParams(window.location.search);
     const q = params.get("q");
     const cat = params.get("category") as ExamCategorySlug | null;
+    const examParam = params.get("exam");
     const seriesParam = params.get("series");
     const buyParam = params.get("buy");
 
     if (q) setSearchQuery(q);
     if (cat && CATEGORY_MAP.has(cat)) setActiveCategory(cat);
+    if (examParam) setSelectedExam(examParam);
 
     if (seriesParam && products.length > 0) {
       const target = products.find((p) => String(p.id) === seriesParam);

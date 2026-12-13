@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import {
   ENGINEERING_PLAN_BY_SERIES_ID,
@@ -53,20 +52,6 @@ import {
   X,
 } from "lucide-react";
 import { downloadStudentReceiptPdf } from "@/lib/downloadReceiptClient";
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  display: "swap",
-  variable: "--font-jakarta-series",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-  variable: "--font-inter-series",
-});
 
 interface SeriesTierOption {
   id: string;
@@ -765,7 +750,7 @@ export default function SeriesPage() {
   return (
     <>
       <div
-        className={`${plusJakarta.variable} ${inter.variable} min-h-screen w-full overflow-x-clip bg-[#F4F8FD] pt-16 pb-28 text-[#142B50] [font-family:var(--font-inter-series),sans-serif] md:pt-20 lg:pb-0 [&_.font-display]:[font-family:var(--font-jakarta-series),sans-serif]`}
+        className="min-h-screen w-full overflow-x-clip bg-[#F4F8FD] pt-16 pb-28 text-[#142B50] [font-family:var(--font-inter-series),sans-serif] md:pt-20 lg:pb-0 [&_.font-display]:[font-family:var(--font-jakarta-series),sans-serif]"
       >
         <script src="https://checkout.razorpay.com/v1/checkout.js" async />
 
