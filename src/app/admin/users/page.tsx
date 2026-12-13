@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Filter, MoreVertical, UserCheck, UserX, UserPlus, ShieldCheck, Download, Users as UsersIcon, Smartphone, MapPin, AlertTriangle, Activity, Loader2, Clock, Upload, ChevronRight, X, ChevronLeft, Calendar, FileText, Ban, Trash2, PowerOff, Power } from "lucide-react";
+import Link from "next/link";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import UserActivityTimeline from "@/components/UserActivityTimeline";
 
@@ -260,15 +261,12 @@ export default function AdvancedUserManagement() {
                 </div>
                 
                 <div className="flex flex-wrap sm:flex-nowrap gap-3 relative z-10 w-full xl:w-auto shrink-0">
-                    <button className="flex-1 sm:flex-none justify-center flex items-center gap-2 px-5 py-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-transparent text-slate-700 dark:text-slate-300 rounded-xl font-bold text-sm transition-all shadow-sm">
-                        <Upload className="w-4 h-4" /> Import CSV
-                    </button>
                     <button onClick={triggerBulkExport} className="flex-1 sm:flex-none justify-center flex items-center gap-2 px-5 py-3 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 rounded-xl font-bold text-sm transition-all shadow-sm">
                         <Download className="w-4 h-4" /> Export Data
                     </button>
-                    <button className="flex-1 sm:flex-none justify-center flex items-center gap-2 px-5 py-3 bg-primary hover:bg-primary/90 text-white rounded-xl font-bold text-sm shadow-md shadow-primary/20 transition-all">
+                    <Link href="/admin/access" className="flex-1 sm:flex-none justify-center flex items-center gap-2 px-5 py-3 bg-primary hover:bg-primary/90 text-white rounded-xl font-bold text-sm shadow-md shadow-primary/20 transition-all">
                         <UserPlus className="w-4 h-4" /> Provision Account
-                    </button>
+                    </Link>
                 </div>
             </div>
 

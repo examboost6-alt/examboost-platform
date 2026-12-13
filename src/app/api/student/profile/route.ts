@@ -40,18 +40,35 @@ export async function PATCH(req: Request) {
     if (typeof body.targetExam === 'string') {
       updates.target_exam = body.targetExam.trim();
     }
+    if (typeof body.dob === 'string' && body.dob.trim()) {
+      updates.dob = body.dob.trim();
+    }
+    if (typeof body.admissionCompleted === 'boolean') {
+      updates.admission_completed = body.admissionCompleted;
+    }
 
     if (Object.keys(updates).length > 0) {
       await auth.supabase
         .from('profiles')
         .upsert({ id: auth.user.id, email: auth.user.email, ...updates });
 
-      if (updates.full_name) {
+      const metaPatch: Record<string, any> = {};
+      if (updates.full_name) metaPatch.full_name = updates.full_name;
+      if (updates.target_exam) metaPatch.target_exam = updates.target_exam;
+      if (typeof body.intentGoal === 'string' && body.intentGoal.trim()) {
+        metaPatch.intent_goal = body.intentGoal.trim();
+      }
+      if (Object.keys(metaPatch).length > 0) {
         const curMeta = auth.user.user_metadata || {};
         await auth.supabase.auth.admin.updateUserById(auth.user.id, {
-          user_metadata: { ...curMeta, full_name: updates.full_name },
+          user_metadata: { ...curMeta, ...metaPatch },
         });
       }
+    } else if (typeof body.intentGoal === 'string' && body.intentGoal.trim()) {
+      const curMeta = auth.user.user_metadata || {};
+      await auth.supabase.auth.admin.updateUserById(auth.user.id, {
+        user_metadata: { ...curMeta, intent_goal: body.intentGoal.trim() },
+      });
     }
 
     return NextResponse.json({ success: true });

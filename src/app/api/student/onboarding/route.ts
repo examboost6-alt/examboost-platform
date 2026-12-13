@@ -32,10 +32,6 @@ export async function POST(req: Request) {
     const photoFile = formData.get('photoFile') as File | null;
     const updatePayloadStr = formData.get('updatePayload') as string | null;
 
-    if (!photoFile) {
-      return NextResponse.json({ error: 'Photo is required' }, { status: 400 });
-    }
-
     if (!updatePayloadStr) {
       return NextResponse.json({ error: 'Profile data is required' }, { status: 400 });
     }
@@ -47,29 +43,34 @@ export async function POST(req: Request) {
        return NextResponse.json({ error: 'Mismatch user ID' }, { status: 403 });
     }
     updatePayload.id = uid;
-
-    const ext = (() => {
-      const name = photoFile.name || '';
-      const parts = name.split('.');
-      const last = (parts[parts.length - 1] || '').toLowerCase();
-      if (last === 'png' || last === 'jpg' || last === 'jpeg' || last === 'webp') return last;
-      const type = (photoFile.type || '').toLowerCase();
-      if (type.includes('png')) return 'png';
-      if (type.includes('webp')) return 'webp';
-      return 'jpg';
-    })();
-    const photoPath = `profiles/${uid}/photo.${ext}`;
-
-    const { error: uploadError } = await supabaseAdmin
-      .storage
-      .from('student-photos')
-      .upload(photoPath, photoFile, { upsert: true, contentType: photoFile.type });
-
-    if (uploadError) {
-      return NextResponse.json({ error: uploadError.message }, { status: 500 });
+    if (userData.user.email && !updatePayload.email) {
+      updatePayload.email = userData.user.email;
     }
 
-    updatePayload.photo_path = photoPath;
+    if (photoFile && photoFile.size > 0) {
+      const ext = (() => {
+        const name = photoFile.name || '';
+        const parts = name.split('.');
+        const last = (parts[parts.length - 1] || '').toLowerCase();
+        if (last === 'png' || last === 'jpg' || last === 'jpeg' || last === 'webp') return last;
+        const type = (photoFile.type || '').toLowerCase();
+        if (type.includes('png')) return 'png';
+        if (type.includes('webp')) return 'webp';
+        return 'jpg';
+      })();
+      const photoPath = `profiles/${uid}/photo.${ext}`;
+
+      const { error: uploadError } = await supabaseAdmin
+        .storage
+        .from('student-photos')
+        .upload(photoPath, photoFile, { upsert: true, contentType: photoFile.type });
+
+      if (uploadError) {
+        return NextResponse.json({ error: uploadError.message }, { status: 500 });
+      }
+
+      updatePayload.photo_path = photoPath;
+    }
 
     const { error: upsertError } = await supabaseAdmin
       .from('profiles')

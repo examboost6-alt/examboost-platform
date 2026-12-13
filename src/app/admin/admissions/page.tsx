@@ -1,70 +1,105 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
-  Search, Filter, MoreHorizontal, Download, Users as UsersIcon, Smartphone, 
-  MapPin, CheckCircle2, FileText, Image as ImageIcon, Briefcase, Eye, 
-  UserPlus, FileCheck, X, Activity, AlertTriangle, User, Calendar, Save, Trash2, ShieldCheck, Loader2
+  Search, Filter, Download, Eye, 
+  X, Activity, AlertTriangle, User, Calendar, ShieldCheck, Loader2, CheckCircle2, MapPin, FileText, Image as ImageIcon, Trash2
 } from "lucide-react";
-
-import { getSupabaseClient } from "@/lib/supabaseClient";
+import { adminFetch } from "@/lib/adminFetch";
 
 export default function AdminAdmissions() {
-  const [selectedAdmission, setSelectedAdmission] = useState<number | null>(null);
+  const [selectedAdmissionId, setSelectedAdmissionId] = useState<string | null>(null);
   const [admissions, setAdmissions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const [onlyPending, setOnlyPending] = useState(false);
+  const [sortBy, setSortBy] = useState<"newest" | "pending" | "alpha">("newest");
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
 
-  const fetchAdmissions = async () => {
+  const fetchAdmissions = useCallback(async () => {
     setLoading(true);
-    const supabase = getSupabaseClient();
-    if(!supabase) {
-        setLoading(false);
-        return;
+    try {
+      const json = await adminFetch(`/api/admin/admissions?t=${Date.now()}`);
+      setAdmissions(json.admissions || []);
+    } catch (err) {
+      console.error("Failed to fetch admissions:", err);
+      setAdmissions([]);
+    } finally {
+      setLoading(false);
     }
-    const { data: profiles, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-    if(profiles) {
-        const mapped = profiles.map((p: any) => {
-           let status = "Pending";
-           if (!p.photo_path || !p.phone) status = "Incomplete";
-           else if (p.admission_completed) status = "Verified";
-
-           return {
-               id: `ADM-${p.id.substring(0, 6).toUpperCase()}`,
-               authId: p.id,
-               name: p.full_name || "Unknown User",
-               email: p.email || "No Email Bound",
-               phone: p.phone || "No Phone",
-               photo: !!p.photo_path,
-               photo_path: p.photo_path,
-               state: p.state_location || "Not Set",
-               exam: p.target_exam || "Unspecified",
-               appliedDate: p.created_at ? new Date(p.created_at).toLocaleDateString() : "Unknown",
-               status: status,
-               dob: p.dob || "Unknown DOB"
-           };
-        });
-        setAdmissions(mapped);
-    }
-    setLoading(false);
-  };
+  }, []);
 
   useEffect(() => {
     fetchAdmissions();
-  }, []);
+  }, [fetchAdmissions]);
 
-  const filteredAdmissions = admissions.filter(a => {
-      if(!searchQuery) return true;
+  const filteredAdmissions = admissions
+    .filter((a) => {
+      if (onlyPending && a.status === "Verified") return false;
+      if (!searchQuery.trim()) return true;
       const q = searchQuery.toLowerCase();
-      return a.id.toLowerCase().includes(q) || a.name.toLowerCase().includes(q) || a.phone.includes(q);
-  });
+      return (
+        String(a.id).toLowerCase().includes(q) ||
+        String(a.name).toLowerCase().includes(q) ||
+        String(a.email).toLowerCase().includes(q) ||
+        String(a.phone).includes(q) ||
+        String(a.exam).toLowerCase().includes(q)
+      );
+    })
+    .sort((a, b) => {
+      if (sortBy === "alpha") return String(a.name).localeCompare(String(b.name));
+      if (sortBy === "pending") {
+        if (a.status === b.status) return 0;
+        return a.status === "Verified" ? 1 : -1;
+      }
+      return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+    });
 
-  const admCard = selectedAdmission !== null ? filteredAdmissions[selectedAdmission] : null;
+  const admCard = filteredAdmissions.find((a) => a.authId === selectedAdmissionId) || null;
+
+  const handleSetVerified = async (authId: string, verified: boolean) => {
+    setUpdatingId(authId);
+    try {
+      await adminFetch("/api/admin/admissions", {
+        method: "POST",
+        body: JSON.stringify({ authId, verified }),
+      });
+      setAdmissions((prev) =>
+        prev.map((a) =>
+          a.authId === authId ? { ...a, status: verified ? "Verified" : "Pending" } : a
+        )
+      );
+    } catch (err: any) {
+      alert(err.message || "Update failed");
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const handleExportCsv = () => {
+    if (filteredAdmissions.length === 0) return;
+    const headers = ["Form ID", "Name", "Email", "Phone", "State", "Target Exam", "DOB", "Status", "Applied Date"];
+    const rows = filteredAdmissions.map((a) => [
+      a.id,
+      a.name,
+      a.email,
+      a.phone,
+      a.state,
+      a.exam,
+      a.dob,
+      a.status,
+      a.appliedDate,
+    ]);
+    const csv = [headers.join(","), ...rows.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `examboost-admissions-${Date.now()}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="flex flex-col gap-6 pb-8 relative">
@@ -85,10 +120,22 @@ export default function AdminAdmissions() {
         </div>
         
         <div className="flex flex-wrap gap-3 relative z-10">
-          <button className="flex items-center gap-2 px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 text-slate-700 dark:text-slate-300 rounded-xl font-bold text-sm shadow-sm transition-colors">
-            <Filter className="w-4 h-4" /> Filter Pending
+          <button
+            type="button"
+            onClick={() => setOnlyPending((prev) => !prev)}
+            className={`flex items-center gap-2 px-4 py-2.5 border rounded-xl font-bold text-sm shadow-sm transition-colors ${
+              onlyPending
+                ? "bg-amber-500 text-white border-amber-500"
+                : "bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
+            }`}
+          >
+            <Filter className="w-4 h-4" /> {onlyPending ? "Showing Pending Only" : "Filter Pending"}
           </button>
-          <button className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl font-bold text-sm shadow-md transition-all hover:-translate-y-0.5 shadow-blue-500/20">
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl font-bold text-sm shadow-md transition-all"
+          >
             <Download className="w-4 h-4" /> Batch Export CSV
           </button>
         </div>
@@ -143,10 +190,14 @@ export default function AdminAdmissions() {
           
           <div className="flex items-center gap-3">
              <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Sort By:</span>
-             <select className="bg-transparent border-0 font-bold text-sm text-slate-700 dark:text-slate-300 outline-none cursor-pointer">
-                <option>Newest First</option>
-                <option>Pending Verification</option>
-                <option>Alphabetical A-Z</option>
+             <select
+               value={sortBy}
+               onChange={(e) => setSortBy(e.target.value as any)}
+               className="bg-transparent border-0 font-bold text-sm text-slate-700 dark:text-slate-300 outline-none cursor-pointer"
+             >
+                <option value="newest">Newest First</option>
+                <option value="pending">Pending Verification</option>
+                <option value="alpha">Alphabetical A-Z</option>
              </select>
           </div>
         </div>
@@ -174,7 +225,7 @@ export default function AdminAdmissions() {
                        Loading Admissions Engine...
                    </td>
                 </tr>
-              ) : filteredAdmissions.map((adm, index) => (
+              ) : filteredAdmissions.map((adm) => (
                 <tr key={adm.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors group">
                   <td className="p-5 pl-8">
                      <input type="checkbox" className="rounded text-secondary focus:ring-secondary cursor-pointer border-slate-300 dark:border-slate-600" />
@@ -230,7 +281,7 @@ export default function AdminAdmissions() {
                   </td>
                   <td className="p-5 pr-8 text-right">
                       <button 
-                        onClick={() => setSelectedAdmission(index)}
+                        onClick={() => setSelectedAdmissionId(adm.authId)}
                         className="text-white hover:text-white bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 transition-colors py-2 px-4 rounded-xl font-bold flex items-center gap-2 ml-auto shadow-sm"
                         title="Review Form & Docs"
                       >
@@ -243,24 +294,19 @@ export default function AdminAdmissions() {
           </table>
         </div>
         
-        {/* Pagination */}
         <div className="p-5 md:p-6 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center text-xs font-bold uppercase tracking-widest text-slate-400 bg-white dark:bg-[#0f172a]">
-           <span>Showing records 1 - 5 of 842,104</span>
-           <div className="flex gap-2 font-sans font-medium text-sm capitalize tracking-normal">
-              <button className="px-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-100 transition-colors disabled:opacity-50 text-slate-600 dark:text-slate-300" disabled>Previous</button>
-              <button className="px-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-100 transition-colors text-slate-600 dark:text-slate-300">Next</button>
-           </div>
+           <span>Showing {filteredAdmissions.length} of {admissions.length} applications</span>
         </div>
       </motion.div>
 
       {/* Profile Viewer Drawer */}
       <AnimatePresence>
-         {selectedAdmission !== null && admCard && (
+         {selectedAdmissionId !== null && admCard && (
             <>
                <motion.div 
                  initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                  className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100]"
-                 onClick={() => setSelectedAdmission(null)}
+                 onClick={() => setSelectedAdmissionId(null)}
                />
                <motion.div 
                  initial={{ x: '100%', boxShadow: '-20px 0 50px rgba(0,0,0,0)' }} 
@@ -276,7 +322,7 @@ export default function AdminAdmissions() {
                       <p className="font-mono text-xs font-bold text-slate-400 mt-1">{admCard.id}</p>
                     </div>
                     <button 
-                      onClick={() => setSelectedAdmission(null)}
+                      onClick={() => setSelectedAdmissionId(null)}
                       className="p-2.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors text-slate-500"
                     >
                       <X className="w-5 h-5"/>
@@ -298,8 +344,8 @@ export default function AdminAdmissions() {
                           </div>
                           <div className="flex gap-6 relative z-10">
                              <div className={`w-24 h-28 rounded-xl shrink-0 flex items-center justify-center overflow-hidden border-2 border-slate-100 dark:border-slate-800 ${!admCard.photo ? 'bg-slate-50 dark:bg-slate-800/50' : ''}`}>
-                               {!admCard.photo ? <User className="w-8 h-8 text-slate-300"/> : (
-                                 <img src={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/student-photos/${admCard.photo_path}`} className="w-full h-full object-cover" alt="Student ID Photo"/>
+                               {!admCard.photoUrl ? <User className="w-8 h-8 text-slate-300"/> : (
+                                 <img src={admCard.photoUrl} className="w-full h-full object-cover" alt="Student ID Photo"/>
                                )}
                              </div>
                              <div className="flex-1 grid gap-4 grid-cols-2">
@@ -351,13 +397,29 @@ export default function AdminAdmissions() {
 
                  {/* Drawer Footer Actions */}
                  <div className="px-6 py-5 border-t border-slate-200 dark:border-slate-800 flex gap-3 bg-white dark:bg-[#0f172a] shrink-0">
-                    <button className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3.5 rounded-xl transition-all shadow-md shadow-emerald-500/20 flex items-center justify-center gap-2">
-                       <ShieldCheck className="w-5 h-5"/> Verify Form
+                    <button
+                      type="button"
+                      disabled={updatingId === admCard.authId}
+                      onClick={() => handleSetVerified(admCard.authId, true)}
+                      className="flex-1 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-60 text-white font-bold py-3.5 rounded-xl transition-all shadow-md shadow-emerald-500/20 flex items-center justify-center gap-2"
+                    >
+                       <ShieldCheck className="w-5 h-5"/> {admCard.status === "Verified" ? "Verified" : "Verify Form"}
                     </button>
-                    <button className="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold px-5 rounded-xl transition-colors shrink-0" title="Download Form PDF">
+                    <button
+                      type="button"
+                      onClick={handleExportCsv}
+                      className="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold px-5 rounded-xl transition-colors shrink-0"
+                      title="Export CSV"
+                    >
                        <Download className="w-5 h-5"/>
                     </button>
-                    <button className="bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 font-bold px-5 rounded-xl transition-colors shrink-0" title="Reject Admission">
+                    <button
+                      type="button"
+                      disabled={updatingId === admCard.authId}
+                      onClick={() => handleSetVerified(admCard.authId, false)}
+                      className="bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 font-bold px-5 rounded-xl transition-colors shrink-0"
+                      title="Mark Pending / Unverified"
+                    >
                        <Trash2 className="w-5 h-5"/>
                     </button>
                  </div>

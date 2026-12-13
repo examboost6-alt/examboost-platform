@@ -5,6 +5,14 @@ import Link from 'next/link';
 import { Sparkles, Trophy, Users, ArrowRight, ChevronLeft, Eye, EyeOff, Mail, AlertCircle, ExternalLink } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { getSupabaseClient } from '@/lib/supabaseClient';
+import {
+    EXAM_INTENT_OPTIONS,
+    INTENT_GOAL_OPTIONS,
+    STATE_OR_REGION_OPTIONS,
+    findExamIntentOption,
+    resolveIntentRedirect,
+    type IntentGoal,
+} from '@/lib/examIntent';
 import { motion, AnimatePresence } from 'framer-motion';
 
 function getFriendlyAuthError(rawError: string | null | undefined): string | null {
@@ -39,6 +47,19 @@ export default function SignupClient() {
     const [redirectParam] = useState<string | null>(() => getSafeRedirectPath());
     const [firstName, setFirstName] = useState('');
     const [lastName, setLastName] = useState('');
+    const [phone, setPhone] = useState('');
+    const [stateRegion, setStateRegion] = useState('');
+    const [targetExam, setTargetExam] = useState<string>(() => {
+        if (typeof window === 'undefined') return '';
+        const ex = new URLSearchParams(window.location.search).get('exam');
+        return findExamIntentOption(ex)?.shortLabel || '';
+    });
+    const [intentGoal, setIntentGoal] = useState<IntentGoal>(() => {
+        if (typeof window === 'undefined') return 'explore_series';
+        const g = new URLSearchParams(window.location.search).get('intent');
+        if (g === 'free_mock' || g === 'dashboard' || g === 'explore_series') return g;
+        return 'explore_series';
+    });
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -71,6 +92,20 @@ export default function SignupClient() {
             return;
         }
 
+        const cleanPhone = phone.replace(/\D/g, '');
+        if (cleanPhone.length < 7 || cleanPhone.length > 15) {
+            setError('Please enter a valid phone / WhatsApp number.');
+            return;
+        }
+        if (!stateRegion) {
+            setError('Please select your State or Region.');
+            return;
+        }
+        if (!targetExam) {
+            setError('Please select your target exam (e.g. US CPA, US CMA, CIA, EA, JEE, NEET).');
+            return;
+        }
+
         if (password.length < 8) {
             setError('Password must be at least 8 characters long for account security.');
             return;
@@ -84,9 +119,14 @@ export default function SignupClient() {
 
         setLoading(true);
 
-        const emailRedirectTo = redirectParam
-            ? `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(redirectParam)}`
-            : `${window.location.origin}/auth/callback`;
+        const computedDest = resolveIntentRedirect({
+            targetExam,
+            intentGoal,
+            explicitRedirect: redirectParam,
+        });
+        const emailRedirectTo = `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(computedDest)}`;
+
+        const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
 
         const { error: signUpError } = await supabase.auth.signUp({
             email: email.trim(),
@@ -96,6 +136,11 @@ export default function SignupClient() {
                 data: {
                     first_name: firstName.trim(),
                     last_name: lastName.trim(),
+                    full_name: fullName,
+                    phone: cleanPhone,
+                    state: stateRegion,
+                    target_exam: targetExam,
+                    intent_goal: intentGoal,
                 },
             },
         });
@@ -234,6 +279,71 @@ export default function SignupClient() {
                                             onChange={(e) => setEmail(e.target.value)}
                                             className="w-full px-4 py-3 sm:px-5 sm:py-3.5 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 focus:border-[#F97316] focus:ring-4 focus:ring-[#F97316]/20 rounded-xl outline-none transition-all text-sm sm:text-base text-slate-900 dark:text-white font-medium placeholder:text-slate-400 shadow-sm"
                                         />
+                                    </div>
+
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div className="space-y-1.5">
+                                            <label className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300">Phone / WhatsApp <span className="text-red-500">*</span></label>
+                                            <input
+                                                type="tel"
+                                                placeholder="9876543210"
+                                                required
+                                                value={phone}
+                                                onChange={(e) => setPhone(e.target.value.replace(/[^\d+\s-]/g, ''))}
+                                                className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 focus:border-[#F97316] focus:ring-4 focus:ring-[#F97316]/20 rounded-xl outline-none transition-all text-sm text-slate-900 dark:text-white font-medium placeholder:text-slate-400 shadow-sm"
+                                            />
+                                        </div>
+                                        <div className="space-y-1.5">
+                                            <label className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300">State / Region <span className="text-red-500">*</span></label>
+                                            <select
+                                                required
+                                                value={stateRegion}
+                                                onChange={(e) => setStateRegion(e.target.value)}
+                                                className="w-full px-3.5 py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 focus:border-[#F97316] focus:ring-4 focus:ring-[#F97316]/20 rounded-xl outline-none transition-all text-sm text-slate-900 dark:text-white font-medium shadow-sm"
+                                            >
+                                                <option value="">Select state / region...</option>
+                                                {STATE_OR_REGION_OPTIONS.map((st) => (
+                                                    <option key={st} value={st}>{st}</option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div className="space-y-1.5">
+                                            <label className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300">Target Exam <span className="text-red-500">*</span></label>
+                                            <select
+                                                required
+                                                value={targetExam}
+                                                onChange={(e) => setTargetExam(e.target.value)}
+                                                className="w-full px-3.5 py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 focus:border-[#F97316] focus:ring-4 focus:ring-[#F97316]/20 rounded-xl outline-none transition-all text-xs sm:text-sm text-slate-900 dark:text-white font-semibold shadow-sm"
+                                            >
+                                                <option value="">Select exam (CPA, CMA, CIA, EA, JEE...)</option>
+                                                <optgroup label="Global Finance &amp; Accounting">
+                                                    {EXAM_INTENT_OPTIONS.filter((o) => o.category === 'Global Finance & Accounting').map((opt) => (
+                                                        <option key={opt.id} value={opt.shortLabel}>{opt.label}</option>
+                                                    ))}
+                                                </optgroup>
+                                                <optgroup label="Indian Competitive &amp; Entrance">
+                                                    {EXAM_INTENT_OPTIONS.filter((o) => o.category === 'Indian Competitive & Entrance').map((opt) => (
+                                                        <option key={opt.id} value={opt.shortLabel}>{opt.label}</option>
+                                                    ))}
+                                                </optgroup>
+                                            </select>
+                                        </div>
+
+                                        <div className="space-y-1.5">
+                                            <label className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300">Your Intent <span className="text-red-500">*</span></label>
+                                            <select
+                                                value={intentGoal}
+                                                onChange={(e) => setIntentGoal(e.target.value as IntentGoal)}
+                                                className="w-full px-3.5 py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 focus:border-[#F97316] focus:ring-4 focus:ring-[#F97316]/20 rounded-xl outline-none transition-all text-xs sm:text-sm text-slate-900 dark:text-white font-semibold shadow-sm"
+                                            >
+                                                {INTENT_GOAL_OPTIONS.map((g) => (
+                                                    <option key={g.id} value={g.id}>{g.label}</option>
+                                                ))}
+                                            </select>
+                                        </div>
                                     </div>
 
                                     <div className="space-y-1.5">

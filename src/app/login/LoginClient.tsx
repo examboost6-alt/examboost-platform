@@ -5,6 +5,14 @@ import Link from 'next/link';
 import { Target, ShieldCheck, ArrowRight, BookOpen, ChevronLeft, Eye, EyeOff, AlertCircle, CheckCircle2, Sparkles, ExternalLink } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { getSupabaseClient } from '@/lib/supabaseClient';
+import {
+    EXAM_INTENT_OPTIONS,
+    INTENT_GOAL_OPTIONS,
+    STATE_OR_REGION_OPTIONS,
+    findExamIntentOption,
+    resolveIntentRedirect,
+    type IntentGoal,
+} from '@/lib/examIntent';
 import { motion, AnimatePresence } from 'framer-motion';
 
 function getFriendlyAuthError(rawError: string | null | undefined): string | null {
@@ -46,11 +54,62 @@ export default function LoginClient() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
+    const [selectedExam, setSelectedExam] = useState<string>(() => {
+        if (typeof window === 'undefined') return '';
+        const ex = new URLSearchParams(window.location.search).get('exam');
+        return findExamIntentOption(ex)?.shortLabel || '';
+    });
+    const [intentGoal, setIntentGoal] = useState<IntentGoal>(() => {
+        if (typeof window === 'undefined') return 'explore_series';
+        const g = new URLSearchParams(window.location.search).get('intent');
+        if (g === 'free_mock' || g === 'dashboard' || g === 'explore_series') return g;
+        return 'explore_series';
+    });
+
+    // Basic details capture step after login (when profile is missing basic details)
+    const [needsBasicDetails, setNeedsBasicDetails] = useState(false);
+    const [accessToken, setAccessToken] = useState<string | null>(null);
+    const [basicFullName, setBasicFullName] = useState('');
+    const [basicPhone, setBasicPhone] = useState('');
+    const [basicState, setBasicState] = useState('');
+    const [savingDetails, setSavingDetails] = useState(false);
+
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [resending, setResending] = useState(false);
     const [resendMessage, setResendMessage] = useState<string | null>(null);
     const [resendCooldownUntil, setResendCooldownUntil] = useState<number | null>(null);
+
+    const syncIntentAndRedirect = async (
+        token: string | undefined,
+        targetExamValue: string,
+        goalValue: IntentGoal
+    ) => {
+        if (token && (targetExamValue || goalValue)) {
+            try {
+                await fetch('/api/student/profile', {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${token}`,
+                    },
+                    body: JSON.stringify({
+                        ...(targetExamValue ? { targetExam: targetExamValue } : {}),
+                        intentGoal: goalValue,
+                    }),
+                });
+            } catch {
+                // Non-blocking fallback
+            }
+        }
+        const dest = resolveIntentRedirect({
+            targetExam: targetExamValue,
+            intentGoal: goalValue,
+            explicitRedirect: redirectParam,
+        });
+        router.replace(dest);
+        router.refresh();
+    };
 
     const onSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -100,6 +159,7 @@ export default function LoginClient() {
         }
 
         const userId = signInData.user?.id;
+        const token = signInData.session?.access_token;
         if (!userId) {
             setLoading(false);
             router.replace(redirectParam || '/onboarding');
@@ -109,31 +169,117 @@ export default function LoginClient() {
 
         const { data: profileData } = await supabase
             .from('profiles')
-            .select('admission_completed, role')
+            .select('full_name, phone, state, target_exam, admission_completed, role')
             .eq('id', userId)
             .maybeSingle();
-
-        setLoading(false);
 
         const role = (profileData as any)?.role;
         const userEmail = signInData.user?.email?.toLowerCase();
         const isAdminUser = role === 'admin' || Boolean(userEmail && ['harshbudhauliya892@gmail.com', 'pokicrazyyz@gmail.com'].includes(userEmail));
 
-        if (redirectParam) {
-            router.replace(redirectParam);
-            router.refresh();
-            return;
-        }
-
         if (isAdminUser) {
-            router.replace('/admin');
+            setLoading(false);
+            router.replace(redirectParam || '/admin');
             router.refresh();
             return;
         }
 
-        const admissionCompleted = Boolean((profileData as any)?.admission_completed);
-        router.replace(admissionCompleted ? '/dashboard' : '/onboarding');
-        router.refresh();
+        const meta: any = signInData.user?.user_metadata || {};
+        const existingName = String((profileData as any)?.full_name || meta.full_name || `${meta.first_name || ''} ${meta.last_name || ''}`.trim() || '').trim();
+        const existingPhone = String((profileData as any)?.phone || meta.phone || '').trim();
+        const existingState = String((profileData as any)?.state || '').trim();
+        const existingExam = String(selectedExam || (profileData as any)?.target_exam || meta.target_exam || '').trim();
+        const effectiveGoal: IntentGoal =
+            intentGoal || (meta.intent_goal as IntentGoal) || 'explore_series';
+
+        const hasBasicDetails = Boolean(existingName && existingPhone && existingExam);
+
+        if (!hasBasicDetails) {
+            setAccessToken(token || null);
+            setBasicFullName(existingName);
+            setBasicPhone(existingPhone);
+            setBasicState(existingState);
+            if (existingExam) setSelectedExam(existingExam);
+            setIntentGoal(effectiveGoal);
+            setNeedsBasicDetails(true);
+            setLoading(false);
+            return;
+        }
+
+        await syncIntentAndRedirect(token, existingExam, effectiveGoal);
+        setLoading(false);
+    };
+
+    const onSaveBasicDetails = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setError(null);
+
+        if (basicFullName.trim().length < 2) {
+            setError('Please enter your full name (minimum 2 characters).');
+            return;
+        }
+        const cleanDigits = basicPhone.replace(/\D/g, '');
+        if (cleanDigits.length < 7 || cleanDigits.length > 15) {
+            setError('Please enter a valid phone / WhatsApp number.');
+            return;
+        }
+        if (!basicState) {
+            setError('Please select your State or Region.');
+            return;
+        }
+        if (!selectedExam) {
+            setError('Please select the exam you are preparing for (e.g. US CPA, US CMA, CIA, EA, JEE, NEET).');
+            return;
+        }
+
+        setSavingDetails(true);
+        try {
+            let token = accessToken;
+            if (!token) {
+                const supabase = getSupabaseClient();
+                const s = supabase ? await supabase.auth.getSession() : null;
+                token = s?.data?.session?.access_token || null;
+            }
+            if (!token) {
+                setError('Session expired. Please log in again.');
+                setSavingDetails(false);
+                return;
+            }
+
+            const res = await fetch('/api/student/profile', {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({
+                    fullName: basicFullName.trim(),
+                    phone: cleanDigits,
+                    state: basicState,
+                    targetExam: selectedExam,
+                    intentGoal,
+                    admissionCompleted: true,
+                }),
+            });
+
+            if (!res.ok) {
+                const j = await res.json().catch(() => ({}));
+                setError(j.error || 'Could not save details. Please try again.');
+                setSavingDetails(false);
+                return;
+            }
+
+            const dest = resolveIntentRedirect({
+                targetExam: selectedExam,
+                intentGoal,
+                explicitRedirect: redirectParam,
+            });
+            router.replace(dest);
+            router.refresh();
+        } catch {
+            setError('Network error while saving your details. Please try again.');
+            setSavingDetails(false);
+        }
     };
 
     const onResendConfirmation = async () => {
@@ -279,11 +425,13 @@ export default function LoginClient() {
                 </div>
 
                 {/* Main Form Center Box */}
-                <div className="w-full max-w-md xl:max-w-lg mx-auto my-auto py-6">
+                <div className="w-full max-w-md xl:max-w-lg mx-auto my-auto py-4">
+                    {!needsBasicDetails ? (
+                        <>
                     <h1 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white mb-2 tracking-tight">Log In</h1>
-                    <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 font-medium mb-8">Enter your registered details to access your dashboard.</p>
+                    <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 font-medium mb-6">Enter your credentials &amp; exam goal to jump straight to your track.</p>
 
-                    <form className="space-y-5" onSubmit={onSubmit}>
+                    <form className="space-y-4" onSubmit={onSubmit}>
                         <AnimatePresence mode="popLayout">
                             {error && (
                                 <motion.div
@@ -390,7 +538,53 @@ export default function LoginClient() {
                             </div>
                         </div>
 
-                        <div className="flex items-center gap-2.5 py-1">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div className="space-y-1.5">
+                                <label className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300">
+                                    Target Exam / Track
+                                </label>
+                                <select
+                                    value={selectedExam}
+                                    onChange={(e) => setSelectedExam(e.target.value)}
+                                    className="w-full px-3.5 py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 focus:border-[#F97316] focus:ring-4 focus:ring-[#F97316]/20 rounded-xl outline-none transition-all text-xs sm:text-sm text-slate-900 dark:text-white font-semibold shadow-sm"
+                                >
+                                    <option value="">Use my saved exam / Choose...</option>
+                                    <optgroup label="Global Finance &amp; Accounting">
+                                        {EXAM_INTENT_OPTIONS.filter((o) => o.category === 'Global Finance & Accounting').map((opt) => (
+                                            <option key={opt.id} value={opt.shortLabel}>
+                                                {opt.label}
+                                            </option>
+                                        ))}
+                                    </optgroup>
+                                    <optgroup label="Indian Competitive &amp; Entrance">
+                                        {EXAM_INTENT_OPTIONS.filter((o) => o.category === 'Indian Competitive & Entrance').map((opt) => (
+                                            <option key={opt.id} value={opt.shortLabel}>
+                                                {opt.label}
+                                            </option>
+                                        ))}
+                                    </optgroup>
+                                </select>
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <label className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300">
+                                    Your Intent After Login
+                                </label>
+                                <select
+                                    value={intentGoal}
+                                    onChange={(e) => setIntentGoal(e.target.value as IntentGoal)}
+                                    className="w-full px-3.5 py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 focus:border-[#F97316] focus:ring-4 focus:ring-[#F97316]/20 rounded-xl outline-none transition-all text-xs sm:text-sm text-slate-900 dark:text-white font-semibold shadow-sm"
+                                >
+                                    {INTENT_GOAL_OPTIONS.map((g) => (
+                                        <option key={g.id} value={g.id}>
+                                            {g.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div className="flex items-center gap-2.5 py-0.5">
                             <input type="checkbox" id="rem" className="w-4 h-4 rounded border-slate-300 text-orange-600 focus:ring-orange-500 dark:bg-slate-900 dark:border-slate-700" />
                             <label htmlFor="rem" className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 select-none cursor-pointer">Keep me logged in on this device</label>
                         </div>
@@ -400,9 +594,134 @@ export default function LoginClient() {
                             disabled={loading}
                             className="w-full bg-[#F97316] hover:bg-[#EA580C] disabled:opacity-60 disabled:cursor-not-allowed text-white py-3.5 sm:py-4 rounded-xl font-bold text-base sm:text-lg transition-all shadow-[0_5px_20px_rgba(249,115,22,0.3)] hover:shadow-[0_8px_25px_rgba(249,115,22,0.4)] flex items-center justify-center gap-2 transform hover:-translate-y-0.5 mt-2"
                         >
-                            {loading ? 'Logging in...' : 'Login securely'} <ArrowRight className="w-5 h-5" />
+                            {loading ? 'Logging in...' : 'Login & Continue'} <ArrowRight className="w-5 h-5" />
                         </button>
                     </form>
+                        </>
+                    ) : (
+                        <div>
+                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50 dark:bg-orange-500/10 border border-orange-200 dark:border-orange-500/20 text-[#F97316] text-xs font-bold uppercase tracking-wider mb-3">
+                                Step 2 • Quick Basic Details
+                            </div>
+                            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mb-1.5 tracking-tight">
+                                Tell us about your goal
+                            </h1>
+                            <p className="text-sm text-slate-600 dark:text-slate-400 font-medium mb-5">
+                                Complete these quick details once so we can take you directly to your exam track.
+                            </p>
+
+                            <form className="space-y-4" onSubmit={onSaveBasicDetails}>
+                                {error && (
+                                    <div className="rounded-2xl border border-red-200/80 dark:border-red-500/30 bg-red-50/90 dark:bg-red-500/10 p-3.5 flex gap-2.5 items-start">
+                                        <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                                        <span className="text-xs sm:text-sm font-medium text-red-800 dark:text-red-200">{error}</span>
+                                    </div>
+                                )}
+
+                                <div className="space-y-1.5">
+                                    <label className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300">
+                                        Full Name <span className="text-red-500">*</span>
+                                    </label>
+                                    <input
+                                        type="text"
+                                        required
+                                        placeholder="e.g. Rahul Sharma"
+                                        value={basicFullName}
+                                        onChange={(e) => setBasicFullName(e.target.value)}
+                                        className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 focus:border-[#F97316] rounded-xl outline-none text-sm text-slate-900 dark:text-white font-medium"
+                                    />
+                                </div>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                    <div className="space-y-1.5">
+                                        <label className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300">
+                                            Phone / WhatsApp <span className="text-red-500">*</span>
+                                        </label>
+                                        <input
+                                            type="tel"
+                                            required
+                                            placeholder="9876543210"
+                                            value={basicPhone}
+                                            onChange={(e) => setBasicPhone(e.target.value.replace(/[^\d+\s-]/g, ''))}
+                                            className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 focus:border-[#F97316] rounded-xl outline-none text-sm text-slate-900 dark:text-white font-medium"
+                                        />
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <label className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300">
+                                            State / Region <span className="text-red-500">*</span>
+                                        </label>
+                                        <select
+                                            required
+                                            value={basicState}
+                                            onChange={(e) => setBasicState(e.target.value)}
+                                            className="w-full px-3.5 py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 focus:border-[#F97316] rounded-xl outline-none text-sm text-slate-900 dark:text-white font-medium"
+                                        >
+                                            <option value="">Select state / region...</option>
+                                            {STATE_OR_REGION_OPTIONS.map((st) => (
+                                                <option key={st} value={st}>{st}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div className="space-y-1.5">
+                                    <label className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300">
+                                        Target Exam (CPA / CMA / CIA / EA / JEE / NEET...) <span className="text-red-500">*</span>
+                                    </label>
+                                    <select
+                                        required
+                                        value={selectedExam}
+                                        onChange={(e) => setSelectedExam(e.target.value)}
+                                        className="w-full px-3.5 py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 focus:border-[#F97316] rounded-xl outline-none text-sm text-slate-900 dark:text-white font-semibold"
+                                    >
+                                        <option value="">Select your target exam...</option>
+                                        <optgroup label="Global Finance &amp; Accounting">
+                                            {EXAM_INTENT_OPTIONS.filter((o) => o.category === 'Global Finance & Accounting').map((opt) => (
+                                                <option key={opt.id} value={opt.shortLabel}>{opt.label}</option>
+                                            ))}
+                                        </optgroup>
+                                        <optgroup label="Indian Competitive &amp; Entrance">
+                                            {EXAM_INTENT_OPTIONS.filter((o) => o.category === 'Indian Competitive & Entrance').map((opt) => (
+                                                <option key={opt.id} value={opt.shortLabel}>{opt.label}</option>
+                                            ))}
+                                        </optgroup>
+                                    </select>
+                                </div>
+
+                                <div className="space-y-1.5">
+                                    <label className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300">
+                                        What do you want to open right now? <span className="text-red-500">*</span>
+                                    </label>
+                                    <div className="grid grid-cols-1 gap-2">
+                                        {INTENT_GOAL_OPTIONS.map((g) => (
+                                            <button
+                                                type="button"
+                                                key={g.id}
+                                                onClick={() => setIntentGoal(g.id)}
+                                                className={`p-3 rounded-xl border text-left transition-all ${
+                                                    intentGoal === g.id
+                                                        ? 'border-[#F97316] bg-orange-50/80 dark:bg-orange-500/10'
+                                                        : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40'
+                                                }`}
+                                            >
+                                                <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">{g.label}</div>
+                                                <div className="text-[11px] text-slate-500 dark:text-slate-400">{g.description}</div>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    disabled={savingDetails}
+                                    className="w-full bg-[#F97316] hover:bg-[#EA580C] disabled:opacity-60 text-white py-3.5 rounded-xl font-bold text-base transition-all shadow-md flex items-center justify-center gap-2"
+                                >
+                                    {savingDetails ? 'Saving & Redirecting...' : 'Save Details & Continue'} <ArrowRight className="w-5 h-5" />
+                                </button>
+                            </form>
+                        </div>
+                    )}
                 </div>
 
                 {/* Footer Link Box */}

@@ -5,31 +5,22 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { getSupabaseClient } from "@/lib/supabaseClient";
+import {
+  EXAM_INTENT_OPTIONS,
+  INTENT_GOAL_OPTIONS,
+  STATE_OR_REGION_OPTIONS,
+  resolveIntentRedirect,
+  type IntentGoal,
+} from "@/lib/examIntent";
 import { 
   Camera, Upload, User, Mail, Phone, MapPin, CheckCircle2, 
   ChevronRight, AlertCircle, ChevronLeft, Calendar, BookOpen, 
   FileText, ShieldCheck, Check, X, Shield, Star, Award, Sparkles, ArrowRight, ChevronDown, Target
 } from "lucide-react";
 
-const ALL_INDIAN_STATES = [
-  "Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", 
-  "Chandigarh", "Chhattisgarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Goa", 
-  "Gujarat", "Haryana", "Himachal Pradesh", "Jammu and Kashmir", "Jharkhand", "Karnataka", 
-  "Kerala", "Ladakh", "Lakshadweep", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", 
-  "Mizoram", "Nagaland", "Odisha", "Puducherry", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", 
-  "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal"
-];
+const ALL_INDIAN_STATES = STATE_OR_REGION_OPTIONS;
 
-const TARGET_EXAMS = [
-  "JEE Main & Advanced", 
-  "NEET UG", 
-  "CUET (UG & PG)", 
-  "NDA & NA", 
-  "UPSC CSE", 
-  "SSC CGL & CHSL", 
-  "Banking PO & Clerk", 
-  "State PSC & Defensive Exams"
-];
+const TARGET_EXAMS = EXAM_INTENT_OPTIONS.map((o) => o.shortLabel);
 
 export default function OnboardingForm() {
   const router = useRouter();
@@ -78,6 +69,10 @@ export default function OnboardingForm() {
         ...prev,
         name: prev.name || name,
         email: prev.email || email,
+        phone: prev.phone || meta.phone || '',
+        state: prev.state || meta.state || '',
+        targetExam: prev.targetExam || meta.target_exam || '',
+        intentGoal: (meta.intent_goal as IntentGoal) || prev.intentGoal,
       }));
     });
   }, [router]);
@@ -90,6 +85,7 @@ export default function OnboardingForm() {
     state: "",
     targetExam: "",
     preparationMode: "Online Self Study",
+    intentGoal: "explore_series" as IntentGoal,
   });
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -107,9 +103,9 @@ export default function OnboardingForm() {
         showError("Please enter your Phone number and Date of Birth.");
         return;
       }
-      const phoneRegex = /^[6-9]\d{9}$/;
-      if (!phoneRegex.test(formData.phone)) {
-        showError("Please enter a valid 10-digit Indian phone number.");
+      const phoneDigits = formData.phone.replace(/\D/g, '');
+      if (phoneDigits.length < 7 || phoneDigits.length > 15) {
+        showError("Please enter a valid phone number (7–15 digits).");
         return;
       }
       const dobDate = new Date(formData.dob);
@@ -123,8 +119,8 @@ export default function OnboardingForm() {
       if (m < 0 || (m === 0 && today.getDate() < dobDate.getDate())) {
           age--;
       }
-      if (age < 10 || age > 35) {
-        showError("Please enter a realistic Date of Birth. Target candidates are usually between 10 and 35 years old.");
+      if (age < 10 || age > 70) {
+        showError("Please enter a valid Date of Birth.");
         return;
       }
     }
@@ -141,10 +137,6 @@ export default function OnboardingForm() {
 
   const handleComplete = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!photoFile) {
-      showError("Please upload your passport size photo for ID verification.");
-      return;
-    }
     
     const supabase = getSupabaseClient();
     if (!supabase) {
@@ -174,7 +166,9 @@ export default function OnboardingForm() {
       };
 
       const submitData = new FormData();
-      submitData.append('photoFile', photoFile);
+      if (photoFile) {
+        submitData.append('photoFile', photoFile);
+      }
       submitData.append('updatePayload', JSON.stringify(updatePayload));
 
       const token = sessionData.session?.access_token;
@@ -196,11 +190,16 @@ export default function OnboardingForm() {
         return;
       }
 
+      const dest = resolveIntentRedirect({
+        targetExam: formData.targetExam,
+        intentGoal: formData.intentGoal,
+      });
+
       setLoading(false);
       setStep(4);
       setTimeout(() => {
-        router.push('/dashboard');
-      }, 1500);
+        router.push(dest);
+      }, 1200);
     } catch {
       setLoading(false);
       showError('A generic connection error occurred while saving your admission securely. Please try again.');
@@ -380,7 +379,7 @@ export default function OnboardingForm() {
                      <input 
                        type="date" 
                        max={new Date(new Date().setFullYear(new Date().getFullYear() - 10)).toISOString().split('T')[0]}
-                       min={new Date(new Date().setFullYear(new Date().getFullYear() - 35)).toISOString().split('T')[0]}
+                       min={new Date(new Date().setFullYear(new Date().getFullYear() - 70)).toISOString().split('T')[0]}
                        value={formData.dob} 
                        onChange={(e) => setFormData({...formData, dob: e.target.value})} 
                        className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/20 dark:focus:border-orange-400 dark:focus:ring-orange-400/20 rounded-xl outline-none transition-all text-slate-900 dark:text-white font-medium dark:[color-scheme:dark]" />
@@ -405,27 +404,47 @@ export default function OnboardingForm() {
                      </div>
                    </div>
 
-                   <div className="space-y-3">
-                     <label className="block text-sm font-bold text-slate-700 dark:text-slate-300">Target Examination <span className="text-red-500">*</span></label>
-                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                       {TARGET_EXAMS.map((exam) => (
-                         <div 
-                           key={exam}
-                           onClick={() => setFormData({...formData, targetExam: exam})}
-                           className={`relative p-4 rounded-xl border-2 cursor-pointer transition-all flex items-center ${
-                             formData.targetExam === exam 
-                               ? 'border-[#F97316] bg-orange-50 dark:bg-orange-900/10 text-orange-700 dark:text-orange-400' 
-                               : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600'
-                           }`}
-                         >
-                           <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 mr-3 border ${formData.targetExam === exam ? 'bg-[#F97316] border-[#F97316] text-white' : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600'}`}>
-                              {formData.targetExam === exam && <Check className="w-3 h-3" strokeWidth={3} />}
+                     <div className="space-y-3">
+                       <label className="block text-sm font-bold text-slate-700 dark:text-slate-300">Target Examination (CPA / CMA / CIA / EA / JEE / NEET...) <span className="text-red-500">*</span></label>
+                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[260px] overflow-y-auto pr-1">
+                         {TARGET_EXAMS.map((exam) => (
+                           <div 
+                             key={exam}
+                             onClick={() => setFormData({...formData, targetExam: exam})}
+                             className={`relative p-3.5 rounded-xl border-2 cursor-pointer transition-all flex items-center ${
+                               formData.targetExam === exam 
+                                 ? 'border-[#F97316] bg-orange-50 dark:bg-orange-900/10 text-orange-700 dark:text-orange-400' 
+                                 : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600'
+                             }`}
+                           >
+                             <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 mr-3 border ${formData.targetExam === exam ? 'bg-[#F97316] border-[#F97316] text-white' : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600'}`}>
+                                {formData.targetExam === exam && <Check className="w-3 h-3" strokeWidth={3} />}
+                             </div>
+                             <h3 className="font-bold text-sm leading-snug">{exam}</h3>
                            </div>
-                           <h3 className="font-bold text-sm leading-snug">{exam}</h3>
-                         </div>
-                       ))}
+                         ))}
+                       </div>
                      </div>
-                   </div>
+
+                     <div className="space-y-2">
+                       <label className="block text-sm font-bold text-slate-700 dark:text-slate-300">Where should we take you next?</label>
+                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                         {INTENT_GOAL_OPTIONS.map((g) => (
+                           <button
+                             type="button"
+                             key={g.id}
+                             onClick={() => setFormData({ ...formData, intentGoal: g.id })}
+                             className={`p-3 rounded-xl border text-left transition-all ${
+                               formData.intentGoal === g.id
+                                 ? 'border-[#F97316] bg-orange-50 dark:bg-orange-900/10 text-orange-700 dark:text-orange-300'
+                                 : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 text-slate-700 dark:text-slate-300'
+                             }`}
+                           >
+                             <div className="text-xs font-bold">{g.label}</div>
+                           </button>
+                         ))}
+                       </div>
+                     </div>
                 </motion.div>
               )}
 
@@ -458,9 +477,9 @@ export default function OnboardingForm() {
                          </p>
                          
                          <label className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 hover:border-orange-500 dark:hover:border-orange-500 rounded-xl transition-all cursor-pointer text-slate-900 dark:text-white font-bold shadow-sm group text-sm">
-                            <input aria-label="Upload profile photo" title="Upload profile photo" type="file" accept="image/*" className="hidden" onChange={handlePhotoUpload} required={!photoFile} />
+                            <input aria-label="Upload profile photo" title="Upload profile photo" type="file" accept="image/*" className="hidden" onChange={handlePhotoUpload} />
                             <Upload className="w-4 h-4 text-slate-400 group-hover:text-orange-500 transition-colors" /> 
-                            {photoPreviewUrl ? 'Replace Thumbnail' : 'Select Photo (JPEG/PNG)'}
+                            {photoPreviewUrl ? 'Replace Thumbnail' : 'Select Photo (Optional)'}
                          </label>
                       </div>
                    </div>

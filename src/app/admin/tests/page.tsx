@@ -12,6 +12,7 @@ type TestSeriesRow = {
   category: string | null;
   exam: string | null;
   price_inr: number;
+  total_tests?: number | null;
   is_active: boolean;
   created_at: string;
 };
@@ -48,7 +49,7 @@ export default function AdminTests() {
     setError(null);
     const { data, error: e } = await supabase
       .from("test_series")
-      .select("id,title,category,exam,price_inr,is_active,created_at")
+      .select("id,title,category,exam,price_inr,total_tests,is_active,created_at")
       .order("created_at", { ascending: false });
     if (e) {
       setError(e.message);
@@ -222,7 +223,7 @@ export default function AdminTests() {
         {[
           { label: "Total Test Packages", count: String(rows.length), icon: BookOpen, color: "text-primary", bg: "bg-primary/10 dark:bg-primary/20", border: 'border-primary/20' },
           { label: "Active Packages", count: String(rows.filter((r) => r.is_active).length), icon: FileText, color: "text-secondary", bg: "bg-secondary/10 dark:bg-secondary/20", border: 'border-secondary/20' },
-          { label: "Fully Published", count: "124", icon: ShieldCheck, color: "text-emerald-500", bg: "bg-emerald-500/10 dark:bg-emerald-500/20", border: 'border-emerald-500/20' },
+          { label: "Total Declared Tests", count: rows.reduce((acc, r) => acc + (Number(r.total_tests) || 0), 0).toLocaleString("en-IN"), icon: ShieldCheck, color: "text-emerald-500", bg: "bg-emerald-500/10 dark:bg-emerald-500/20", border: 'border-emerald-500/20' },
           { label: "Offline Packages", count: String(rows.filter((r) => !r.is_active).length), icon: Clock, color: "text-accent", bg: "bg-accent/10 dark:bg-accent/20", border: 'border-accent/20' }
         ].map((stat, i) => {
           const Icon = stat.icon;
@@ -241,7 +242,7 @@ export default function AdminTests() {
                   <Icon className="w-6 h-6" />
                 </div>
                 <div className="flex items-center gap-1 text-xs font-bold text-emerald-500 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-1 rounded-lg">
-                    <ArrowUpRight className="w-3.5 h-3.5" /> 12%
+                    <ArrowUpRight className="w-3.5 h-3.5" /> Live
                 </div>
               </div>
               <div className="relative z-10">

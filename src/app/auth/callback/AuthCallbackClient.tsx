@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getSupabaseClient } from '@/lib/supabaseClient';
+import { resolveIntentRedirect } from '@/lib/examIntent';
 
 export default function AuthCallbackClient() {
     const router = useRouter();
@@ -55,9 +56,38 @@ export default function AuthCallbackClient() {
 
                 const { data: profileData } = await supabase
                     .from('profiles')
-                    .select('admission_completed, role')
+                    .select('full_name, phone, state, target_exam, admission_completed, role')
                     .eq('id', userId)
                     .maybeSingle();
+
+                const meta: any = data.session.user?.user_metadata || {};
+                const fullName = String((profileData as any)?.full_name || meta.full_name || `${meta.first_name || ''} ${meta.last_name || ''}`.trim() || '').trim();
+                const phone = String((profileData as any)?.phone || meta.phone || '').trim();
+                const state = String((profileData as any)?.state || meta.state || '').trim();
+                const targetExam = String((profileData as any)?.target_exam || meta.target_exam || '').trim();
+                const intentGoal = String(meta.intent_goal || 'explore_series');
+
+                // Sync signup metadata into profiles if profile is missing it
+                if (data.session.access_token && (fullName || phone || state || targetExam)) {
+                    try {
+                        await fetch('/api/student/profile', {
+                            method: 'PATCH',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                Authorization: `Bearer ${data.session.access_token}`,
+                            },
+                            body: JSON.stringify({
+                                ...(fullName ? { fullName } : {}),
+                                ...(phone ? { phone } : {}),
+                                ...(state ? { state } : {}),
+                                ...(targetExam ? { targetExam } : {}),
+                                ...(fullName && phone && targetExam ? { admissionCompleted: true } : {}),
+                            }),
+                        });
+                    } catch {
+                        // ignore non-blocking sync failure
+                    }
+                }
 
                 const rawRedirect = url.searchParams.get('redirect');
                 const safeRedirect =
@@ -79,8 +109,13 @@ export default function AuthCallbackClient() {
                     return;
                 }
 
-                const admissionCompleted = Boolean((profileData as any)?.admission_completed);
-                router.replace(admissionCompleted ? '/dashboard' : '/onboarding');
+                const admissionCompleted = Boolean((profileData as any)?.admission_completed) || Boolean(fullName && phone && targetExam);
+                if (!admissionCompleted) {
+                    router.replace('/onboarding');
+                    return;
+                }
+
+                router.replace(resolveIntentRedirect({ targetExam, intentGoal }));
             } catch {
                 setMessage('Something went wrong. Please try again.');
             }

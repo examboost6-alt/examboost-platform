@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Mail, Search, Filter, CheckCircle2, XCircle, Clock, Trash2, Reply, Loader2 } from "lucide-react";
-import { getSupabaseClient } from "@/lib/supabaseClient";
+import { adminFetch } from "@/lib/adminFetch";
 
 export default function AdminContacts() {
   const [messages, setMessages] = useState<any[]>([]);
@@ -11,26 +11,17 @@ export default function AdminContacts() {
   const [filterStatus, setFilterStatus] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const supabase = getSupabaseClient();
-
   const fetchMessages = async () => {
     setLoading(true);
-    if (!supabase) {
-        setLoading(false);
-        return;
+    try {
+      const json = await adminFetch(`/api/admin/contacts?t=${Date.now()}`);
+      setMessages(json.messages || []);
+    } catch (err) {
+      console.error("Error fetching contact messages:", err);
+      setMessages([]);
+    } finally {
+      setLoading(false);
     }
-    const { data, error } = await supabase
-        .from('contact_messages')
-        .select('*')
-        .order('created_at', { ascending: false });
-    
-    if (error) {
-        console.error("Error fetching messages (table might not exist yet):", error.message);
-        setMessages([]);
-    } else {
-        setMessages(data || []);
-    }
-    setLoading(false);
   };
 
   useEffect(() => {
@@ -38,24 +29,27 @@ export default function AdminContacts() {
   }, []);
 
   const updateStatus = async (id: string, newStatus: string) => {
-    if (!supabase) return;
-    const { error } = await supabase.from('contact_messages').update({ status: newStatus }).eq('id', id);
-    if (!error) {
-       setMessages(prev => prev.map(m => m.id === id ? { ...m, status: newStatus } : m));
-    } else {
-       alert("Failed to update status");
+    try {
+      await adminFetch("/api/admin/contacts", {
+        method: "PATCH",
+        body: JSON.stringify({ id, status: newStatus }),
+      });
+      setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, status: newStatus } : m)));
+    } catch (err: any) {
+      alert(err.message || "Failed to update status");
     }
   };
 
   const deleteMessage = async (id: string) => {
-    if (!supabase) return;
-    if (confirm("Are you sure you want to delete this message?")) {
-        const { error } = await supabase.from('contact_messages').delete().eq('id', id);
-        if (!error) {
-            setMessages(prev => prev.filter(m => m.id !== id));
-        } else {
-            alert("Failed to delete message");
-        }
+    if (!confirm("Are you sure you want to delete this message?")) return;
+    try {
+      await adminFetch("/api/admin/contacts", {
+        method: "DELETE",
+        body: JSON.stringify({ id }),
+      });
+      setMessages((prev) => prev.filter((m) => m.id !== id));
+    } catch (err: any) {
+      alert(err.message || "Failed to delete message");
     }
   };
 
