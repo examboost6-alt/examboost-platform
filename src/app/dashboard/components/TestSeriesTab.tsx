@@ -448,21 +448,21 @@ export default function TestSeriesTab({
           </div>
 
           {/* Right Live Progression Chart Panel (Completed vs Remaining Mocks) */}
-          <div className="lg:col-span-5 bg-[#F8FAFC] dark:bg-[#0B172B] text-[#142B50] dark:text-white border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-[#1E3A66] p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div className="lg:col-span-5 bg-slate-900/75 backdrop-blur-md text-white border-t lg:border-t-0 lg:border-l border-white/10 p-5 sm:p-6 flex flex-col justify-between gap-4">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div>
-                <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#164A83] dark:text-sky-300">
+                <p className="text-[10px] font-extrabold uppercase tracking-wider text-sky-300">
                   Live Mock Progression
                 </p>
-                <h3 className="text-sm font-black text-[#142B50] dark:text-white">
+                <h3 className="text-sm font-black text-white">
                   {completedCount} Done &bull; {remainingCount} Remaining
                 </h3>
               </div>
               <div className="flex items-center gap-1.5 text-[10px] font-extrabold">
-                <span className="px-2 py-0.5 rounded-full bg-[#DCFCE7] text-emerald-800">
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/20">
                   {completedCount} Done
                 </span>
-                <span className="px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-slate-300 border border-white/10">
                   {remainingCount} Left
                 </span>
               </div>
