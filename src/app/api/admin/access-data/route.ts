@@ -8,10 +8,12 @@ import {
 import { ENGINEERING_PLAN_BY_SERIES_ID } from '@/lib/engineeringPlans';
 import { MEDICAL_PLAN_BY_SERIES_ID } from '@/lib/medicalPlans';
 import { CPA_PLAN_BY_SERIES_ID } from '@/lib/cpaPlans';
-import { PACKAGE_METADATA_BY_TITLE_PUBLIC } from '@/lib/catalogHelpers';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
+
+// The 12 real, complete test series IDs across JEE Main, JEE Advanced, NEET UG, and US CPA
+const CORE_LIVE_SERIES_IDS = new Set([55, 56, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70]);
 
 async function listAllAuthUsers(supabase: any) {
   const allUsers: any[] = [];
@@ -24,109 +26,51 @@ async function listAllAuthUsers(supabase: any) {
   return allUsers;
 }
 
-function enrichSeriesRow(row: any) {
+function enrichCoreSeriesRow(row: any) {
   const id = Number(row.id);
   const sidKey = String(id);
   const eng = ENGINEERING_PLAN_BY_SERIES_ID[sidKey];
   const med = MEDICAL_PLAN_BY_SERIES_ID[sidKey];
   const cpa = CPA_PLAN_BY_SERIES_ID[sidKey];
   const spec = eng || med || cpa;
-  const title = String(row.title || '');
-  const pubMeta = PACKAGE_METADATA_BY_TITLE_PUBLIC[title] || {};
 
-  if (spec) {
-    return {
-      ...row,
-      id,
-      title: spec.title,
-      category: eng ? 'Engineering (JEE)' : med ? 'Medical (NEET)' : 'CPA / CMA / CIA / EA',
-      exam: spec.examLabel,
-      planTier: spec.name,
-      badgeText: spec.badgeText,
-      price_inr: Number(row.price_inr ?? spec.priceInr),
-      originalPrice: spec.originalPriceInr,
-      total_tests: spec.totalPapers,
-      unitLabel: spec.unitLabel,
-      validity: spec.validityLabel,
-      highlights: spec.differencesHighlight,
-      hasAiBuilder: spec.hasAiBuilder,
-      aiCredits: spec.aiCredits || 0,
-      sortTierOrder: spec.key === 'basic' ? 1 : spec.key === 'premium' ? 2 : 3,
-    };
+  if (!spec) {
+    return null;
   }
 
-  const hay = `${row.category || ''} ${row.exam || ''} ${title}`.toLowerCase();
-  let category = row.category ? String(row.category).trim() : '';
-  if (!category) {
-    if (/\b(cpa|cma|cia|enrolled agent|irs see)\b/.test(hay)) category = 'CPA / CMA / CIA / EA';
-    else if (/\b(jee|engineering)\b/.test(hay)) category = 'Engineering (JEE)';
-    else if (/\b(neet|medical)\b/.test(hay)) category = 'Medical (NEET)';
-    else if (/\b(upsc|ias|cds|capf)\b/.test(hay)) category = 'UPSC';
-    else if (/\b(ssc|cgl|chsl|mts|cpo)\b/.test(hay)) category = 'SSC';
-    else if (/\b(bank|ibps|sbi)\b/.test(hay)) category = 'Banking';
-    else if (/\b(rrb|railway|ntpc|group d|alp)\b/.test(hay)) category = 'Railways';
-    else if (/\b(uppsc|bpsc|rpsc|mpsc|psc|ras)\b/.test(hay)) category = 'State PSC';
-    else if (/\b(police|constable|daroga)\b/.test(hay)) category = 'Police';
-    else if (/\b(ctet|kvs|dsssb|uptet|tet|teaching)\b/.test(hay)) category = 'Teaching';
-    else category = 'Competitive Exams';
-  }
-
-  let exam = row.exam ? String(row.exam).trim() : '';
-  if (!exam) {
-    if (/ssc\s*cgl/i.test(title)) exam = 'SSC CGL';
-    else if (/sbi\s*po/i.test(title)) exam = 'SBI PO';
-    else exam = title;
-  }
-
-  const inferredTier =
-    pubMeta.planTier ||
-    (/elite/i.test(title)
-      ? 'Elite'
-      : /ultimate/i.test(title)
-        ? 'Ultimate'
-        : /pro\s*infinity/i.test(title)
-          ? 'Pro Infinity'
-          : /technical\s*pro/i.test(title)
-            ? 'Technical Pro'
-            : /mentorship/i.test(title)
-              ? 'Mentorship'
-              : /officer\s*bundle/i.test(title)
-                ? 'Officer Bundle'
-                : /complete|full/i.test(title)
-                  ? 'Complete'
-                  : /essential|starter|general|basic/i.test(title)
-                    ? 'Starter / Essential'
-                    : 'Standard');
-
-  const sortTierOrder = /basic|starter|essential|general|focus|special/i.test(inferredTier)
-    ? 1
-    : /premium|standard|complete/i.test(inferredTier)
-      ? 2
-      : 3;
+  const category = eng ? 'Engineering' : med ? 'Medical' : 'Finance & Accounting';
+  const examRoute = eng
+    ? '/exams/engineering-entrance'
+    : med
+      ? '/exams/medical-entrance'
+      : '/exams/us-cpa';
 
   return {
-    ...row,
     id,
-    title,
+    slug: spec.seriesId,
+    title: spec.title,
     category,
-    exam,
-    planTier: inferredTier,
-    badgeText: sortTierOrder >= 3 ? 'Complete / Pro' : sortTierOrder === 2 ? 'Popular' : 'Essential',
-    price_inr: Number(row.price_inr ?? row.price ?? 0),
-    originalPrice: null,
-    total_tests: Number(row.total_tests || 0),
-    unitLabel: 'Tests',
-    validity: pubMeta.validity || 'Full Exam Cycle Access',
-    highlights: [
-      `${Number(row.total_tests || 0)} Full & Sectional Mock Tests`,
-      pubMeta.pyqIncluded && pubMeta.pyqCount
-        ? `Includes ${pubMeta.pyqCount} Previous Year Papers (PYQs)`
-        : 'Detailed Solutions & Rank Analytics',
-      `Validity: ${pubMeta.validity || 'Full Exam Cycle'}`,
-    ],
-    hasAiBuilder: false,
-    aiCredits: 0,
-    sortTierOrder,
+    exam: spec.examLabel,
+    planTier: spec.name,
+    planKey: spec.key,
+    badgeText: spec.badgeText,
+    price_inr: Number(row.price_inr ?? spec.priceInr),
+    originalPrice: spec.originalPriceInr,
+    total_tests: spec.totalPapers,
+    unitLabel: spec.unitLabel,
+    validity: spec.validityLabel,
+    tagline: spec.tagline,
+    sessionNote: eng?.sessionNote || null,
+    breakdown: spec.breakdown,
+    features: spec.features,
+    highlights: spec.differencesHighlight,
+    hasAiBuilder: spec.hasAiBuilder,
+    aiCredits: spec.aiCredits || 0,
+    examRoute,
+    seriesRoute: `/series/${spec.seriesId}`,
+    freeMockRoute: `/test/${spec.freeMockTestId}/instructions`,
+    sortTierOrder: spec.key === 'basic' ? 1 : spec.key === 'premium' ? 2 : 3,
+    is_active: row.is_active !== false,
   };
 }
 
@@ -137,6 +81,9 @@ export async function GET(req: Request) {
   }
 
   try {
+    const url = new URL(req.url);
+    const scope = url.searchParams.get('scope') || 'all';
+
     const [{ data: seriesRows }, { data: purchaseRows }, { data: profilesRows }, allUsers] =
       await Promise.all([
         auth.supabase
@@ -159,12 +106,16 @@ export async function GET(req: Request) {
     const authUserMap = new Map<string, any>();
     for (const u of allUsers) authUserMap.set(u.id, u);
 
-    const activeEnrichedSeries = (seriesRows || [])
-      .filter((s: any) => Number(s.id) > 0 && s.is_active !== false)
-      .map(enrichSeriesRow);
+    const liveSeries = (seriesRows || [])
+      .filter((s: any) => CORE_LIVE_SERIES_IDS.has(Number(s.id)) && s.is_active !== false)
+      .map(enrichCoreSeriesRow)
+      .filter((x: any): x is NonNullable<ReturnType<typeof enrichCoreSeriesRow>> => Boolean(x));
 
-    const seriesMap = new Map<number, any>();
-    for (const s of seriesRows || []) seriesMap.set(Number(s.id), enrichSeriesRow(s));
+    const liveSeriesMap = new Map<number, any>();
+    for (const ls of liveSeries) liveSeriesMap.set(ls.id, ls);
+
+    const rawSeriesMap = new Map<number, any>();
+    for (const s of seriesRows || []) rawSeriesMap.set(Number(s.id), s);
 
     const ownedByUser = new Map<string, Set<number>>();
     for (const p of purchaseRows || []) {
@@ -180,18 +131,23 @@ export async function GET(req: Request) {
         const sid = Number(p.series_id);
         const ord = String(p.order_id || '');
         const pay = String(p.payment_id || '');
-        return (
+        const isGrantRecord =
           Number(p.amount) === 0 ||
           ord.startsWith('admin_grant') ||
           pay.startsWith('free_access') ||
-          sid === 0
-        );
+          sid === 0;
+        if (!isGrantRecord) return false;
+        if (scope === 'core') {
+          return CORE_LIVE_SERIES_IDS.has(sid);
+        }
+        return true;
       })
       .map((p: any) => {
         const sid = Number(p.series_id);
         const prof = profileMap.get(p.user_id);
         const au = authUserMap.get(p.user_id);
-        const series = seriesMap.get(sid);
+        const core = liveSeriesMap.get(sid);
+        const raw = rawSeriesMap.get(sid);
         return {
           purchaseId: p.id,
           userId: p.user_id,
@@ -203,10 +159,15 @@ export async function GET(req: Request) {
           email: au?.email || '—',
           targetExam: prof?.target_exam || '—',
           seriesId: sid,
-          seriesTitle: sid === 0 ? 'All-Access Platform Pass (Legacy)' : series?.title || `Series #${sid}`,
-          category: sid === 0 ? 'Legacy All-Access' : series?.category || 'Competitive Exams',
-          exam: sid === 0 ? 'All Exams' : series?.exam || 'Exam',
-          planTier: sid === 0 ? 'All-Access' : series?.planTier || 'Standard',
+          seriesSlug: core?.slug || String(sid),
+          seriesRoute: core?.seriesRoute || `/series/${sid}`,
+          seriesTitle:
+            sid === 0
+              ? 'Legacy All-Access Pass'
+              : core?.title || raw?.title || `Series #${sid}`,
+          category: sid === 0 ? 'Legacy' : core?.category || raw?.category || 'Exam',
+          exam: sid === 0 ? 'All Exams' : core?.exam || raw?.exam || 'Exam',
+          planTier: sid === 0 ? 'ALL' : core?.planTier || 'Standard',
           orderId: p.order_id || '',
           amount: Number(p.amount || 0),
           createdAt: p.created_at,
@@ -222,14 +183,17 @@ export async function GET(req: Request) {
           email: u.email,
           fullName: prof?.full_name || u.user_metadata?.full_name || u.email.split('@')[0],
           targetExam: prof?.target_exam || '',
-          ownedSeriesIds: Array.from(ownedByUser.get(u.id) || []),
+          ownedSeriesIds: Array.from(ownedByUser.get(u.id) || []).filter((id) =>
+            CORE_LIVE_SERIES_IDS.has(id)
+          ),
         };
       })
       .slice(0, 800);
 
     return NextResponse.json({
       success: true,
-      series: activeEnrichedSeries,
+      liveSeries,
+      series: scope === 'core' ? liveSeries : (seriesRows || []).filter((s: any) => Number(s.id) > 0),
       grants,
       students,
     });
@@ -258,7 +222,14 @@ export async function POST(req: Request) {
     let accountCreated = false;
     let createdCredentials: { email: string; password: string } | null = null;
 
-    // Collect explicit positive series IDs (never default to 0 / All-Access)
+    if (!studentId && !emailInput) {
+      return NextResponse.json(
+        { success: false, error: 'Please enter a valid student email address.' },
+        { status: 400 }
+      );
+    }
+
+    // Enforce selection from the 12 real complete test series plans (JEE Main, JEE Advanced, NEET UG, US CPA)
     const requestedIdsRaw: number[] = Array.isArray(body.seriesIds)
       ? body.seriesIds.map((x: any) => Number(x))
       : body.seriesId !== undefined && body.seriesId !== null
@@ -266,14 +237,15 @@ export async function POST(req: Request) {
         : [];
 
     const uniqueSeriesIds = Array.from(
-      new Set(requestedIdsRaw.filter((n) => Number.isInteger(n) && n > 0))
+      new Set(requestedIdsRaw.filter((n) => Number.isInteger(n) && CORE_LIVE_SERIES_IDS.has(n)))
     );
 
     if (uniqueSeriesIds.length === 0) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Please select a specific Exam & Plan Tier (e.g. JEE Main Basic/Elite, US CPA Elite). Blanket "All Tests" grants are disabled here.',
+          error:
+            'Please select at least one live Test Series plan (JEE Main, JEE Advanced, NEET UG, or US CPA — Basic, Premium, or Elite).',
         },
         { status: 400 }
       );
@@ -290,6 +262,9 @@ export async function POST(req: Request) {
       targetUser = uRes?.data?.user || null;
     }
 
+    // Derive primary exam label for new account profile
+    const firstCore = enrichCoreSeriesRow({ id: uniqueSeriesIds[0] });
+
     if ((!studentId || !targetUser) && emailInput && autoCreateIfMissing) {
       const generatedPassword =
         tempPassword.length >= 6
@@ -302,6 +277,7 @@ export async function POST(req: Request) {
         email_confirm: true,
         user_metadata: {
           full_name: derivedName,
+          target_exam: firstCore?.exam || 'JEE Main',
         },
       });
       if (createErr || !createdData?.user) {
@@ -319,6 +295,7 @@ export async function POST(req: Request) {
         id: studentId,
         email: emailInput,
         full_name: derivedName,
+        target_exam: firstCore?.exam || 'JEE Main',
         admission_completed: true,
       });
     }
@@ -327,13 +304,12 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           success: false,
-          error: `No registered account found for "${emailInput || studentId}". Enable "Auto-create verified account" to create it automatically.`,
+          error: `No registered account found for "${emailInput || studentId}". Enable "Auto-create verified student account" to register and unlock it automatically.`,
         },
         { status: 404 }
       );
     }
 
-    // Load active series definitions & check already-owned packages for this user
     const [{ data: seriesRows }, { data: existingPurchases }, profileRes] = await Promise.all([
       auth.supabase
         .from('test_series')
@@ -360,7 +336,7 @@ export async function POST(req: Request) {
 
     if (validSeriesIds.length === 0) {
       return NextResponse.json(
-        { success: false, error: 'Selected test series package(s) not found or inactive.' },
+        { success: false, error: 'Selected test series package(s) were not found or are inactive.' },
         { status: 404 }
       );
     }
@@ -380,6 +356,9 @@ export async function POST(req: Request) {
     const grantedPlans: {
       seriesId: number;
       title: string;
+      exam: string;
+      planTier: string;
+      seriesRoute: string;
       purchaseId: number;
       orderId: string;
       emailReceipt: EmailSendResult;
@@ -388,7 +367,8 @@ export async function POST(req: Request) {
 
     for (const sid of validSeriesIds) {
       const sData = seriesLookup.get(sid);
-      const enriched = enrichSeriesRow(sData);
+      const enriched = enrichCoreSeriesRow(sData);
+      if (!enriched) continue;
 
       if (alreadyOwnedSet.has(sid)) {
         skippedPlans.push({ seriesId: sid, title: enriched.title });
@@ -435,6 +415,9 @@ export async function POST(req: Request) {
       grantedPlans.push({
         seriesId: sid,
         title: payload.planTitle,
+        exam: enriched.exam,
+        planTier: enriched.planTier,
+        seriesRoute: enriched.seriesRoute,
         purchaseId: inserted.id,
         orderId,
         emailReceipt,
@@ -454,7 +437,7 @@ export async function POST(req: Request) {
     const planNames = grantedPlans.map((p) => p.title).join(', ');
     const skippedNote =
       skippedPlans.length > 0
-        ? ` (Skipped already owned: ${skippedPlans.map((p) => p.title).join(', ')})`
+        ? ` (Skipped already active: ${skippedPlans.map((p) => p.title).join(', ')})`
         : '';
 
     return NextResponse.json({
