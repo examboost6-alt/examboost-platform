@@ -36,40 +36,6 @@ const categories: ExamCategory[] = [
             'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=1000&auto=format&fit=crop',
     },
     {
-        name: 'UPSC CSE',
-        categoryLabel: 'Civil Services',
-        subtitle: 'Structured Prelims GS, CSAT & Mains evaluation test series.',
-        count: '500+ Tests',
-        href: '/exams/upsc-civil-services',
-        image: '/state_psc_aspirant.png',
-    },
-    {
-        name: 'SSC Exams',
-        categoryLabel: 'Government Exams',
-        subtitle: 'TCS-pattern speed and accuracy drills for CGL, CHSL, CPO & MTS.',
-        count: '1,500+ Tests',
-        href: '/exams/ssc-exams',
-        image:
-            'https://images.unsplash.com/photo-1606326608606-aa0b62935f2b?q=80&w=1000&auto=format&fit=crop',
-    },
-    {
-        name: 'Banking & Insurance',
-        categoryLabel: 'Bank Exams',
-        subtitle: 'Quantitative aptitude, reasoning & DI mocks for IBPS, SBI PO & Clerk.',
-        count: '1,200+ Tests',
-        href: '/exams/banking',
-        image:
-            'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?q=80&w=1000&auto=format&fit=crop',
-    },
-    {
-        name: 'Railways (RRB)',
-        categoryLabel: 'Railway Exams',
-        subtitle: 'Real CBT exam practice for RRB NTPC, Group D, ALP & JE.',
-        count: '450+ Tests',
-        href: '/exams/railways',
-        image: '/railway_aspirant.png',
-    },
-    {
         name: 'US CPA',
         categoryLabel: 'Global Finance',
         subtitle: 'AICPA Evolution Blueprint mocks & TBS simulations for FAR, AUD, REG, BAR, ISC & TCP.',
@@ -103,6 +69,40 @@ const categories: ExamCategory[] = [
         href: '/exams?category=finance-accounting&exam=EA%20(IRS%20SEE)',
         image:
             'https://images.unsplash.com/photo-1586486855514-8c633cc6fd38?q=80&w=1000&auto=format&fit=crop',
+    },
+    {
+        name: 'UPSC CSE',
+        categoryLabel: 'Civil Services',
+        subtitle: 'Structured Prelims GS, CSAT & Mains evaluation test series.',
+        count: '500+ Tests',
+        href: '/exams/upsc-civil-services',
+        image: '/state_psc_aspirant.png',
+    },
+    {
+        name: 'SSC Exams',
+        categoryLabel: 'Government Exams',
+        subtitle: 'TCS-pattern speed and accuracy drills for CGL, CHSL, CPO & MTS.',
+        count: '1,500+ Tests',
+        href: '/exams/ssc-exams',
+        image:
+            'https://images.unsplash.com/photo-1606326608606-aa0b62935f2b?q=80&w=1000&auto=format&fit=crop',
+    },
+    {
+        name: 'Banking & Insurance',
+        categoryLabel: 'Bank Exams',
+        subtitle: 'Quantitative aptitude, reasoning & DI mocks for IBPS, SBI PO & Clerk.',
+        count: '1,200+ Tests',
+        href: '/exams/banking',
+        image:
+            'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?q=80&w=1000&auto=format&fit=crop',
+    },
+    {
+        name: 'Railways (RRB)',
+        categoryLabel: 'Railway Exams',
+        subtitle: 'Real CBT exam practice for RRB NTPC, Group D, ALP & JE.',
+        count: '450+ Tests',
+        href: '/exams/railways',
+        image: '/railway_aspirant.png',
     },
 ];
 
@@ -317,7 +317,7 @@ export default function Categories() {
                                     delay: prefersReducedMotion ? 0 : Math.min(idx, 2) * 0.07,
                                     ease: 'easeOut',
                                 }}
-                                className="category-card snap-start shrink-0 w-[88%] min-[400px]:w-[84%] sm:w-[calc((100%-20px)/2)] lg:w-[calc((100%-48px)/3)]"
+                                className="category-card snap-start shrink-0 w-[88%] min-[400px]:w-[84%] sm:w-[calc((100%-20px)/2)] lg:w-[calc((100%-48px)/3)] xl:w-[calc((100%-72px)/4)]"
                             >
                                 <Link
                                     href={cat.href}

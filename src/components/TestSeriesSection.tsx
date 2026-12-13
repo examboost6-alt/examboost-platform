@@ -55,28 +55,6 @@ const testSeries: TestSeriesCard[] = [
         icon: <Stethoscope className="w-3.5 h-3.5 text-[#164A83] dark:text-sky-300" />,
     },
     {
-        id: 'upsc-cse',
-        href: '/exams/upsc-civil-services',
-        category: 'CIVIL SERVICES',
-        title: 'UPSC Test Series',
-        subtitle: 'Prelims GS, CSAT & Mains structured evaluation',
-        testsLabel: '100+ Tests',
-        image:
-            'https://images.unsplash.com/photo-1587474260584-136574528ed5?q=80&w=900&auto=format&fit=crop',
-        icon: <Landmark className="w-3.5 h-3.5 text-[#164A83] dark:text-sky-300" />,
-    },
-    {
-        id: 'ssc-cgl',
-        href: '/exams/ssc-exams',
-        category: 'SSC EXAMS',
-        title: 'SSC CGL & CHSL',
-        subtitle: 'TCS-pattern Tier 1 & Tier 2 speed drills',
-        testsLabel: '250+ Tests',
-        image:
-            'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?q=80&w=900&auto=format&fit=crop',
-        icon: <BookOpenCheck className="w-3.5 h-3.5 text-[#164A83] dark:text-sky-300" />,
-    },
-    {
         id: 'us-cpa',
         href: '/exams/us-cpa',
         category: 'US CPA',
@@ -118,6 +96,28 @@ const testSeries: TestSeriesCard[] = [
         image:
             'https://images.unsplash.com/photo-1586486855514-8c633cc6fd38?q=80&w=900&auto=format&fit=crop',
         icon: <FileSpreadsheet className="w-3.5 h-3.5 text-[#164A83] dark:text-sky-300" />,
+    },
+    {
+        id: 'upsc-cse',
+        href: '/exams/upsc-civil-services',
+        category: 'CIVIL SERVICES',
+        title: 'UPSC Test Series',
+        subtitle: 'Prelims GS, CSAT & Mains structured evaluation',
+        testsLabel: '100+ Tests',
+        image:
+            'https://images.unsplash.com/photo-1587474260584-136574528ed5?q=80&w=900&auto=format&fit=crop',
+        icon: <Landmark className="w-3.5 h-3.5 text-[#164A83] dark:text-sky-300" />,
+    },
+    {
+        id: 'ssc-cgl',
+        href: '/exams/ssc-exams',
+        category: 'SSC EXAMS',
+        title: 'SSC CGL & CHSL',
+        subtitle: 'TCS-pattern Tier 1 & Tier 2 speed drills',
+        testsLabel: '250+ Tests',
+        image:
+            'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?q=80&w=900&auto=format&fit=crop',
+        icon: <BookOpenCheck className="w-3.5 h-3.5 text-[#164A83] dark:text-sky-300" />,
     },
 ];
 
@@ -391,7 +391,7 @@ export default function TestSeriesSection() {
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true, margin: '40px' }}
                                 transition={{ duration: 0.35, delay: Math.min(idx, 3) * 0.06 }}
-                                className="series-product-card snap-start shrink-0 w-[88%] min-[400px]:w-[84%] sm:w-[calc((100%-16px)/2)] lg:w-[calc((100%-48px)/3)]"
+                                className="series-product-card snap-start shrink-0 w-[88%] min-[400px]:w-[84%] sm:w-[calc((100%-16px)/2)] lg:w-[calc((100%-48px)/3)] xl:w-[calc((100%-72px)/4)]"
                             >
                                 <Link
                                     href={series.href}

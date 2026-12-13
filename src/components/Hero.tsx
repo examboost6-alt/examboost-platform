@@ -23,14 +23,14 @@ import {
 const examCategories = [
     { name: 'Engineering (JEE)', href: '/exams/engineering-entrance', icon: Atom },
     { name: 'Medical (NEET)', href: '/exams/medical-entrance', icon: Stethoscope },
-    { name: 'UPSC', href: '/exams/upsc-civil-services', icon: Landmark },
-    { name: 'SSC', href: '/exams/ssc-exams', icon: Building2 },
-    { name: 'Banking', href: '/exams/banking', icon: Briefcase },
-    { name: 'Railways', href: '/exams/railways', icon: Train },
     { name: 'US CPA', href: '/exams/us-cpa', icon: Calculator },
     { name: 'US CMA', href: '/exams?category=finance-accounting&exam=US%20CMA', icon: PieChart },
     { name: 'CIA', href: '/exams?category=finance-accounting&exam=CIA', icon: ShieldCheck },
     { name: 'EA (IRS SEE)', href: '/exams?category=finance-accounting&exam=EA%20(IRS%20SEE)', icon: FileSpreadsheet },
+    { name: 'UPSC', href: '/exams/upsc-civil-services', icon: Landmark },
+    { name: 'SSC', href: '/exams/ssc-exams', icon: Building2 },
+    { name: 'Banking', href: '/exams/banking', icon: Briefcase },
+    { name: 'Railways', href: '/exams/railways', icon: Train },
 ];
 
 export default function Hero() {
