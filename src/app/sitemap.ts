@@ -5,7 +5,6 @@ const BASE_URL = 'https://www.examboost.in';
 const routes = [
     '/',
     '/exams',
-    '/pricing',
     '/free-mock-tests',
     '/foundation',
     '/faq',
