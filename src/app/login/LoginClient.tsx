@@ -188,9 +188,9 @@ export default function LoginClient() {
         const existingName = String((profileData as any)?.full_name || meta.full_name || `${meta.first_name || ''} ${meta.last_name || ''}`.trim() || '').trim();
         const existingPhone = String((profileData as any)?.phone || meta.phone || '').trim();
         const existingState = String((profileData as any)?.state || '').trim();
-        const existingExam = String(selectedExam || (profileData as any)?.target_exam || meta.target_exam || '').trim();
+        const existingExam = String((profileData as any)?.target_exam || meta.target_exam || selectedExam || '').trim();
         const effectiveGoal: IntentGoal =
-            intentGoal || (meta.intent_goal as IntentGoal) || 'explore_series';
+            (meta.intent_goal as IntentGoal) || intentGoal || 'explore_series';
 
         const hasBasicDetails = Boolean(existingName && existingPhone && existingExam);
 
@@ -537,15 +537,6 @@ export default function LoginClient() {
                                 </button>
                             </div>
                         </div>
-
-                        <ExamIntentPicker
-                            selectedExam={selectedExam}
-                            onSelectExam={setSelectedExam}
-                            intentGoal={intentGoal}
-                            onSelectIntentGoal={setIntentGoal}
-                            allowAutoSaved={true}
-                            intentLabel="Your Intent After Login"
-                        />
 
                         <div className="flex items-center gap-2.5 py-0.5">
                             <input type="checkbox" id="rem" className="w-4 h-4 rounded border-slate-300 text-orange-600 focus:ring-orange-500 dark:bg-slate-900 dark:border-slate-700" />
