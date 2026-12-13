@@ -1,5 +1,3 @@
-import PDFDocument from 'pdfkit';
-import nodemailer from 'nodemailer';
 import {
   ENGINEERING_PLAN_BY_SERIES_ID,
   type EngineeringPlanSpec,
@@ -20,6 +18,78 @@ import {
   TERMS_SECTIONS,
   type LegalSection,
 } from './legalDocuments';
+
+async function loadPdfDocumentClass(): Promise<any> {
+  const mod: any = await import('pdfkit');
+  return mod?.default || mod;
+}
+
+async function loadNodemailer(): Promise<any> {
+  const mod: any = await import('nodemailer');
+  return mod?.default || mod;
+}
+
+function pdfEscapeText(input: string): string {
+  return String(input || '')
+    .replace(/[^\x20-\x7E]/g, ' ')
+    .replace(/\\/g, '\\\\')
+    .replace(/\(/g, '\\(')
+    .replace(/\)/g, '\\)');
+}
+
+function buildFallbackA4PdfBuffer(heading: string, lines: string[]): Buffer {
+  const safeLines = [heading, '', ...lines].slice(0, 48);
+  const ops: string[] = [
+    '0.078 0.169 0.314 rg',
+    '0 760 595 82 re f',
+    '1 0.439 0.078 rg',
+    '0 755 595 5 re f',
+    'BT',
+    '/F2 18 Tf',
+    '1 1 1 rg',
+    '42 798 Td',
+    `(EXAMBOOST OFFICIAL DOCUMENT) Tj`,
+    '/F1 10 Tf',
+    '0.729 0.902 0.992 rg',
+    '0 -18 Td',
+    `(${pdfEscapeText(heading)}) Tj`,
+    'ET',
+    'BT',
+    '/F1 10 Tf',
+    '0.118 0.161 0.231 rg',
+    '42 720 Td',
+    '14 TL',
+  ];
+
+  for (const line of safeLines) {
+    ops.push(`(${pdfEscapeText(line.slice(0, 92))}) Tj T*`);
+  }
+  ops.push('ET');
+
+  const stream = ops.join('\n');
+  const objects = [
+    '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+    '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+    '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>\nendobj\n',
+    `4 0 obj\n<< /Length ${Buffer.byteLength(stream, 'utf8')} >>\nstream\n${stream}\nendstream\nendobj\n`,
+    '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n',
+    '6 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n',
+  ];
+
+  let body = '%PDF-1.4\n';
+  const offsets: number[] = [0];
+  for (const obj of objects) {
+    offsets.push(Buffer.byteLength(body, 'utf8'));
+    body += obj;
+  }
+  const xrefPos = Buffer.byteLength(body, 'utf8');
+  body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (let i = 1; i <= objects.length; i++) {
+    body += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+  }
+  body += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF\n`;
+  return Buffer.from(body, 'utf8');
+}
 
 export interface ReceiptPlanBreakdownRow {
   label: string;
@@ -204,17 +274,19 @@ export function buildPurchaseReceiptPayload(args: {
 export async function generateReceiptPdfBuffer(
   payload: PurchaseReceiptPayload
 ): Promise<Buffer> {
-  return new Promise((resolve, reject) => {
-    try {
-      const doc = new PDFDocument({
-        size: 'A4',
-        margin: 42,
-        info: {
-          Title: `ExamBoost Receipt - ${payload.receiptNumber}`,
-          Author: 'ExamBoost Online Exams',
-          Subject: `Payment Receipt for ${payload.planTitle}`,
-        },
-      });
+  try {
+    const PDFDocument = await loadPdfDocumentClass();
+    return await new Promise<Buffer>((resolve, reject) => {
+      try {
+        const doc = new PDFDocument({
+          size: 'A4',
+          margin: 42,
+          info: {
+            Title: `ExamBoost Receipt - ${payload.receiptNumber}`,
+            Author: 'ExamBoost Online Exams',
+            Subject: `Payment Receipt for ${payload.planTitle}`,
+          },
+        });
 
       const chunks: Buffer[] = [];
       doc.on('data', (chunk: Buffer) => chunks.push(chunk));
@@ -525,11 +597,27 @@ export async function generateReceiptPdfBuffer(
           { width: contentWidth, align: 'center', lineGap: 2 }
         );
 
-      doc.end();
-    } catch (err) {
-      reject(err);
-    }
-  });
+        doc.end();
+      } catch (err) {
+        reject(err);
+      }
+    });
+  } catch (pdfErr) {
+    console.error('PDFKit receipt fallback triggered:', pdfErr);
+    return buildFallbackA4PdfBuffer(`Receipt ${payload.receiptNumber} - ${payload.planTitle}`, [
+      `Receipt Number: ${payload.receiptNumber}`,
+      `Date: ${payload.purchasedAtFormatted}`,
+      `Student: ${payload.studentName} (${payload.studentEmail})`,
+      `Plan: ${payload.planTitle} (${payload.examLabel} - ${payload.planTier})`,
+      `Validity: ${payload.validityLabel}`,
+      `Amount Paid: ${formatInrPlain(payload.amountPaid)}`,
+      `Order ID: ${payload.orderId}`,
+      `Payment ID: ${payload.paymentId}`,
+      `Method: ${payload.paymentMethodLabel}`,
+      '',
+      ...payload.breakdown.map((b) => `- ${b.label}: ${b.count}`),
+    ]);
+  }
 }
 
 export async function generateLegalPolicyPdfBuffer(
@@ -541,17 +629,19 @@ export async function generateLegalPolicyPdfBuffer(
     : 'EXAMBOOST PRIVACY POLICY & PERSONAL DATA PROTECTION NOTICE';
   const sections: LegalSection[] = isTerms ? TERMS_SECTIONS : PRIVACY_SECTIONS;
 
-  return new Promise<Buffer>((resolve, reject) => {
-    try {
-      const doc = new PDFDocument({
-        size: 'A4',
-        margins: { top: 44, bottom: 48, left: 42, right: 42 },
-        info: {
-          Title: docTitle,
-          Author: 'ExamBoost',
-          Subject: isTerms ? 'Terms & Conditions' : 'Privacy Policy',
-        },
-      });
+  try {
+    const PDFDocument = await loadPdfDocumentClass();
+    return await new Promise<Buffer>((resolve, reject) => {
+      try {
+        const doc = new PDFDocument({
+          size: 'A4',
+          margins: { top: 44, bottom: 48, left: 42, right: 42 },
+          info: {
+            Title: docTitle,
+            Author: 'ExamBoost',
+            Subject: isTerms ? 'Terms & Conditions' : 'Privacy Policy',
+          },
+        });
 
       const chunks: Buffer[] = [];
       doc.on('data', (chunk: Buffer) => chunks.push(chunk));
@@ -705,6 +795,16 @@ export async function generateLegalPolicyPdfBuffer(
       reject(err);
     }
   });
+  } catch (pdfErr) {
+    console.error('PDFKit legal fallback triggered:', pdfErr);
+    return buildFallbackA4PdfBuffer(docTitle, [
+      `Operated By: ${LEGAL_ENTITY_INFO.operatedBy}`,
+      `Website: ${LEGAL_ENTITY_INFO.websiteUrl} | Support: ${LEGAL_ENTITY_INFO.supportEmail}`,
+      `Effective Date: ${LEGAL_ENTITY_INFO.effectiveDate}`,
+      '',
+      ...sections.slice(0, 12).map((s) => `${s.number}. ${s.title}`),
+    ]);
+  }
 }
 
 function buildReceiptEmailHtml(payload: PurchaseReceiptPayload): string {
@@ -942,6 +1042,7 @@ export async function sendPurchaseReceiptEmail(
   // Option 2: Standard SMTP via Nodemailer
   if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
     try {
+      const nodemailer = await loadNodemailer();
       const port = Number(process.env.SMTP_PORT || 587);
       const transporter = nodemailer.createTransport({
         host: process.env.SMTP_HOST,
@@ -996,6 +1097,7 @@ export async function sendPurchaseReceiptEmail(
   // Option 3: Gmail SMTP with App Password
   if (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) {
     try {
+      const nodemailer = await loadNodemailer();
       const transporter = nodemailer.createTransport({
         service: 'gmail',
         auth: {

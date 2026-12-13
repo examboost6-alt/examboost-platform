@@ -32,6 +32,9 @@ import {
   Zap,
 } from "lucide-react";
 import { adminFetch } from "@/lib/adminFetch";
+import { ORDERED_JEE_MAIN_PLANS, ORDERED_JEE_ADVANCED_PLANS } from "@/lib/engineeringPlans";
+import { ORDERED_MEDICAL_PLANS } from "@/lib/medicalPlans";
+import { ORDERED_CPA_PLANS } from "@/lib/cpaPlans";
 
 interface BreakdownItem {
   key: string;
@@ -135,6 +138,113 @@ const LIVE_TRACK_META: {
   },
 ];
 
+const INITIAL_CORE_SERIES: LiveCoreSeries[] = [
+  ...ORDERED_JEE_MAIN_PLANS.map((spec) => ({
+    id: spec.dbSeriesId,
+    slug: spec.seriesId,
+    title: spec.title,
+    category: "Engineering",
+    exam: spec.examLabel,
+    planTier: spec.name,
+    planKey: spec.key,
+    badgeText: spec.badgeText,
+    price_inr: spec.priceInr,
+    originalPrice: spec.originalPriceInr,
+    total_tests: spec.totalPapers,
+    unitLabel: spec.unitLabel,
+    validity: spec.validityLabel,
+    tagline: spec.tagline,
+    sessionNote: spec.sessionNote || null,
+    breakdown: spec.breakdown,
+    features: spec.features,
+    highlights: spec.differencesHighlight,
+    hasAiBuilder: spec.hasAiBuilder,
+    aiCredits: spec.aiCredits || 0,
+    examRoute: "/exams/engineering-entrance",
+    seriesRoute: `/series/${spec.seriesId}`,
+    freeMockRoute: `/test/${spec.freeMockTestId}/instructions`,
+    sortTierOrder: spec.key === "basic" ? 1 : spec.key === "premium" ? 2 : 3,
+  })),
+  ...ORDERED_JEE_ADVANCED_PLANS.map((spec) => ({
+    id: spec.dbSeriesId,
+    slug: spec.seriesId,
+    title: spec.title,
+    category: "Engineering",
+    exam: spec.examLabel,
+    planTier: spec.name,
+    planKey: spec.key,
+    badgeText: spec.badgeText,
+    price_inr: spec.priceInr,
+    originalPrice: spec.originalPriceInr,
+    total_tests: spec.totalPapers,
+    unitLabel: spec.unitLabel,
+    validity: spec.validityLabel,
+    tagline: spec.tagline,
+    sessionNote: spec.sessionNote || null,
+    breakdown: spec.breakdown,
+    features: spec.features,
+    highlights: spec.differencesHighlight,
+    hasAiBuilder: spec.hasAiBuilder,
+    aiCredits: spec.aiCredits || 0,
+    examRoute: "/exams/engineering-entrance",
+    seriesRoute: `/series/${spec.seriesId}`,
+    freeMockRoute: `/test/${spec.freeMockTestId}/instructions`,
+    sortTierOrder: spec.key === "basic" ? 1 : spec.key === "premium" ? 2 : 3,
+  })),
+  ...ORDERED_MEDICAL_PLANS.map((spec) => ({
+    id: spec.dbSeriesId,
+    slug: spec.seriesId,
+    title: spec.title,
+    category: "Medical",
+    exam: spec.examLabel,
+    planTier: spec.name,
+    planKey: spec.key,
+    badgeText: spec.badgeText,
+    price_inr: spec.priceInr,
+    originalPrice: spec.originalPriceInr,
+    total_tests: spec.totalPapers,
+    unitLabel: spec.unitLabel,
+    validity: spec.validityLabel,
+    tagline: spec.tagline,
+    sessionNote: spec.sessionNote || null,
+    breakdown: spec.breakdown,
+    features: spec.features,
+    highlights: spec.differencesHighlight,
+    hasAiBuilder: spec.hasAiBuilder,
+    aiCredits: spec.aiCredits || 0,
+    examRoute: "/exams/medical-entrance",
+    seriesRoute: `/series/${spec.seriesId}`,
+    freeMockRoute: `/test/${spec.freeMockTestId}/instructions`,
+    sortTierOrder: spec.key === "basic" ? 1 : spec.key === "premium" ? 2 : 3,
+  })),
+  ...ORDERED_CPA_PLANS.map((spec) => ({
+    id: spec.dbSeriesId,
+    slug: spec.seriesId,
+    title: spec.title,
+    category: "Finance & Accounting",
+    exam: spec.examLabel,
+    planTier: spec.name,
+    planKey: spec.key,
+    badgeText: spec.badgeText,
+    price_inr: spec.priceInr,
+    originalPrice: spec.originalPriceInr,
+    total_tests: spec.totalPapers,
+    unitLabel: spec.unitLabel,
+    validity: spec.validityLabel,
+    tagline: spec.tagline,
+    sessionNote: spec.sessionNote || null,
+    breakdown: spec.breakdown,
+    features: spec.features,
+    highlights: spec.differencesHighlight,
+    hasAiBuilder: spec.hasAiBuilder,
+    aiCredits: spec.aiCredits || 0,
+    examRoute: "/exams/us-cpa",
+    seriesRoute: `/series/${spec.seriesId}`,
+    freeMockRoute: `/test/${spec.freeMockTestId}/instructions`,
+    sortTierOrder: spec.key === "basic" ? 1 : spec.key === "premium" ? 2 : 3,
+  })),
+];
+
 export default function AdminAccessStudio() {
   // Recipient account state
   const [targetEmail, setTargetEmail] = useState("");
@@ -152,7 +262,7 @@ export default function AdminAccessStudio() {
   // API & feedback state
   const [loadingData, setLoadingData] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [liveSeries, setLiveSeries] = useState<LiveCoreSeries[]>([]);
+  const [liveSeries, setLiveSeries] = useState<LiveCoreSeries[]>(INITIAL_CORE_SERIES);
   const [grants, setGrants] = useState<GrantRecord[]>([]);
   const [students, setStudents] = useState<StudentRecord[]>([]);
 
@@ -194,7 +304,9 @@ export default function AdminAccessStudio() {
     setLoadError(null);
     try {
       const json = await adminFetch(`/api/admin/access-data?scope=core&t=${Date.now()}`);
-      setLiveSeries(json.liveSeries || []);
+      if (Array.isArray(json.liveSeries) && json.liveSeries.length > 0) {
+        setLiveSeries(json.liveSeries);
+      }
       setGrants(json.grants || []);
       setStudents(json.students || []);
     } catch (err: any) {
@@ -844,12 +956,7 @@ export default function AdminAccessStudio() {
               </span>
             </div>
 
-            {loadingData ? (
-              <div className="py-16 flex flex-col items-center justify-center gap-2 text-slate-400">
-                <Loader2 className="w-7 h-7 animate-spin text-primary" />
-                <span className="text-xs font-semibold">Syncing live test series catalog...</span>
-              </div>
-            ) : activeTrackPlans.length === 0 ? (
+            {activeTrackPlans.length === 0 ? (
               <div className="py-12 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 text-center text-sm text-slate-400 font-semibold">
                 No active plans found for {activeExam}. Check database connection and click Retry Sync.
               </div>

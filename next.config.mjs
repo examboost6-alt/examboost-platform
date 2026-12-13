@@ -27,6 +27,15 @@ const nextConfig = {
     experimental: {
         optimizePackageImports: ['lucide-react', 'react-icons', 'framer-motion'],
         serverComponentsExternalPackages: ['pdfkit', 'nodemailer'],
+        outputFileTracingIncludes: {
+            '/api/**': [
+                './node_modules/pdfkit/**/*',
+                './node_modules/fontkit/**/*',
+                './node_modules/linebreak/**/*',
+                './node_modules/png-js/**/*',
+                './node_modules/nodemailer/**/*',
+            ],
+        },
     },
 };
 
