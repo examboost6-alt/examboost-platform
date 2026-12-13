@@ -19,9 +19,20 @@ export default function AuthCallbackClient() {
 
             try {
                 const url = new URL(window.location.href);
+                const tokenHash = url.searchParams.get('token_hash');
+                const tokenType = url.searchParams.get('type') || 'signup';
                 const code = url.searchParams.get('code');
 
-                if (code) {
+                if (tokenHash) {
+                    const { error } = await supabase.auth.verifyOtp({
+                        token_hash: tokenHash,
+                        type: tokenType as any,
+                    });
+                    if (error) {
+                        setMessage(error.message || 'Verification link expired or invalid. Please request a new link.');
+                        return;
+                    }
+                } else if (code) {
                     const { error } = await supabase.auth.exchangeCodeForSession(code);
                     if (error) {
                         setMessage(error.message);

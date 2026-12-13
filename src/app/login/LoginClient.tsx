@@ -140,20 +140,23 @@ export default function LoginClient() {
             const friendly = getFriendlyAuthError(signInError.message);
             setError(friendly);
 
-            // If email not confirmed, AUTOMATICALLY trigger background verification link resend!
+            // If email not confirmed, AUTOMATICALLY trigger reliable custom verification link resend!
             if (signInError.message?.toLowerCase().includes('not confirmed') || signInError.message?.toLowerCase().includes('email_not_confirmed')) {
-                const emailRedirectTo = redirectParam
-                    ? `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(redirectParam)}`
-                    : `${window.location.origin}/auth/callback`;
-                supabase.auth.resend({
-                    type: 'signup',
-                    email: email.trim(),
-                    options: { emailRedirectTo },
-                }).then(({ error: resendErr }: { error: any }) => {
-                    if (!resendErr) {
-                        setResendMessage(`We automatically dispatched a new verification link to ${email.trim()}. Please check your Gmail / Inbox.`);
-                    }
-                });
+                fetch('/api/auth/resend-confirmation', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: email.trim(),
+                        redirectDest: redirectParam || '/exams',
+                    }),
+                })
+                    .then((r) => r.json())
+                    .then((j) => {
+                        if (j?.success) {
+                            setResendMessage(`We automatically dispatched a new verification link to ${email.trim()}. Please check your Gmail / Inbox.`);
+                        }
+                    })
+                    .catch(() => {});
             }
             return;
         }
@@ -293,35 +296,35 @@ export default function LoginClient() {
             return;
         }
 
-        const supabase = getSupabaseClient();
-        if (!supabase) {
-            setError('Auth service is temporarily unavailable. Please refresh the page and try again.');
-            return;
-        }
-
         if (!email.trim()) {
             setError('Please enter your registered email address first.');
             return;
         }
 
         setResending(true);
-        const emailRedirectTo = `${window.location.origin}/auth/callback`;
-        const { error: resendError } = await supabase.auth.resend({
-            type: 'signup',
-            email: email.trim(),
-            options: {
-                emailRedirectTo,
-            },
-        });
-        setResending(false);
+        try {
+            const resp = await fetch('/api/auth/resend-confirmation', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: email.trim(),
+                    redirectDest: redirectParam || '/exams',
+                }),
+            });
+            const json = await resp.json().catch(() => ({}));
+            setResending(false);
 
-        if (resendError) {
-            setError(getFriendlyAuthError(resendError.message));
-            return;
+            if (!resp.ok || !json?.success) {
+                setError(getFriendlyAuthError(json?.error) || 'Could not resend verification email.');
+                return;
+            }
+
+            setResendCooldownUntil(Date.now() + 60_000);
+            setResendMessage(`Verification email sent to ${email.trim()}. Please check your Gmail inbox and spam folder.`);
+        } catch {
+            setResending(false);
+            setError('Network error while resending confirmation email.');
         }
-
-        setResendCooldownUntil(Date.now() + 60_000);
-        setResendMessage(`Verification email sent to ${email.trim()}. Please check your Gmail inbox and spam folder.`);
     };
 
     return (

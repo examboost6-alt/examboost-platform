@@ -111,12 +111,6 @@ export default function SignupClient() {
             return;
         }
 
-        const supabase = getSupabaseClient();
-        if (!supabase) {
-            setError('Auth service is temporarily unavailable. Please refresh the page and try again.');
-            return;
-        }
-
         setLoading(true);
 
         const computedDest = resolveIntentRedirect({
@@ -124,35 +118,36 @@ export default function SignupClient() {
             intentGoal,
             explicitRedirect: redirectParam,
         });
-        const emailRedirectTo = `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(computedDest)}`;
 
-        const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
-
-        const { error: signUpError } = await supabase.auth.signUp({
-            email: email.trim(),
-            password,
-            options: {
-                emailRedirectTo,
-                data: {
-                    first_name: firstName.trim(),
-                    last_name: lastName.trim(),
-                    full_name: fullName,
+        try {
+            const resp = await fetch('/api/auth/signup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    firstName: firstName.trim(),
+                    lastName: lastName.trim(),
+                    email: email.trim(),
                     phone: cleanPhone,
                     state: stateRegion,
-                    target_exam: targetExam,
-                    intent_goal: intentGoal,
-                },
-            },
-        });
+                    targetExam,
+                    intentGoal,
+                    password,
+                    redirectDest: computedDest,
+                }),
+            });
+            const json = await resp.json().catch(() => ({}));
+            setLoading(false);
 
-        setLoading(false);
+            if (!resp.ok || !json?.success) {
+                setError(getFriendlyAuthError(json?.error) || 'Failed to create account. Please try again.');
+                return;
+            }
 
-        if (signUpError) {
-            setError(getFriendlyAuthError(signUpError.message));
-            return;
+            setSuccess(true);
+        } catch {
+            setLoading(false);
+            setError('Network error while creating your account. Please try again.');
         }
-
-        setSuccess(true);
     };
 
     const onResendEmail = async () => {
@@ -166,32 +161,35 @@ export default function SignupClient() {
             return;
         }
 
-        const supabase = getSupabaseClient();
-        if (!supabase) {
-            setError('Auth service is temporarily unavailable. Please refresh the page.');
-            return;
-        }
-
         setResending(true);
-        const emailRedirectTo = redirectParam
-            ? `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(redirectParam)}`
-            : `${window.location.origin}/auth/callback`;
-        const { error: resendErr } = await supabase.auth.resend({
-            type: 'signup',
-            email: email.trim(),
-            options: {
-                emailRedirectTo,
-            },
-        });
-        setResending(false);
+        try {
+            const computedDest = resolveIntentRedirect({
+                targetExam,
+                intentGoal,
+                explicitRedirect: redirectParam,
+            });
+            const resp = await fetch('/api/auth/resend-confirmation', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: email.trim(),
+                    redirectDest: computedDest,
+                }),
+            });
+            const json = await resp.json().catch(() => ({}));
+            setResending(false);
 
-        if (resendErr) {
-            setError(getFriendlyAuthError(resendErr.message));
-            return;
+            if (!resp.ok || !json?.success) {
+                setError(getFriendlyAuthError(json?.error) || 'Could not resend verification link.');
+                return;
+            }
+
+            setResendCooldownUntil(Date.now() + 60_000);
+            setResendMessage(`✓ Fresh verification email sent to ${email.trim()}. Please check your Gmail / Inbox now!`);
+        } catch {
+            setResending(false);
+            setError('Network error while resending verification email.');
         }
-
-        setResendCooldownUntil(Date.now() + 60_000);
-        setResendMessage(`✓ Fresh verification email sent to ${email.trim()}. Please check your Gmail / Inbox now!`);
     };
 
     return (
