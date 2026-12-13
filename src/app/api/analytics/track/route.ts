@@ -82,11 +82,21 @@ function isPrivateOrLocalIp(ip: string | null): boolean {
   );
 }
 
+const regionDisplayNames = new Intl.DisplayNames(['en'], { type: 'region' });
+
 function normalizeCountry(raw: string): string {
   const clean = raw.trim();
   if (!clean || clean === 'Unknown') return 'Unknown';
   const upper = clean.toUpperCase();
-  return COUNTRY_NAMES[upper] || clean;
+  if (COUNTRY_NAMES[upper]) return COUNTRY_NAMES[upper];
+  if (/^[A-Z]{2}$/.test(upper)) {
+    try {
+      return regionDisplayNames.of(upper) || clean;
+    } catch {
+      return clean;
+    }
+  }
+  return clean;
 }
 
 function normalizeState(rawRegion: string, countryName: string): string {

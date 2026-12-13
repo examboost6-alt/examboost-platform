@@ -55,6 +55,7 @@ type AnonymousVisitor = {
   browser: string;
   device_type: string;
   device_model: string;
+  isBot?: boolean;
   views: number;
   uniquePages: number;
   visitCount: number;
@@ -88,6 +89,7 @@ export default function AdminStudentsPage() {
   const [anonymousVisitors, setAnonymousVisitors] = useState<AnonymousVisitor[]>([]);
   const [totalPageViews, setTotalPageViews] = useState(0);
   const [query, setQuery] = useState("");
+  const [hideBots, setHideBots] = useState(true);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedAnonymousFp, setSelectedAnonymousFp] = useState<string | null>(null);
@@ -165,8 +167,9 @@ export default function AdminStudentsPage() {
 
   const filteredAnonymous = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return anonymousVisitors;
     return anonymousVisitors.filter((v) => {
+      if (hideBots && v.isBot) return false;
+      if (!q) return true;
       const location = `${v.city} ${v.state} ${v.country}`.toLowerCase();
       const platform = `${v.os} ${v.browser} ${v.device_type} ${v.device_model}`.toLowerCase();
       const pathsText = v.paths.map((p) => p.path).join(" ").toLowerCase();
@@ -177,7 +180,7 @@ export default function AdminStudentsPage() {
         pathsText.includes(q)
       );
     });
-  }, [anonymousVisitors, query]);
+  }, [anonymousVisitors, query, hideBots]);
 
   const onlineVisitorsCount = useMemo(() => {
     const fiveMinAgo = Date.now() - 5 * 60 * 1000;
@@ -366,28 +369,42 @@ export default function AdminStudentsPage() {
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex items-center p-1.5 bg-slate-100 dark:bg-slate-800/50 rounded-2xl w-fit border border-slate-200 dark:border-slate-700">
-        <button
-          onClick={() => setActiveTab("registered")}
-          className={`flex items-center gap-2 py-2.5 px-5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
-            activeTab === "registered"
-              ? "bg-white dark:bg-[#0f172a] text-primary shadow-sm"
-              : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
-          }`}
-        >
-          <Users className="w-4 h-4" /> Registered Students ({filteredRows.length})
-        </button>
-        <button
-          onClick={() => setActiveTab("anonymous")}
-          className={`flex items-center gap-2 py-2.5 px-5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
-            activeTab === "anonymous"
-              ? "bg-white dark:bg-[#0f172a] text-emerald-600 dark:text-emerald-400 shadow-sm"
-              : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
-          }`}
-        >
-          <Globe className="w-4 h-4" /> Anonymous Visitors ({filteredAnonymous.length})
-        </button>
+      {/* Tabs + Bot Filter */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center p-1.5 bg-slate-100 dark:bg-slate-800/50 rounded-2xl w-fit border border-slate-200 dark:border-slate-700">
+          <button
+            onClick={() => setActiveTab("registered")}
+            className={`flex items-center gap-2 py-2.5 px-5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+              activeTab === "registered"
+                ? "bg-white dark:bg-[#0f172a] text-primary shadow-sm"
+                : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+            }`}
+          >
+            <Users className="w-4 h-4" /> Registered Students ({filteredRows.length})
+          </button>
+          <button
+            onClick={() => setActiveTab("anonymous")}
+            className={`flex items-center gap-2 py-2.5 px-5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+              activeTab === "anonymous"
+                ? "bg-white dark:bg-[#0f172a] text-emerald-600 dark:text-emerald-400 shadow-sm"
+                : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+            }`}
+          >
+            <Globe className="w-4 h-4" /> Anonymous Visitors ({filteredAnonymous.length})
+          </button>
+        </div>
+
+        {activeTab === "anonymous" && (
+          <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={hideBots}
+              onChange={(e) => setHideBots(e.target.checked)}
+              className="rounded accent-emerald-600"
+            />
+            Hide Headless Bots / Crawlers
+          </label>
+        )}
       </div>
 
       {/* Main Table Card */}

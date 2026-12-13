@@ -63,10 +63,34 @@ const COUNTRY_CODE_MAP: Record<string, string> = {
   SG: 'Singapore',
 };
 
+const regionDisplayNames = new Intl.DisplayNames(['en'], { type: 'region' });
+
+const US_STATE_CODES: Record<string, string> = {
+  CA: 'California',
+  NY: 'New York',
+  TX: 'Texas',
+  FL: 'Florida',
+  WA: 'Washington',
+  IL: 'Illinois',
+  VA: 'Virginia',
+  NJ: 'New Jersey',
+  MA: 'Massachusetts',
+  OR: 'Oregon',
+};
+
 function cleanCountry(raw: string | null | undefined): string {
   const s = String(raw || '').trim();
   if (!s || s === 'Unknown' || s === 'Asia') return 'Unknown';
-  return COUNTRY_CODE_MAP[s.toUpperCase()] || s;
+  const upper = s.toUpperCase();
+  if (COUNTRY_CODE_MAP[upper]) return COUNTRY_CODE_MAP[upper];
+  if (/^[A-Z]{2}$/.test(upper)) {
+    try {
+      return regionDisplayNames.of(upper) || s;
+    } catch {
+      return s;
+    }
+  }
+  return s;
 }
 
 function cleanState(raw: string | null | undefined, country: string): string {
@@ -75,6 +99,9 @@ function cleanState(raw: string | null | undefined, country: string): string {
   const upper = s.toUpperCase();
   if ((country === 'India' || country === 'Unknown') && STATE_CODE_MAP[upper]) {
     return STATE_CODE_MAP[upper];
+  }
+  if ((country === 'United States' || country === 'US') && US_STATE_CODES[upper]) {
+    return US_STATE_CODES[upper];
   }
   return s;
 }
@@ -108,7 +135,9 @@ export async function GET() {
   try {
     const [
       { data: profiles, error: pError },
-      { data: pageViews, error: vError },
+      viewsBatch1,
+      viewsBatch2,
+      viewsBatch3,
       { data: purchaseRows },
       { data: seriesRows },
     ] = await Promise.all([
@@ -121,7 +150,17 @@ export async function GET() {
         .from('page_views')
         .select('id, path, created_at, city, country, region, os, browser, device_type, user_id')
         .order('created_at', { ascending: false })
-        .limit(20000),
+        .range(0, 999),
+      supabaseAdmin
+        .from('page_views')
+        .select('id, path, created_at, city, country, region, os, browser, device_type, user_id')
+        .order('created_at', { ascending: false })
+        .range(1000, 1999),
+      supabaseAdmin
+        .from('page_views')
+        .select('id, path, created_at, city, country, region, os, browser, device_type, user_id')
+        .order('created_at', { ascending: false })
+        .range(2000, 2999),
       supabaseAdmin
         .from('purchases')
         .select('user_id, series_id, amount, status')
@@ -130,9 +169,13 @@ export async function GET() {
     ]);
 
     if (pError) throw pError;
-    if (vError) throw vError;
+    if (viewsBatch1.error) throw viewsBatch1.error;
 
-    const allViews = pageViews || [];
+    const allViews = [
+      ...(viewsBatch1.data || []),
+      ...(viewsBatch2.data || []),
+      ...(viewsBatch3.data || []),
+    ];
 
     // Pass 1: Build bridge map visitorId -> deviceHash so the same physical device stays unified
     const visitorToDeviceHash = new Map<string, string>();
@@ -168,13 +211,16 @@ export async function GET() {
       const osFamily = os.split(' ')[0] || 'Other';
       const browserFamily = browser.split(' ')[0] || 'Other';
 
+      const isBot = /headless|bot|crawler|spider|lighthouse/i.test(`${browser} ${os}`);
       const bridgedHash = deviceHash || (visitorId ? visitorToDeviceHash.get(visitorId) : null);
 
-      const canonicalKey = bridgedHash
-        ? `Device-${bridgedHash.substring(0, 10).toUpperCase()}`
-        : visitorId
-          ? `Guest-${visitorId.substring(0, 10)}`
-          : `Device-${city}-${state}-${osFamily}-${browserFamily}-${deviceType}`.replace(/\s+/g, '_');
+      const canonicalKey = isBot
+        ? `Bot-${city}-${state}-${browserFamily}`.replace(/\s+/g, '_')
+        : bridgedHash
+          ? `Device-${bridgedHash.substring(0, 10).toUpperCase()}`
+          : visitorId
+            ? `Guest-${visitorId.substring(0, 10)}`
+            : `Device-${city}-${state}-${osFamily}-${browserFamily}-${deviceType}`.replace(/\s+/g, '_');
 
       if (!anonymousMap[canonicalKey]) {
         anonymousMap[canonicalKey] = {
@@ -185,7 +231,8 @@ export async function GET() {
           os,
           browser,
           device_type: deviceType,
-          device_model: deviceModel || (deviceType === 'Desktop' ? 'PC / Laptop' : deviceType),
+          device_model: isBot ? 'Automated Bot' : deviceModel || (deviceType === 'Desktop' ? 'PC / Laptop' : deviceType),
+          isBot,
           views: 0,
           firstSeen: pv.created_at,
           lastActive: pv.created_at,
