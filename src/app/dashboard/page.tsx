@@ -38,6 +38,7 @@ import {
   ArrowUpRight,
   Download,
   Smartphone,
+  Lock,
 } from "lucide-react";
 
 import HomeSectionBackdrop from "@/components/HomeSectionBackdrop";
@@ -524,6 +525,54 @@ export default function StudentDashboard() {
           <p className="text-xs text-slate-500">
             Loading your genuine account entitlements &amp; test history.
           </p>
+        </div>
+      </div>
+    );
+  }
+
+  const hasPurchasedAccess = isAdmin || Object.keys(liveExams).length > 0;
+  if (!hasPurchasedAccess) {
+    return (
+      <div className="min-h-screen w-full bg-[#EEF4FB] dark:bg-[#060D1A] flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-3xl p-8 text-center shadow-lg">
+          <div className="w-14 h-14 rounded-2xl bg-orange-50 dark:bg-orange-500/10 border border-orange-200 dark:border-orange-500/20 text-[#FF7014] flex items-center justify-center mx-auto mb-5">
+            <Lock className="w-7 h-7" />
+          </div>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-extrabold uppercase tracking-wider mb-3">
+            No Active Test Series
+          </span>
+          <h1 className="text-2xl font-black text-[#142B50] dark:text-white tracking-tight mb-2">
+            Dashboard Access Locked
+          </h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-6">
+            Hi <span className="font-bold text-[#142B50] dark:text-white">{student.name}</span>, your account is verified, but you haven&apos;t purchased a test series yet. Purchase any test series to unlock your dashboard, mock tests, and analytics.
+          </p>
+          <div className="space-y-3">
+            <button
+              type="button"
+              onClick={() => router.push("/exams")}
+              className="w-full py-3.5 px-5 rounded-xl bg-[#FF7014] hover:bg-[#EA580C] text-white font-bold text-sm transition-all shadow-md cursor-pointer"
+            >
+              Explore &amp; Purchase Test Series
+            </button>
+            <div className="flex items-center justify-center gap-4 pt-2 text-xs font-bold">
+              <button
+                type="button"
+                onClick={() => router.push("/")}
+                className="text-slate-600 dark:text-slate-400 hover:text-[#142B50] dark:hover:text-white cursor-pointer"
+              >
+                Back to Home
+              </button>
+              <span className="text-slate-300 dark:text-slate-700">•</span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+              >
+                Logout
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     );
