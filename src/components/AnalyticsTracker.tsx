@@ -136,8 +136,15 @@ export default function AnalyticsTracker() {
           const supabase = getSupabaseClient();
           if (supabase) {
             const { data } = await supabase.auth.getSession();
-            userId = data?.session?.user?.id || null;
-            accessToken = data?.session?.access_token || null;
+            if (data?.session?.access_token) {
+              const { data: userRes, error: uErr } = await supabase.auth.getUser();
+              if (!uErr && userRes?.user) {
+                userId = userRes.user.id;
+                accessToken = data.session.access_token;
+              } else {
+                await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+              }
+            }
           }
         } catch {
           // silently handle

@@ -134,14 +134,16 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Path is required' }, { status: 400 });
     }
 
-    // 1. Authenticated user check
+    // 1. Authenticated user check — NEVER trust raw client user_id blindly
     const authHeader = req.headers.get('authorization');
-    let userId = user_id || null;
+    let userId: string | null = null;
     if (authHeader?.startsWith('Bearer ')) {
       const token = authHeader.slice(7).trim();
       if (token) {
-        const { data: userRes } = await supabase.auth.getUser(token);
-        if (userRes?.user) userId = userRes.user.id;
+        const { data: userRes, error: uErr } = await supabase.auth.getUser(token);
+        if (!uErr && userRes?.user?.id) {
+          userId = userRes.user.id;
+        }
       }
     }
 
@@ -217,7 +219,7 @@ export async function POST(req: Request) {
     const safeModel = String(device_model || '').replace(/\|/g, ' ').trim();
     const storableRegion = `${region}|visitor_${resolvedVid}|dev_${deviceHash}${safeModel ? `|${safeModel}` : ''}`;
 
-    const { error } = await supabase.from('page_views').insert({
+    const insertPayload = {
       path,
       device_type: device_type || 'Desktop',
       browser: browser || 'Other',
@@ -226,7 +228,18 @@ export async function POST(req: Request) {
       region: storableRegion,
       country,
       user_id: userId,
-    });
+    };
+
+    let { error } = await supabase.from('page_views').insert(insertPayload);
+
+    // Extra safety: if user_id FK constraint (23503) ever fails due to concurrent account deletion, record as anonymous visit
+    if (error && error.code === '23503' && userId !== null) {
+      const retry = await supabase.from('page_views').insert({
+        ...insertPayload,
+        user_id: null,
+      });
+      error = retry.error;
+    }
 
     if (error) {
       console.error('Supabase track error:', error);

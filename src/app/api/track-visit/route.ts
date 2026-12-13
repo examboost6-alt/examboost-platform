@@ -49,10 +49,17 @@ export async function POST(req: Request) {
     // unless you want absolute raw pageviews). Let's just track everything for a high-intensity dashboard, 
     // or limit 1 per day.
     
+    // Verify optional userId exists before inserting FK user_id
+    let verifiedUserId: string | null = null;
+    if (userId) {
+      const { data: uRes } = await supabaseAdmin.auth.admin.getUserById(String(userId));
+      if (uRes?.user?.id) verifiedUserId = uRes.user.id;
+    }
+
     // For pure page view logs, we fire and forget:
     const { error } = await supabaseAdmin.from('site_traffic').insert({
         device_id: deviceId || 'unknown',
-        user_id: userId || null, // authenticated or null
+        user_id: verifiedUserId, // verified or null
         ip_address: ip,
         city: city,
         region: region,

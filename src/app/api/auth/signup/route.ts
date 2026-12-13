@@ -160,7 +160,10 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           success: false,
-          error: `Could not send verification email (${mailRes.reason || mailRes.provider}). Please try again or contact support.`,
+          error:
+            mailRes.reason === 'EMAIL_PROVIDER_NOT_CONFIGURED'
+              ? 'Email server is not configured on Vercel yet (add GMAIL_USER & GMAIL_APP_PASSWORD in Vercel Environment Variables and redeploy).'
+              : `Could not send verification email (${mailRes.reason || mailRes.provider}). Please try again or contact support.`,
         },
         { status: 500 }
       );
