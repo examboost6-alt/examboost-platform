@@ -380,36 +380,16 @@ export default function TestSeriesTab({
                 )}
               </div>
 
-              {isCpa ? (
-                <div className="h-2.5 rounded-full overflow-hidden flex bg-slate-800 p-0.5 gap-0.5">
-                  <div
-                    className="h-full bg-sky-400 rounded-l-full"
-                    style={{ width: "50%" }}
-                    title="50% MCQ (T1–T2)"
-                  />
-                  <div
-                    className="h-full bg-orange-500 rounded-r-full"
-                    style={{ width: "50%" }}
-                    title="50% TBS Exhibits (T3–T5)"
-                  />
-                </div>
-              ) : (
-                <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-blue-500 rounded-full transition-all duration-500"
-                    style={{ width: `${overallPct}%` }}
-                  />
-                </div>
-              )}
+              <div className="h-2 bg-white/10 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full transition-all duration-500"
+                  style={{ width: `${overallPct}%` }}
+                />
+              </div>
 
               {isCpa && (
-                <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-xs bg-sky-400" /> 50% MCQ (T1–T2)
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-xs bg-orange-500" /> 50% TBS Exhibits (T3–T5)
-                  </span>
+                <div className="flex items-center justify-between text-[11px] text-slate-400 pt-0.5">
+                  <span>Exam Split: 50% MCQ (T1–T2) &bull; 50% TBS Exhibits (T3–T5)</span>
                 </div>
               )}
             </div>
