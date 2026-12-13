@@ -6,13 +6,12 @@ import { Target, ShieldCheck, ArrowRight, BookOpen, ChevronLeft, Eye, EyeOff, Al
 import { useRouter } from 'next/navigation';
 import { getSupabaseClient } from '@/lib/supabaseClient';
 import {
-    EXAM_INTENT_OPTIONS,
-    INTENT_GOAL_OPTIONS,
     STATE_OR_REGION_OPTIONS,
     findExamIntentOption,
     resolveIntentRedirect,
     type IntentGoal,
 } from '@/lib/examIntent';
+import ExamIntentPicker from '@/components/ExamIntentPicker';
 import { motion, AnimatePresence } from 'framer-motion';
 
 function getFriendlyAuthError(rawError: string | null | undefined): string | null {
@@ -42,7 +41,8 @@ function getFriendlyAuthError(rawError: string | null | undefined): string | nul
 
 function getSafeRedirectPath(): string | null {
     if (typeof window === 'undefined') return null;
-    const raw = new URLSearchParams(window.location.search).get('redirect');
+    const sp = new URLSearchParams(window.location.search);
+    const raw = sp.get('redirect') || sp.get('next');
     if (!raw) return null;
     if (!raw.startsWith('/') || raw.startsWith('//')) return null;
     return raw;
@@ -538,51 +538,14 @@ export default function LoginClient() {
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                            <div className="space-y-1.5">
-                                <label className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300">
-                                    Target Exam / Track
-                                </label>
-                                <select
-                                    value={selectedExam}
-                                    onChange={(e) => setSelectedExam(e.target.value)}
-                                    className="w-full px-3.5 py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 focus:border-[#F97316] focus:ring-4 focus:ring-[#F97316]/20 rounded-xl outline-none transition-all text-xs sm:text-sm text-slate-900 dark:text-white font-semibold shadow-sm"
-                                >
-                                    <option value="">Use my saved exam / Choose...</option>
-                                    <optgroup label="Global Finance &amp; Accounting">
-                                        {EXAM_INTENT_OPTIONS.filter((o) => o.category === 'Global Finance & Accounting').map((opt) => (
-                                            <option key={opt.id} value={opt.shortLabel}>
-                                                {opt.label}
-                                            </option>
-                                        ))}
-                                    </optgroup>
-                                    <optgroup label="Indian Competitive &amp; Entrance">
-                                        {EXAM_INTENT_OPTIONS.filter((o) => o.category === 'Indian Competitive & Entrance').map((opt) => (
-                                            <option key={opt.id} value={opt.shortLabel}>
-                                                {opt.label}
-                                            </option>
-                                        ))}
-                                    </optgroup>
-                                </select>
-                            </div>
-
-                            <div className="space-y-1.5">
-                                <label className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300">
-                                    Your Intent After Login
-                                </label>
-                                <select
-                                    value={intentGoal}
-                                    onChange={(e) => setIntentGoal(e.target.value as IntentGoal)}
-                                    className="w-full px-3.5 py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 focus:border-[#F97316] focus:ring-4 focus:ring-[#F97316]/20 rounded-xl outline-none transition-all text-xs sm:text-sm text-slate-900 dark:text-white font-semibold shadow-sm"
-                                >
-                                    {INTENT_GOAL_OPTIONS.map((g) => (
-                                        <option key={g.id} value={g.id}>
-                                            {g.label}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                        </div>
+                        <ExamIntentPicker
+                            selectedExam={selectedExam}
+                            onSelectExam={setSelectedExam}
+                            intentGoal={intentGoal}
+                            onSelectIntentGoal={setIntentGoal}
+                            allowAutoSaved={true}
+                            intentLabel="Your Intent After Login"
+                        />
 
                         <div className="flex items-center gap-2.5 py-0.5">
                             <input type="checkbox" id="rem" className="w-4 h-4 rounded border-slate-300 text-orange-600 focus:ring-orange-500 dark:bg-slate-900 dark:border-slate-700" />
@@ -665,52 +628,15 @@ export default function LoginClient() {
                                     </div>
                                 </div>
 
-                                <div className="space-y-1.5">
-                                    <label className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300">
-                                        Target Exam (CPA / CMA / CIA / EA / JEE / NEET...) <span className="text-red-500">*</span>
-                                    </label>
-                                    <select
-                                        required
-                                        value={selectedExam}
-                                        onChange={(e) => setSelectedExam(e.target.value)}
-                                        className="w-full px-3.5 py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 focus:border-[#F97316] rounded-xl outline-none text-sm text-slate-900 dark:text-white font-semibold"
-                                    >
-                                        <option value="">Select your target exam...</option>
-                                        <optgroup label="Global Finance &amp; Accounting">
-                                            {EXAM_INTENT_OPTIONS.filter((o) => o.category === 'Global Finance & Accounting').map((opt) => (
-                                                <option key={opt.id} value={opt.shortLabel}>{opt.label}</option>
-                                            ))}
-                                        </optgroup>
-                                        <optgroup label="Indian Competitive &amp; Entrance">
-                                            {EXAM_INTENT_OPTIONS.filter((o) => o.category === 'Indian Competitive & Entrance').map((opt) => (
-                                                <option key={opt.id} value={opt.shortLabel}>{opt.label}</option>
-                                            ))}
-                                        </optgroup>
-                                    </select>
-                                </div>
-
-                                <div className="space-y-1.5">
-                                    <label className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300">
-                                        What do you want to open right now? <span className="text-red-500">*</span>
-                                    </label>
-                                    <div className="grid grid-cols-1 gap-2">
-                                        {INTENT_GOAL_OPTIONS.map((g) => (
-                                            <button
-                                                type="button"
-                                                key={g.id}
-                                                onClick={() => setIntentGoal(g.id)}
-                                                className={`p-3 rounded-xl border text-left transition-all ${
-                                                    intentGoal === g.id
-                                                        ? 'border-[#F97316] bg-orange-50/80 dark:bg-orange-500/10'
-                                                        : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40'
-                                                }`}
-                                            >
-                                                <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">{g.label}</div>
-                                                <div className="text-[11px] text-slate-500 dark:text-slate-400">{g.description}</div>
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
+                                <ExamIntentPicker
+                                    selectedExam={selectedExam}
+                                    onSelectExam={setSelectedExam}
+                                    intentGoal={intentGoal}
+                                    onSelectIntentGoal={setIntentGoal}
+                                    allowAutoSaved={false}
+                                    requiredExam={true}
+                                    intentLabel="Where should we open first?"
+                                />
 
                                 <button
                                     type="submit"
