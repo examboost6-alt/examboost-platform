@@ -272,8 +272,10 @@ export function buildPurchaseReceiptPayload(args: {
  * payment details, student info, and full plan breakdown.
  */
 export async function generateReceiptPdfBuffer(
-  payload: PurchaseReceiptPayload
+  payload: PurchaseReceiptPayload,
+  options?: { copyLabel?: string }
 ): Promise<Buffer> {
+  const copyLabel = options?.copyLabel || 'OFFICIAL PAYMENT RECEIPT';
   try {
     const PDFDocument = await loadPdfDocumentClass();
     return await new Promise<Buffer>((resolve, reject) => {
@@ -294,13 +296,20 @@ export async function generateReceiptPdfBuffer(
       doc.on('error', (err: Error) => reject(err));
 
       const pageWidth = doc.page.width;
+      const pageHeight = doc.page.height;
       const contentWidth = pageWidth - 84;
-      const navy = '#142B50';
-      const blue = '#164A83';
-      const orange = '#FF7014';
-      const skyBg = '#EDF7FD';
+      const navy = '#0F172A';
+      const blue = '#1D4ED8';
+      const orange = '#F97316';
+      const skyBg = '#F1F5F9';
       const slateText = '#475569';
       const borderCol = '#CBD5E1';
+
+      // Subtle page tint so the receipt has clear depth & official framing
+      doc.rect(0, 0, pageWidth, pageHeight).fill('#F8FAFC');
+      doc
+        .roundedRect(24, 18, pageWidth - 48, pageHeight - 36, 10)
+        .fillAndStroke('#FFFFFF', '#E2E8F0');
 
       // 1. Top Navy Brand Header
       doc.rect(0, 0, pageWidth, 102).fill(navy);
@@ -318,10 +327,10 @@ export async function generateReceiptPdfBuffer(
         .text('Online Exams • Mock Tests • Performance Analytics', 42, 56);
 
       doc
-        .fillColor('#FF7014')
+        .fillColor(orange)
         .font('Helvetica-Bold')
         .fontSize(10)
-        .text('OFFICIAL PAYMENT RECEIPT', pageWidth - 242, 30, {
+        .text(copyLabel, pageWidth - 242, 30, {
           width: 200,
           align: 'right',
         });
@@ -579,7 +588,7 @@ export async function generateReceiptPdfBuffer(
       }
 
       // 6. Footer (positioned cleanly above bottom margin so it stays 1 page)
-      const footerY = Math.max(y + 10, doc.page.height - 82);
+      const footerY = Math.max(y + 10, doc.page.height - 92);
       doc
         .moveTo(42, footerY)
         .lineTo(pageWidth - 42, footerY)
@@ -596,6 +605,17 @@ export async function generateReceiptPdfBuffer(
           footerY + 8,
           { width: contentWidth, align: 'center', lineGap: 2 }
         );
+
+      doc
+        .fillColor('#2563EB')
+        .font('Helvetica-Bold')
+        .fontSize(8.2)
+        .text('Terms and Conditions', 42, footerY + 34, {
+          width: contentWidth,
+          align: 'center',
+          link: 'https://www.examboost.in/terms',
+          underline: true,
+        });
 
         doc.end();
       } catch (err) {
@@ -952,14 +972,11 @@ function buildReceiptEmailHtml(payload: PurchaseReceiptPayload): string {
 export async function sendPurchaseReceiptEmail(
   payload: PurchaseReceiptPayload
 ): Promise<EmailSendResult> {
-  const [pdfBuffer, termsPdfBuffer, privacyPdfBuffer] = await Promise.all([
-    generateReceiptPdfBuffer(payload),
-    generateLegalPolicyPdfBuffer('terms'),
-    generateLegalPolicyPdfBuffer('privacy'),
-  ]);
-  const filename = `ExamBoost-Receipt-${payload.orderId.replace(/[^a-zA-Z0-9_-]/g, '')}.pdf`;
-  const termsFilename = 'ExamBoost-Terms-and-Conditions.pdf';
-  const privacyFilename = 'ExamBoost-Privacy-Policy.pdf';
+  const pdfBuffer = await generateReceiptPdfBuffer(payload, {
+    copyLabel: 'OFFICIAL PAYMENT RECEIPT',
+  });
+  const safeOrder = payload.orderId.replace(/[^a-zA-Z0-9_-]/g, '');
+  const filename = `ExamBoost-Receipt-${safeOrder}.pdf`;
 
   if (!payload.studentEmail) {
     return {
@@ -998,14 +1015,6 @@ export async function sendPurchaseReceiptEmail(
             {
               filename,
               content: pdfBuffer.toString('base64'),
-            },
-            {
-              filename: termsFilename,
-              content: termsPdfBuffer.toString('base64'),
-            },
-            {
-              filename: privacyFilename,
-              content: privacyPdfBuffer.toString('base64'),
             },
           ],
         }),
@@ -1064,16 +1073,6 @@ export async function sendPurchaseReceiptEmail(
             content: pdfBuffer,
             contentType: 'application/pdf',
           },
-          {
-            filename: termsFilename,
-            content: termsPdfBuffer,
-            contentType: 'application/pdf',
-          },
-          {
-            filename: privacyFilename,
-            content: privacyPdfBuffer,
-            contentType: 'application/pdf',
-          },
         ],
       });
       return {
@@ -1114,16 +1113,6 @@ export async function sendPurchaseReceiptEmail(
           {
             filename,
             content: pdfBuffer,
-            contentType: 'application/pdf',
-          },
-          {
-            filename: termsFilename,
-            content: termsPdfBuffer,
-            contentType: 'application/pdf',
-          },
-          {
-            filename: privacyFilename,
-            content: privacyPdfBuffer,
             contentType: 'application/pdf',
           },
         ],

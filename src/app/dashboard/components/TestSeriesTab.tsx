@@ -339,79 +339,91 @@ export default function TestSeriesTab({
 
   return (
     <div className="space-y-6">
-      {/* ── 1. SOLID EXECUTIVE HERO SHOWCASE (Zero Gradients, Zero Glow) ── */}
-      <div className="rounded-[20px] bg-[#142B50] text-white overflow-hidden border border-[#1E3A66]">
+      {/* ── 1. PRECISION TECH HERO WORKSPACE ── */}
+      <div className="rounded-2xl bg-[#0B1120] text-white overflow-hidden border border-slate-800 shadow-sm">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
           {/* Left Content */}
-          <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div className="lg:col-span-7 p-6 sm:p-7 flex flex-col justify-between gap-6">
             <div className="space-y-3">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-3 py-1 rounded-full bg-white/15 text-sky-100 text-[10px] font-extrabold uppercase tracking-wider">
+                <span className="px-2.5 py-0.5 rounded-md bg-slate-800/90 border border-slate-700/80 text-slate-200 text-[10px] font-semibold uppercase tracking-wider font-mono">
                   {examData.shortName} &bull; {examData.badge}
                 </span>
                 {primarySeries?.statusBadge && (
-                  <span className="px-3 py-1 rounded-full bg-[#FF7014] text-white text-[10px] font-extrabold">
+                  <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-semibold tracking-wide">
                     {primarySeries.statusBadge}
                   </span>
                 )}
               </div>
 
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+              <h2 className="text-2xl sm:text-[28px] font-bold text-white tracking-tight leading-tight">
                 {primarySeries?.title || `${examData.shortName} Test Series`}
               </h2>
-              <p className="text-xs sm:text-sm text-sky-100/85 leading-relaxed max-w-xl">
+              <p className="text-xs sm:text-[13px] text-slate-300 leading-relaxed max-w-xl">
                 {isCpa
                   ? "Master every AICPA Evolution section in the real 5-Testlet Prometric engine with built-in Excel Spreadsheet, Tape Calculator, and 0–99 scaled scoring."
                   : primarySeries?.subtitle || "Complete mock series with instant performance analytics."}
               </p>
             </div>
 
-            {/* Open Inline Progress & Weightage Meter (No Nested Box!) */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs font-bold text-sky-100">
-                <span>
-                  Progress: <strong className="text-white">{completedCount} / {totalCount} Completed</strong> ({overallPct}%)
+            {/* Precision Progress & Weightage Meter */}
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-300">
+                <span className="tabular-nums">
+                  Progress: <strong className="text-white font-semibold">{completedCount} / {totalCount} Completed</strong>{" "}
+                  <span className="text-slate-400">({overallPct}%)</span>
                 </span>
-                {isCpa && <span className="text-[#FF9B57]">Pass Target: 75 / 99</span>}
+                {isCpa && (
+                  <span className="text-sky-300 font-mono text-[11px] font-semibold">
+                    TARGET: 75 / 99
+                  </span>
+                )}
               </div>
 
               {isCpa ? (
-                <div className="space-y-1.5">
-                  <div className="h-5 rounded-full overflow-hidden flex bg-white/15">
-                    <div
-                      className="h-full bg-[#38BDF8] text-[10px] font-extrabold text-[#0B1933] flex items-center justify-center leading-none whitespace-nowrap"
-                      style={{ width: "50%" }}
-                    >
-                      50% MCQ (T1–T2)
-                    </div>
-                    <div
-                      className="h-full bg-[#FF7014] text-[10px] font-extrabold text-white flex items-center justify-center leading-none whitespace-nowrap"
-                      style={{ width: "50%" }}
-                    >
-                      50% TBS Exhibits (T3–T5)
-                    </div>
-                  </div>
+                <div className="h-2.5 rounded-full overflow-hidden flex bg-slate-800 p-0.5 gap-0.5">
+                  <div
+                    className="h-full bg-sky-400 rounded-l-full"
+                    style={{ width: "50%" }}
+                    title="50% MCQ (T1–T2)"
+                  />
+                  <div
+                    className="h-full bg-orange-500 rounded-r-full"
+                    style={{ width: "50%" }}
+                    title="50% TBS Exhibits (T3–T5)"
+                  />
                 </div>
               ) : (
-                <div className="h-2.5 bg-white/15 rounded-full overflow-hidden">
+                <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-[#FF7014] rounded-full transition-all duration-500"
+                    className="h-full bg-blue-500 rounded-full transition-all duration-500"
                     style={{ width: `${overallPct}%` }}
                   />
+                </div>
+              )}
+
+              {isCpa && (
+                <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-xs bg-sky-400" /> 50% MCQ (T1–T2)
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-xs bg-orange-500" /> 50% TBS Exhibits (T3–T5)
+                  </span>
                 </div>
               )}
             </div>
 
             {/* Actions */}
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               {nextTest && (
                 <button
                   type="button"
                   onClick={() => onStartTest(nextTest.id)}
-                  className="px-5 py-2.5 rounded-[12px] bg-[#FF7014] hover:bg-[#E8600A] text-white text-xs sm:text-[13px] font-extrabold inline-flex items-center gap-1.5 transition-colors"
+                  className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-[13px] font-semibold inline-flex items-center gap-1.5 transition-colors shadow-sm"
                 >
                   Start Mock #{String(nextTest.testNumber || 1).padStart(2, "0")}{" "}
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               )}
               <button
@@ -421,14 +433,14 @@ export default function TestSeriesTab({
                     `/series/${primarySeries?.id || (isCpa ? "mock-cpa-elite" : "mock-eng-1")}/ai-generator`
                   )
                 }
-                className="px-4 py-2.5 rounded-[12px] bg-white text-[#142B50] hover:bg-[#E5F3FC] text-xs sm:text-[13px] font-extrabold inline-flex items-center gap-1.5 transition-colors"
+                className="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs sm:text-[13px] font-semibold inline-flex items-center gap-1.5 transition-colors"
               >
-                <Sparkles className="w-4 h-4 text-[#FF7014]" /> Custom AI Paper
+                <Sparkles className="w-3.5 h-3.5 text-sky-300" /> Custom AI Paper
               </button>
               <button
                 type="button"
                 onClick={() => router.push("/pricing")}
-                className="text-xs font-bold text-sky-200 hover:text-white px-2 py-1.5"
+                className="text-xs font-medium text-slate-300 hover:text-white px-2.5 py-2 transition-colors"
               >
                 All Plans &rarr;
               </button>
@@ -546,28 +558,28 @@ export default function TestSeriesTab({
         </div>
       </div>
 
-      {/* ── 2. UNIFIED VISUAL TRACK TILES (Cohesive Navy + White + Accent Tokens, Zero Rainbow Pastels) ── */}
+      {/* ── 2. COHESIVE TECH TRACK CARDS ── */}
       {isCpa && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
           {[
             {
               key: "full" as const,
               count: trackCounts.full,
               title: "Prometric Full Mocks",
               chip: "240m • 57–88 Qs",
-              cardClass: "bg-[#142B50] text-white border-[#142B50]",
-              subClass: "text-sky-200",
-              badgeClass: "bg-[#FF7014] text-white",
-              dark: true,
+              cardClass: "bg-white dark:bg-[#0D1526] text-slate-900 dark:text-white border-slate-200/90 dark:border-slate-800 hover:border-blue-500/60",
+              subClass: "text-slate-500 dark:text-slate-400",
+              badgeClass: "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300",
+              dark: false,
             },
             {
               key: "mcq" as const,
               count: trackCounts.mcq,
               title: "High-Yield MCQ Drills",
               chip: "45m • 30 MCQs",
-              cardClass: "bg-white dark:bg-[#0D1829] text-[#142B50] dark:text-white border-slate-200 dark:border-slate-800 hover:border-[#164A83]/50",
+              cardClass: "bg-white dark:bg-[#0D1526] text-slate-900 dark:text-white border-slate-200/90 dark:border-slate-800 hover:border-sky-500/60",
               subClass: "text-slate-500 dark:text-slate-400",
-              badgeClass: "bg-[#E8F2FC] text-[#142B50]",
+              badgeClass: "bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300",
               dark: false,
             },
             {
@@ -575,9 +587,9 @@ export default function TestSeriesTab({
               count: trackCounts.tbs,
               title: "Exhibit TBS Suites",
               chip: "90m • Excel + Calc",
-              cardClass: "bg-white dark:bg-[#0D1829] text-[#142B50] dark:text-white border-slate-200 dark:border-slate-800 hover:border-[#FF7014]/50",
+              cardClass: "bg-white dark:bg-[#0D1526] text-slate-900 dark:text-white border-slate-200/90 dark:border-slate-800 hover:border-orange-500/60",
               subClass: "text-slate-500 dark:text-slate-400",
-              badgeClass: "bg-[#FFF1E6] text-[#C2410C]",
+              badgeClass: "bg-orange-50 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300",
               dark: false,
             },
             {
@@ -585,9 +597,9 @@ export default function TestSeriesTab({
               count: trackCounts.released,
               title: "AICPA Released Sets",
               chip: "50m • 25 Qs",
-              cardClass: "bg-white dark:bg-[#0D1829] text-[#142B50] dark:text-white border-slate-200 dark:border-slate-800 hover:border-emerald-600/50",
+              cardClass: "bg-white dark:bg-[#0D1526] text-slate-900 dark:text-white border-slate-200/90 dark:border-slate-800 hover:border-emerald-500/60",
               subClass: "text-slate-500 dark:text-slate-400",
-              badgeClass: "bg-[#ECFDF5] text-[#065F46]",
+              badgeClass: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
               dark: false,
             },
           ].map((card) => {
@@ -600,26 +612,26 @@ export default function TestSeriesTab({
                   setTrackFilter(trackFilter === card.key ? "all" : card.key);
                   setCurrentPage(1);
                 }}
-                className={`text-left rounded-[18px] border p-4 sm:p-5 transition-transform hover:-translate-y-0.5 flex flex-col justify-between gap-3 ${card.cardClass} ${
-                  active ? "ring-2 ring-[#FF7014] ring-offset-2 ring-offset-[#EEF4FB] dark:ring-offset-[#060D1A]" : ""
+                className={`text-left rounded-xl border p-4 transition-all hover:shadow-md flex flex-col justify-between gap-3 ${card.cardClass} ${
+                  active ? "ring-2 ring-blue-600 ring-offset-2 ring-offset-[#EEF4FB] dark:ring-offset-[#060D1A]" : ""
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 w-full">
                   <TrackGraphic kind={card.key} darkCard={card.dark} />
-                  <span className="text-2xl font-black">{card.count}</span>
+                  <span className="text-2xl font-bold tabular-nums tracking-tight">{card.count}</span>
                 </div>
 
                 <div className="flex items-center justify-between gap-2 w-full">
                   <div>
-                    <p className="text-xs sm:text-[13px] font-extrabold">
+                    <p className="text-xs sm:text-[13px] font-semibold">
                       {card.title}
                     </p>
-                    <p className={`text-[11px] font-bold mt-0.5 ${card.subClass}`}>
+                    <p className={`text-[11px] font-medium mt-0.5 ${card.subClass}`}>
                       {card.chip}
                     </p>
                   </div>
-                  <span className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shrink-0 ${card.badgeClass}`}>
-                    {active ? "Filtered" : "Explore"}
+                  <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md shrink-0 ${card.badgeClass}`}>
+                    {active ? "Active" : "View →"}
                   </span>
                 </div>
               </button>

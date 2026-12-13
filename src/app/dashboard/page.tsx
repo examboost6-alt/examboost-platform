@@ -513,19 +513,42 @@ export default function StudentDashboard() {
   };
 
   if (authStatus !== "authenticated") {
-    return (
-      <div className="min-h-screen w-full bg-[#EEF4FB] dark:bg-[#060D1A] flex items-center justify-center p-6">
-        <div className="max-w-sm w-full bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-3xl p-8 text-center space-y-3 shadow-sm">
-          <div className="w-10 h-10 border-4 border-[#142B50] border-t-[#FF7014] rounded-full animate-spin mx-auto" />
-          <p className="text-sm font-extrabold text-[#142B50] dark:text-white">
-            {authStatus === "unauthenticated"
-              ? "Redirecting to ExamBoost Login..."
-              : "Verifying Student Session..."}
-          </p>
-          <p className="text-xs text-slate-500">
-            Loading your genuine account entitlements &amp; test history.
-          </p>
+    if (authStatus === "unauthenticated") {
+      return (
+        <div className="min-h-screen w-full bg-[#EEF4FB] dark:bg-[#060D1A] flex items-center justify-center p-6">
+          <div className="max-w-xs w-full bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-xl p-6 text-center space-y-2 shadow-sm">
+            <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto" />
+            <p className="text-xs font-semibold text-slate-800 dark:text-white">
+              Redirecting to Login...
+            </p>
+          </div>
         </div>
+      );
+    }
+
+    // Instant non-blocking skeleton shell while session hydrates
+    return (
+      <div className="min-h-screen w-full bg-[#EEF4FB] dark:bg-[#060D1A] flex">
+        <div className="fixed top-0 left-0 right-0 h-0.5 bg-blue-600/20 z-50 overflow-hidden">
+          <div className="h-full w-1/3 bg-blue-600 animate-pulse rounded-full" />
+        </div>
+        <aside className="hidden lg:flex w-64 shrink-0 flex-col gap-4 p-5 bg-white dark:bg-[#0B1120] border-r border-slate-200/80 dark:border-slate-800">
+          <div className="h-8 w-32 rounded-lg bg-slate-200/80 dark:bg-slate-800 animate-pulse" />
+          <div className="space-y-2 mt-4">
+            {[...Array(7)].map((_, i) => (
+              <div key={i} className="h-9 rounded-lg bg-slate-100 dark:bg-slate-800/70 animate-pulse" />
+            ))}
+          </div>
+        </aside>
+        <main className="flex-1 p-6 space-y-5">
+          <div className="h-12 rounded-xl bg-white dark:bg-[#0B1120] border border-slate-200/80 dark:border-slate-800 animate-pulse" />
+          <div className="h-56 rounded-2xl bg-slate-900/90 dark:bg-[#0B1120] border border-slate-800 animate-pulse" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="h-28 rounded-xl bg-white dark:bg-[#0D1526] border border-slate-200/80 dark:border-slate-800 animate-pulse" />
+            ))}
+          </div>
+        </main>
       </div>
     );
   }

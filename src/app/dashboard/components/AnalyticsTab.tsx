@@ -410,78 +410,269 @@ export default function AnalyticsTab({
         </div>
       </div>
 
-      {/* Test Attempt History */}
-      <div className="bg-white dark:bg-slate-900/95 rounded-[20px] border border-slate-200/90 dark:border-slate-800 overflow-hidden shadow-[0_8px_24px_-12px_rgba(20,43,80,0.08)]">
-        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800">
-          <h3 className="text-sm font-extrabold text-[#142B50] dark:text-white">
-            Mock Test Attempt History
-          </h3>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-            Review complete solutions, question-by-question analysis, and marking breakdown
-          </p>
-        </div>
+      {/* Advanced Improvement & Weak Topics Intelligence */}
+      {(() => {
+        const sortedSubjects = [...subjectData].sort((a, b) => a.accuracy - b.accuracy);
+        const weakTopics = sortedSubjects.filter((s) => s.accuracy < 75);
+        const strongTopics = [...sortedSubjects].reverse().filter((s) => s.accuracy >= 75);
+        const latestScore = scoreData.length > 0 ? scoreData[scoreData.length - 1]?.score ?? 0 : 0;
+        const prevScore = scoreData.length > 1 ? scoreData[scoreData.length - 2]?.score ?? latestScore : latestScore;
+        const scoreDelta = latestScore - prevScore;
+        const targetBenchmark = examData.id === "us-cpa" ? 75 : 80;
 
-        <div className="divide-y divide-slate-100 dark:divide-slate-800">
-          {examData.mockPapers
-            .filter((p) => p.status === "completed")
-            .map((test) => (
-              <div
-                key={test.id}
-                className="p-4 sm:px-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 hover:bg-[#F4F9FE]/70 dark:hover:bg-slate-800/50 transition-colors"
-              >
-                <div className="flex items-center gap-3">
-                  <GlassIcon3D icon={CheckCircle2} variant="emerald" size="sm" />
-                  <div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <p className="text-xs font-extrabold text-[#142B50] dark:text-white">
-                        {test.title}
-                      </p>
-                      <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-                        {test.badge}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      Score:{" "}
-                      <strong className="text-[#142B50] dark:text-white">
-                        {test.score} / {test.maxScore}
-                      </strong>{" "}
-                      &bull; Accuracy:{" "}
-                      <strong className="text-[#142B50] dark:text-white">
-                        {Math.round(((test.score || 0) / test.maxScore) * 100)}%
-                      </strong>{" "}
-                      &bull; {test.duration}
-                    </p>
-                  </div>
+        return (
+          <div className="bg-white dark:bg-[#0D1526] rounded-2xl border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 space-y-5 shadow-sm">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-[10px] font-mono font-semibold uppercase tracking-wider">
+                    Improvement Engine
+                  </span>
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                    Weak Topics &amp; Score Improvement Roadmap
+                  </h3>
                 </div>
-
-                <div className="flex items-center gap-2 w-full sm:w-auto">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      router.push(
-                        examData.id === "us-cpa"
-                          ? `/test/${test.id}/analysis?score=${test.score || 0}&isCpa=true`
-                          : `/test/${test.id}/analysis?score=${test.score || 180}&correct=45&incorrect=10&unattempted=20`
-                      )
-                    }
-                    className="flex-1 sm:flex-none text-xs font-extrabold text-white bg-[#142B50] hover:bg-[#164A83] px-3.5 py-2 rounded-[10px] transition-colors flex items-center justify-center gap-1.5"
-                  >
-                    Review Solutions <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onStartTest(test.id)}
-                    className="text-xs font-bold text-[#142B50] dark:text-slate-200 p-2 rounded-[10px] border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                    title="Re-attempt test"
-                    aria-label="Re-attempt test"
-                  >
-                    <RotateCcw className="w-4 h-4" />
-                  </button>
-                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  Actionable breakdown of priority weak areas, score velocity, and target readiness gap
+                </p>
               </div>
-            ))}
-        </div>
-      </div>
+              <div className="flex items-center gap-2">
+                <span
+                  className={`text-xs font-semibold px-2.5 py-1 rounded-lg tabular-nums ${
+                    scoreDelta >= 0
+                      ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300"
+                      : "bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300"
+                  }`}
+                >
+                  {scoreDelta >= 0 ? `+${scoreDelta}` : scoreDelta} pts vs last mock
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              {/* Priority Weak Topics */}
+              <div className="lg:col-span-7 rounded-xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
+                    Priority Weak Topics ({weakTopics.length})
+                  </p>
+                  <span className="text-[11px] font-mono text-slate-500">
+                    Target: {targetBenchmark}%+
+                  </span>
+                </div>
+
+                {weakTopics.length === 0 ? (
+                  <div className="py-4 text-xs text-emerald-700 dark:text-emerald-300 font-medium">
+                    All tracked sections are currently above {targetBenchmark}% accuracy. Keep maintaining consistency!
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {weakTopics.slice(0, 4).map((topic) => {
+                      const gap = Math.max(0, targetBenchmark - topic.accuracy);
+                      return (
+                        <div key={topic.subject} className="space-y-1.5">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-semibold text-slate-800 dark:text-slate-200">
+                              {topic.subject}
+                            </span>
+                            <div className="flex items-center gap-2 tabular-nums">
+                              <span className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold">
+                                -{gap}% to target
+                              </span>
+                              <span className="font-bold text-slate-900 dark:text-white">
+                                {topic.accuracy}%
+                              </span>
+                            </div>
+                          </div>
+                          <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-orange-500 transition-all duration-500"
+                              style={{ width: `${Math.min(100, topic.accuracy)}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Strengths & Quick Action */}
+              <div className="lg:col-span-5 rounded-xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 p-4 flex flex-col justify-between gap-4">
+                <div className="space-y-2.5">
+                  <p className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
+                    Strongest Sections ({strongTopics.length})
+                  </p>
+                  {strongTopics.length === 0 ? (
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Complete more topic drills to unlock your top-performing sections.
+                    </p>
+                  ) : (
+                    <div className="flex flex-wrap gap-2">
+                      {strongTopics.slice(0, 4).map((s) => (
+                        <span
+                          key={s.subject}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 text-xs font-semibold tabular-nums"
+                        >
+                          {s.subject} <span className="font-bold">{s.accuracy}%</span>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onStartTest()}
+                  className="w-full py-2.5 px-4 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  Practice Weakest Topic Now <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Test Attempt History */}
+      {(() => {
+        const attemptedMocks = examData.mockPapers.filter(
+          (p) =>
+            p.status === "completed" ||
+            p.status === "in_progress" ||
+            typeof p.score === "number"
+        );
+        return (
+          <div className="bg-white dark:bg-slate-900/95 rounded-[20px] border border-slate-200/90 dark:border-slate-800 overflow-hidden shadow-[0_8px_24px_-12px_rgba(20,43,80,0.08)]">
+            <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 flex-wrap">
+              <div>
+                <h3 className="text-sm font-extrabold text-[#142B50] dark:text-white">
+                  Mock Test Attempt History ({attemptedMocks.length})
+                </h3>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  All attempted &amp; completed mock papers with your scores, accuracy, and detailed solutions
+                </p>
+              </div>
+              {attemptedMocks.length > 0 && (
+                <span className="text-[11px] font-bold px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 tabular-nums">
+                  {attemptedMocks.filter((m) => m.status === "completed").length} Completed
+                </span>
+              )}
+            </div>
+
+            {attemptedMocks.length === 0 ? (
+              <div className="p-8 text-center space-y-3">
+                <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  No mock papers attempted yet.
+                </p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Start your first mock test to see your score, accuracy, and full result history here.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onStartTest()}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors"
+                >
+                  Start Mock Test <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ) : (
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                {attemptedMocks.map((test) => {
+                  const isCompleted = test.status === "completed";
+                  const accuracy =
+                    test.maxScore > 0
+                      ? Math.round(((test.score || 0) / test.maxScore) * 100)
+                      : 0;
+                  return (
+                    <div
+                      key={test.id}
+                      className="p-4 sm:px-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 hover:bg-[#F4F9FE]/70 dark:hover:bg-slate-800/50 transition-colors"
+                    >
+                      <div className="flex items-center gap-3">
+                        <GlassIcon3D
+                          icon={isCompleted ? CheckCircle2 : Clock}
+                          variant={isCompleted ? "emerald" : "orange"}
+                          size="sm"
+                        />
+                        <div>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <p className="text-xs font-extrabold text-[#142B50] dark:text-white">
+                              {test.title}
+                            </p>
+                            <span
+                              className={`text-[9px] font-extrabold px-2 py-0.5 rounded-full ${
+                                isCompleted
+                                  ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                                  : "bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                              }`}
+                            >
+                              {isCompleted ? test.badge || "Completed" : "In Progress"}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+                            {isCompleted || typeof test.score === "number" ? (
+                              <>
+                                Result:{" "}
+                                <strong className="text-[#142B50] dark:text-white">
+                                  {test.score ?? 0} / {test.maxScore}
+                                </strong>{" "}
+                                &bull; Accuracy:{" "}
+                                <strong className="text-[#142B50] dark:text-white">
+                                  {accuracy}%
+                                </strong>{" "}
+                                &bull;{" "}
+                              </>
+                            ) : (
+                              <>Resume pending attempt &bull; </>
+                            )}
+                            {test.duration}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 w-full sm:w-auto">
+                        {isCompleted || typeof test.score === "number" ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              router.push(
+                                examData.id === "us-cpa"
+                                  ? `/test/${test.id}/analysis?score=${test.score || 0}&isCpa=true`
+                                  : `/test/${test.id}/analysis?score=${test.score || 180}&correct=45&incorrect=10&unattempted=20`
+                              )
+                            }
+                            className="flex-1 sm:flex-none text-xs font-extrabold text-white bg-[#142B50] hover:bg-[#164A83] px-3.5 py-2 rounded-[10px] transition-colors flex items-center justify-center gap-1.5"
+                          >
+                            View Result <ArrowRight className="w-3.5 h-3.5" />
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => onStartTest(test.id)}
+                            className="flex-1 sm:flex-none text-xs font-extrabold text-white bg-blue-600 hover:bg-blue-500 px-3.5 py-2 rounded-[10px] transition-colors flex items-center justify-center gap-1.5"
+                          >
+                            Resume Test <ArrowRight className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => onStartTest(test.id)}
+                          className="text-xs font-bold text-[#142B50] dark:text-slate-200 p-2 rounded-[10px] border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                          title="Re-attempt test"
+                          aria-label="Re-attempt test"
+                        >
+                          <RotateCcw className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })()}
     </div>
   );
 }
