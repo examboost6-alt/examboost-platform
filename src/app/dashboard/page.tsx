@@ -53,8 +53,8 @@ import ProfileSettingsTab, {
 } from "./components/ProfileSettingsTab";
 import { EXAM_DATA, ExamData } from "./dashboardData";
 import {
-  buildLiveCpaDashboardData,
-  DEFAULT_CPA_EXAM_DATA,
+  buildEmptyLockedExamData,
+  buildLiveExamDataMap,
 } from "./liveWorkspaceAdapter";
 
 type SearchHit = {
@@ -69,10 +69,14 @@ export default function StudentDashboard() {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
-  // Navigation states
+  // Strict auth gate + genuine entitlement states
+  const [authStatus, setAuthStatus] = useState<"checking" | "authenticated" | "unauthenticated">("checking");
   const [activeNav, setActiveNav] = useState<string>("dashboard");
-  const [selectedExamKey, setSelectedExamKey] = useState<string>("JEE Main 2027");
-  const [liveCpaData, setLiveCpaData] = useState<ExamData | null>(null);
+  const [selectedExamKey, setSelectedExamKey] = useState<string>("");
+  const [liveExams, setLiveExams] = useState<Record<string, ExamData>>({});
+  const [liveNotifications, setLiveNotifications] = useState<
+    { id: string; title: string; message: string; createdAt: string }[]
+  >([]);
   const [examDropOpen, setExamDropOpen] = useState(false);
   const [headerExamDropOpen, setHeaderExamDropOpen] = useState(false);
 
@@ -91,29 +95,33 @@ export default function StudentDashboard() {
   const [appBannerDismissed, setAppBannerDismissed] = useState(false);
   const { isInstalled, showGuide, setShowGuide, deviceKind, installApp } = usePwaInstall();
 
-  // Student Profile
+  // Genuine authenticated Student Profile (zero fake demo defaults)
   const [student, setStudent] = useState<StudentProfileState>({
-    name: "Aarav Sharma",
-    email: "aarav@examboost.in",
-    targetExam: "JEE Main 2027",
+    name: "",
+    email: "",
+    targetExam: "",
     phone: "",
-    state: "Delhi",
-    preparationMode: "Self-Study",
+    state: "",
+    preparationMode: "Online Self-Study",
     defaultLanguage: "English",
-    photoUrl: "/aarav_sharma.jpg",
+    photoUrl: "",
   });
 
-  const allExamData: Record<string, ExamData> = useMemo(
-    () => ({
-      ...EXAM_DATA,
-      "US CPA 2027": liveCpaData || DEFAULT_CPA_EXAM_DATA,
-    }),
-    [liveCpaData]
-  );
+  const hasActiveEntitlement = Object.keys(liveExams).length > 0;
+
+  const allExamData: Record<string, ExamData> = useMemo(() => {
+    if (hasActiveEntitlement) {
+      return liveExams;
+    }
+    const fallbackKey = student.targetExam || "No Active Test Series";
+    return {
+      [fallbackKey]: buildEmptyLockedExamData(fallbackKey),
+    };
+  }, [liveExams, hasActiveEntitlement, student.targetExam]);
 
   const availableExams = Object.keys(allExamData);
   const currentExamData: ExamData =
-    allExamData[selectedExamKey] || allExamData["JEE Main 2027"];
+    allExamData[selectedExamKey] || allExamData[availableExams[0]];
 
   useEffect(() => {
     setMounted(true);
@@ -178,16 +186,29 @@ export default function StudentDashboard() {
     document.body.style.overflow = "";
   }, [mobileOpen]);
 
-  // Fetch Supabase session and user details
+  // Strict Supabase session + real workspace hydration (never shows demo profile to guests or unpurchased users)
   useEffect(() => {
     let mountedFlag = true;
-    (async () => {
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      setAuthStatus("unauthenticated");
+      router.replace("/login?next=/dashboard");
+      return;
+    }
+
+    const hydrateStudentDashboard = async () => {
       try {
-        const supabase = getSupabaseClient();
-        if (!supabase) return;
         const { data } = await supabase.auth.getSession();
-        if (!data?.session?.user) return;
-        const user = data.session.user;
+        const session = data?.session;
+        if (!session?.user) {
+          if (mountedFlag) {
+            setAuthStatus("unauthenticated");
+            router.replace("/login?next=/dashboard");
+          }
+          return;
+        }
+
+        const user = session.user;
         const { data: profile } = await supabase
           .from("profiles")
           .select("*")
@@ -204,40 +225,49 @@ export default function StudentDashboard() {
             Boolean(user.email && adminEmails.includes(user.email.toLowerCase()))
         );
 
-        const baseExamKeys = [...Object.keys(EXAM_DATA), "US CPA 2027"];
         let fetchedExam =
           profile?.target_exam ||
-          (baseExamKeys.includes(user.user_metadata?.target_exam)
-            ? user.user_metadata.target_exam
-            : "JEE Main 2027");
+          user.user_metadata?.target_exam ||
+          "";
 
-        // Hydrate live workspace & purchased series (e.g. US CPA Elite 80 tests, Weak Chapters, History)
-        if (data.session.access_token) {
+        const templateChapters: Record<string, ExamData["chapters"]> = {};
+        for (const [k, v] of Object.entries(EXAM_DATA)) {
+          templateChapters[k] = v.chapters;
+        }
+
+        let liveMap: Record<string, ExamData> = {};
+        if (session.access_token) {
           try {
             const wsRes = await fetch("/api/student/workspace", {
               headers: {
-                Authorization: `Bearer ${data.session.access_token}`,
+                Authorization: `Bearer ${session.access_token}`,
               },
               cache: "no-store",
             });
             if (wsRes.ok) {
               const wsJson = await wsRes.json();
-              const liveCpa = buildLiveCpaDashboardData(wsJson);
-              if (liveCpa && mountedFlag) {
-                setLiveCpaData(liveCpa);
-                if (!profile?.target_exam || /cpa/i.test(profile.target_exam)) {
-                  fetchedExam = "US CPA 2027";
-                }
+              liveMap = buildLiveExamDataMap(wsJson, templateChapters);
+              if (mountedFlag) {
+                setLiveExams(liveMap);
+                setLiveNotifications(wsJson.notifications || []);
               }
             }
           } catch (_) {}
         }
 
-        if (baseExamKeys.includes(fetchedExam)) {
-          setSelectedExamKey(fetchedExam);
+        const liveKeys = Object.keys(liveMap);
+        if (liveKeys.length > 0) {
+          const matchingKey =
+            liveKeys.find((k) =>
+              fetchedExam ? k.toLowerCase().includes(fetchedExam.toLowerCase()) : false
+            ) || liveKeys[0];
+          fetchedExam = matchingKey;
+          setSelectedExamKey(matchingKey);
+        } else {
+          setSelectedExamKey(fetchedExam || "No Active Test Series");
         }
 
-        let resolvedPhoto = "/aarav_sharma.jpg";
+        let resolvedPhoto = "";
         if (profile?.photo_path) {
           const { data: pubData } = supabase.storage
             .from("student-photos")
@@ -245,41 +275,62 @@ export default function StudentDashboard() {
           if (pubData?.publicUrl) resolvedPhoto = pubData.publicUrl;
         }
 
+        const derivedName =
+          profile?.full_name ||
+          profile?.name ||
+          user.user_metadata?.full_name ||
+          user.email?.split("@")[0] ||
+          "Student";
+
         setStudent({
-          name:
-            profile?.full_name ||
-            profile?.name ||
-            user.user_metadata?.full_name ||
-            "Aarav Sharma",
-          email: user.email || "aarav@examboost.in",
-          targetExam: fetchedExam,
+          name: derivedName,
+          email: user.email || "",
+          targetExam: fetchedExam || "Not Selected",
           phone: profile?.phone || "",
-          state: profile?.state || "Delhi",
-          preparationMode: profile?.preparation_mode || "Self-Study",
+          state: profile?.state || profile?.state_option || "",
+          preparationMode: profile?.preparation_mode || "Online Self-Study",
           defaultLanguage:
             profile?.default_language === "Hindi" ? "Hindi" : "English",
           photoUrl: resolvedPhoto,
         });
-      } catch (_) {}
-    })();
+        setAuthStatus("authenticated");
+      } catch (_) {
+        if (mountedFlag) {
+          setAuthStatus("unauthenticated");
+          router.replace("/login?next=/dashboard");
+        }
+      }
+    };
+
+    hydrateStudentDashboard();
+
+    const { data: sub } = supabase.auth.onAuthStateChange((event: any, session: any) => {
+      if (!mountedFlag) return;
+      if (event === "SIGNED_OUT" || !session?.user) {
+        setAuthStatus("unauthenticated");
+        setLiveExams({});
+        router.replace("/login?next=/dashboard");
+      }
+    });
+
     return () => {
       mountedFlag = false;
+      sub.subscription.unsubscribe();
     };
-  }, []);
+  }, [router]);
 
   const handleLogout = async () => {
     const s = getSupabaseClient();
     if (s) await s.auth.signOut();
-    router.push("/login");
+    router.replace("/login");
   };
 
   const handleStartTest = (id?: string) => {
-    const testId =
-      id ||
-      currentExamData.nextMock.id ||
-      currentExamData.mockPapers[0]?.id ||
-      "mock-eng-1-test-5";
-    router.push(`/test/${testId}/instructions`);
+    if (!hasActiveEntitlement || !id || id === "browse-plans") {
+      router.push("/pricing");
+      return;
+    }
+    router.push(`/test/${id}/instructions`);
   };
 
   const isCpaMode = currentExamData.id === "us-cpa";
@@ -398,10 +449,14 @@ export default function StudentDashboard() {
       label: "AI Paper Generator",
       icon: Sparkles,
       badge: "AI",
-      fn: () =>
-        router.push(
-          `/series/${currentExamData.series[0]?.id || "mock-eng-1"}/ai-generator`
-        ),
+      fn: () => {
+        const sid = currentExamData.series[0]?.id;
+        if (!hasActiveEntitlement || !sid) {
+          router.push("/pricing");
+        } else {
+          router.push(`/series/${sid}/ai-generator`);
+        }
+      },
     },
     {
       id: "perf",
@@ -444,6 +499,24 @@ export default function StudentDashboard() {
     purchases: "My Purchases",
     settings: "Profile & Settings",
   };
+
+  if (authStatus !== "authenticated") {
+    return (
+      <div className="min-h-screen w-full bg-[#EEF4FB] dark:bg-[#060D1A] flex items-center justify-center p-6">
+        <div className="max-w-sm w-full bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-3xl p-8 text-center space-y-3 shadow-sm">
+          <div className="w-10 h-10 border-4 border-[#142B50] border-t-[#FF7014] rounded-full animate-spin mx-auto" />
+          <p className="text-sm font-extrabold text-[#142B50] dark:text-white">
+            {authStatus === "unauthenticated"
+              ? "Redirecting to ExamBoost Login..."
+              : "Verifying Student Session..."}
+          </p>
+          <p className="text-xs text-slate-500">
+            Loading your genuine account entitlements &amp; test history.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen w-full bg-[#EEF4FB] dark:bg-[#060D1A] text-[#142B50] dark:text-slate-100 font-sans antialiased flex flex-col lg:flex-row relative overflow-x-clip selection:bg-[#164A83] selection:text-white">
@@ -796,14 +869,18 @@ export default function StudentDashboard() {
                   : "bg-slate-100/80 dark:bg-slate-800/80 border-slate-200/70 dark:border-slate-700 hover:border-[#164A83]/35"
               }`}
             >
-              <div className="relative w-7 h-7 sm:w-8 sm:h-8 rounded-full overflow-hidden ring-1 ring-[#164A83]/20 shrink-0 bg-[#E5F3FC]">
-                <Image
-                  src={student.photoUrl || "/aarav_sharma.jpg"}
-                  alt={student.name}
-                  fill
-                  sizes="40px"
-                  className="object-cover"
-                />
+              <div className="relative w-7 h-7 sm:w-8 sm:h-8 rounded-full overflow-hidden ring-1 ring-[#164A83]/20 shrink-0 bg-[#142B50] text-white flex items-center justify-center text-xs font-black">
+                {student.photoUrl ? (
+                  <Image
+                    src={student.photoUrl}
+                    alt={student.name || "Student"}
+                    fill
+                    sizes="40px"
+                    className="object-cover"
+                  />
+                ) : (
+                  <span>{(student.name || student.email || "S")[0].toUpperCase()}</span>
+                )}
               </div>
               <div className="hidden md:block text-left">
                 <p className="text-xs font-extrabold text-[#142B50] dark:text-white leading-none">
@@ -840,11 +917,11 @@ export default function StudentDashboard() {
               </select>
               <button
                 type="button"
-                onClick={() =>
-                  router.push(
-                    `/series/${currentExamData.series[0]?.id || "mock-eng-1"}/ai-generator`
-                  )
-                }
+                onClick={() => {
+                  const sid = currentExamData.series[0]?.id;
+                  if (!hasActiveEntitlement || !sid) router.push("/pricing");
+                  else router.push(`/series/${sid}/ai-generator`);
+                }}
                 className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#FF7014]"
               >
                 <Sparkles className="w-3.5 h-3.5" />
@@ -1040,10 +1117,11 @@ export default function StudentDashboard() {
                   id: "ai",
                   label: "AI Gen",
                   icon: Sparkles,
-                  fn: () =>
-                    router.push(
-                      `/series/${currentExamData.series[0]?.id || "mock-cpa-elite"}/ai-generator`
-                    ),
+                  fn: () => {
+                    const sid = currentExamData.series[0]?.id;
+                    if (!hasActiveEntitlement || !sid) router.push("/pricing");
+                    else router.push(`/series/${sid}/ai-generator`);
+                  },
                 },
                 { id: "perf", label: "Results", icon: TrendingUp, fn: () => switchNav("perf") },
                 { id: "more", label: "Menu", icon: Menu, fn: () => setMobileOpen(true) },
@@ -1184,26 +1262,25 @@ export default function StudentDashboard() {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-3.5 rounded-[16px] bg-[#E5F3FC]/75 dark:bg-[#164A83]/25 border border-[#164A83]/15 dark:border-sky-400/20 text-xs">
-              <p className="font-bold text-[#142B50] dark:text-white">
-                {student.targetExam} Grand Mock Live
-              </p>
-              <p className="text-slate-600 dark:text-slate-300 mt-1">
-                CBT mock tests and chapter questions are active in your portal.
-              </p>
-              <span className="text-[11px] text-slate-400 mt-2 block">
-                Updated today
-              </span>
-            </div>
-            <div className="p-3.5 rounded-[16px] bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs">
-              <p className="font-bold text-[#142B50] dark:text-white">
-                Accuracy Summary Ready
-              </p>
-              <p className="text-slate-600 dark:text-slate-300 mt-1">
-                Your accuracy in {currentExamData.shortName} is{" "}
-                {currentExamData.stats.accuracy}%. Review topic breakdown for weak chapters.
-              </p>
-            </div>
+            {liveNotifications.length === 0 ? (
+              <div className="p-4 rounded-[16px] bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs text-slate-500 text-center">
+                No notifications yet. Purchase receipts, access grants, and mock reminders will appear here.
+              </div>
+            ) : (
+              liveNotifications.slice(0, 5).map((n) => (
+                <div
+                  key={n.id}
+                  className="p-3.5 rounded-[16px] bg-[#E5F3FC]/75 dark:bg-[#164A83]/25 border border-[#164A83]/15 dark:border-sky-400/20 text-xs"
+                >
+                  <p className="font-bold text-[#142B50] dark:text-white">
+                    {n.title}
+                  </p>
+                  <p className="text-slate-600 dark:text-slate-300 mt-1">
+                    {n.message}
+                  </p>
+                </div>
+              ))
+            )}
             <button
               type="button"
               onClick={() => setNotifOpen(false)}

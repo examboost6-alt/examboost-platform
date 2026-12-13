@@ -334,8 +334,7 @@ export function buildLiveCpaDashboardData(payload: LiveWorkspacePayload): ExamDa
     })
     .sort((a, b) => a.mastery - b.mastery);
 
-  const topicStrengths =
-    computedTopics.length > 0 ? computedTopics.slice(0, 12) : DEFAULT_CPA_TOPIC_LIST;
+  const topicStrengths = computedTopics.slice(0, 12);
 
   const avgScaled =
     allAttempts.length > 0
@@ -363,7 +362,7 @@ export function buildLiveCpaDashboardData(payload: LiveWorkspacePayload): ExamDa
             avgScore: 66,
             topperScore: 91,
           }))
-      : DEFAULT_CPA_EXAM_DATA.scoreTrend;
+      : [];
 
   const subjectPerformance: ExamData["subjectPerformance"] = ["FAR", "AUD", "REG", "Discipline"].map(
     (sec) => {
@@ -429,7 +428,7 @@ export function buildLiveCpaDashboardData(payload: LiveWorkspacePayload): ExamDa
           seriesId: series[0]?.id || "mock-cpa-elite",
         }
       : DEFAULT_CPA_EXAM_DATA.nextMock,
-    series: series.length > 0 ? series : DEFAULT_CPA_EXAM_DATA.series,
+    series: series.length > 0 ? series : [],
     mockPapers,
     scoreTrend,
     subjectPerformance,
@@ -437,4 +436,255 @@ export function buildLiveCpaDashboardData(payload: LiveWorkspacePayload): ExamDa
     mistakes: derivedMistakes,
     purchases,
   };
+}
+
+export function buildEmptyLockedExamData(examTitle: string): ExamData {
+  const cleanTitle = examTitle || "No Active Test Series";
+  const isCpa = /cpa|cma|cia|ea/i.test(cleanTitle);
+  const isNeet = /neet|medical/i.test(cleanTitle);
+  const maxScore = isCpa ? 99 : isNeet ? 720 : 300;
+  return {
+    id: isCpa ? "us-cpa" : isNeet ? "neet-ug" : "locked",
+    name: cleanTitle,
+    shortName: cleanTitle.replace(/\s*202\d$/, ""),
+    category: isCpa ? "Finance & Accounting" : isNeet ? "Medical Entrance" : "Competitive Exam",
+    badge: "No Active Pass",
+    stats: {
+      testsTaken: 0,
+      totalTests: 0,
+      avgScore: `0 / ${maxScore}`,
+      maxScore,
+      currentAvgScore: 0,
+      accuracy: 0,
+      estimatedAir: "Enroll to Unlock",
+      percentile: 0,
+      streakDays: 0,
+      studyHoursThisWeek: 0,
+    },
+    nextMock: {
+      id: "browse-plans",
+      title: "Unlock a Test Series Plan to Begin",
+      duration: "Instant Activation",
+      questions: "Purchase or Admin ₹0 Grant",
+      status: "Locked",
+      seriesId: "",
+    },
+    subjects: isCpa
+      ? ["FAR", "AUD", "REG", "Discipline"]
+      : isNeet
+        ? ["Physics", "Chemistry", "Botany", "Zoology"]
+        : ["Physics", "Chemistry", "Mathematics"],
+    series: [],
+    mockPapers: [],
+    scoreTrend: [],
+    subjectPerformance: [],
+    topicStrengths: [],
+    chapters: {},
+    mistakes: [],
+    purchases: [],
+  };
+}
+
+export function buildLiveExamDataMap(
+  payload: LiveWorkspacePayload,
+  examTemplateChapters: Record<string, ExamData["chapters"]>
+): Record<string, ExamData> {
+  const result: Record<string, ExamData> = {};
+  const workspaces = payload.workspaces || [];
+  const packages = (payload.packages || []).filter((p) => p.isActive);
+  if (workspaces.length === 0 && packages.length === 0) {
+    return result;
+  }
+
+  // 1. US CPA workspace
+  const liveCpa = buildLiveCpaDashboardData(payload);
+  if (liveCpa && (liveCpa.series.length > 0 || liveCpa.purchases.length > 0)) {
+    result["US CPA 2027"] = liveCpa;
+  }
+
+  // 2. Non-CPA active workspaces (JEE Main, JEE Advanced, NEET UG, etc.)
+  for (const ws of workspaces) {
+    if (ws.workspaceKey === "finance-accounting") continue;
+
+    const displayName =
+      ws.workspaceKey === "jee-main"
+        ? "JEE Main 2027"
+        : ws.workspaceKey === "jee-advanced"
+          ? "JEE Advanced 2027"
+          : ws.workspaceKey === "neet"
+            ? "NEET UG 2027"
+            : ws.examLabel;
+
+    const allAttempts = (payload.testAttempts || []).filter(
+      (a) => a.workspaceKey === ws.workspaceKey
+    );
+    const inProgressMap = payload.inProgressTests || {};
+    const attemptsByTest = new Map<string, StoredTestAttempt[]>();
+    for (const att of allAttempts) {
+      const arr = attemptsByTest.get(att.testId) || [];
+      arr.push(att);
+      attemptsByTest.set(att.testId, arr);
+    }
+
+    const mockPapers: ExamData["mockPapers"] = ws.mockTests.map((m, idx) => {
+      const atts = attemptsByTest.get(m.id) || [];
+      const latest = atts[0];
+      const hasInProg = Boolean(inProgressMap[m.id]);
+      return {
+        id: m.id,
+        title: m.title,
+        testNumber: idx + 1,
+        duration: `${m.durationMinutes} Mins`,
+        questions: m.totalQuestions,
+        difficulty: (m.difficulty as any) || "Moderate",
+        status: latest ? "completed" : hasInProg ? "in_progress" : "not_started",
+        score: latest ? latest.score : undefined,
+        maxScore: m.maxMarks || (ws.workspaceKey === "neet" ? 720 : 300),
+        attempts: atts.length,
+        badge: latest
+          ? `${latest.score}/${m.maxMarks}`
+          : hasInProg
+            ? "Resume"
+            : m.categoryType,
+      };
+    });
+
+    const completedCount = mockPapers.filter((p) => p.status === "completed").length;
+    const series: ExamData["series"] = ws.packages.map((pkg) => {
+      const tierLower = (pkg.planTier || "basic").toLowerCase();
+      const slug =
+        ws.workspaceKey === "jee-main"
+          ? `mock-eng-main-${tierLower.includes("elite") ? "elite" : tierLower.includes("premium") ? "premium" : "basic"}`
+          : ws.workspaceKey === "jee-advanced"
+            ? `mock-eng-adv-${tierLower.includes("elite") ? "elite" : tierLower.includes("premium") ? "premium" : "basic"}`
+            : ws.workspaceKey === "neet"
+              ? `mock-med-neet-${tierLower.includes("elite") ? "elite" : tierLower.includes("premium") ? "premium" : "basic"}`
+              : String(pkg.seriesId);
+      const total = pkg.availableTestsCount || mockPapers.length;
+      return {
+        id: slug,
+        title: pkg.title,
+        subtitle: `${total} Active Tests • ${pkg.validityLabel}`,
+        progress: Math.min(100, Math.round((completedCount / Math.max(1, total)) * 100)),
+        completedTests: completedCount,
+        totalTests: total,
+        statusBadge: `${pkg.planTier} Active`,
+        gradient: "from-[#142B50] to-[#164A83]",
+        isPremium: !/basic/i.test(pkg.planTier),
+      };
+    });
+
+    const maxScore = ws.workspaceKey === "neet" ? 720 : 300;
+    const avgScoreNum =
+      allAttempts.length > 0
+        ? Math.round(allAttempts.reduce((s, a) => s + Number(a.score || 0), 0) / allAttempts.length)
+        : 0;
+    const avgAcc =
+      allAttempts.length > 0
+        ? Math.round(allAttempts.reduce((s, a) => s + Number(a.accuracy || 0), 0) / allAttempts.length)
+        : 0;
+
+    const rawTemplateChapters = examTemplateChapters[displayName] || {};
+    const zeroedChapters: ExamData["chapters"] = {};
+    for (const [sub, arr] of Object.entries(rawTemplateChapters)) {
+      zeroedChapters[sub] = arr.map((ch) => ({ ...ch, completedCount: 0 }));
+    }
+
+    const nextUnfinished = mockPapers.find((p) => p.status !== "completed") || mockPapers[0];
+
+    result[displayName] = {
+      id: ws.workspaceKey,
+      name: displayName,
+      shortName: ws.shortLabel,
+      category: ws.streamType,
+      badge: `${ws.planTier} Unlocked`,
+      stats: {
+        testsTaken: allAttempts.length,
+        totalTests: ws.packages[0]?.availableTestsCount || mockPapers.length,
+        avgScore: `${avgScoreNum} / ${maxScore}`,
+        maxScore,
+        currentAvgScore: avgScoreNum,
+        accuracy: avgAcc,
+        estimatedAir: allAttempts.length > 0 ? "Active Ranker" : "Take First Mock",
+        percentile: allAttempts.length > 0 ? Math.min(99, Math.max(50, avgAcc)) : 0,
+        streakDays: Math.min(allAttempts.length, 30),
+        studyHoursThisWeek: Number(
+          (
+            allAttempts.reduce((s, a) => s + Number(a.timeTakenSeconds || 0), 0) / 3600
+          ).toFixed(1)
+        ),
+      },
+      nextMock: nextUnfinished
+        ? {
+            id: nextUnfinished.id,
+            title: nextUnfinished.title,
+            duration: nextUnfinished.duration,
+            questions: `${nextUnfinished.questions} Questions`,
+            status: nextUnfinished.status === "in_progress" ? "Resume Attempt" : "Ready to Launch",
+            seriesId: series[0]?.id || "",
+          }
+        : buildEmptyLockedExamData(displayName).nextMock,
+      subjects: ws.subjects,
+      series,
+      mockPapers,
+      scoreTrend: [...allAttempts]
+        .slice(0, 8)
+        .reverse()
+        .map((a, idx) => ({
+          test: `#${idx + 1}`,
+          score: a.score,
+          avgScore: Math.round(maxScore * 0.55),
+          topperScore: Math.round(maxScore * 0.92),
+        })),
+      subjectPerformance: ws.subjects.map((sub) => ({
+        subject: sub,
+        accuracy: 0,
+        questionsAttempted: 0,
+        speedPerQSec: 0,
+        mastery: "Needs Practice",
+      })),
+      topicStrengths: [],
+      chapters: zeroedChapters,
+      mistakes: (payload.bookmarks || [])
+        .filter((b) => b.workspaceKey === ws.workspaceKey)
+        .map((bm) => ({
+          id: `bm-${bm.questionKey}`,
+          subject: bm.subject || ws.subjects[0] || "Subject",
+          topic: bm.chapter || "Saved Topic",
+          question: bm.questionText,
+          studentAnswer: "Bookmarked",
+          correctAnswer: bm.correctAnswer || "View Solutions",
+          explanation: bm.explanation || "Saved during test attempt.",
+          difficulty: "Medium",
+          testTitle: bm.testId,
+          date: (bm.savedAt || "").slice(0, 10),
+          type: "marked_review",
+        })),
+      purchases: ws.packages.map((pkg) => ({
+        id: String(pkg.purchaseId),
+        planName: pkg.title,
+        exam: ws.examLabel,
+        amount: `₹${Number(pkg.amountPaid || 0).toLocaleString("en-IN")}`,
+        purchaseDate: new Date(pkg.purchaseDate).toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        }),
+        validTill: pkg.validityLabel,
+        status: pkg.isActive ? "Active" : "Expired",
+        orderId: pkg.orderId,
+        features: [
+          `${pkg.availableTestsCount || mockPapers.length} Full & Sectional Tests`,
+          pkg.capabilities.allowDetailedAnalytics
+            ? "Detailed Solutions & Analytics"
+            : "Standard Score Analysis",
+          pkg.capabilities.allowCustomBuilder
+            ? "AI Custom Test Builder Included"
+            : `Valid: ${pkg.validityLabel}`,
+        ],
+      })),
+    };
+  }
+
+  return result;
 }

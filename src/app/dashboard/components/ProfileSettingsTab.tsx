@@ -375,14 +375,18 @@ export default function ProfileSettingsTab({
           <div className="bg-white dark:bg-slate-900 rounded-[22px] border border-slate-200/90 dark:border-slate-800 p-5 shadow-[0_8px_24px_-12px_rgba(20,43,80,0.08)]">
             <div className="flex items-center gap-4">
               <div className="relative shrink-0">
-                <div className="relative w-16 h-16 rounded-[18px] overflow-hidden ring-2 ring-[#164A83]/20 bg-[#E5F3FC]">
-                  <Image
-                    src={student.photoUrl || "/aarav_sharma.jpg"}
-                    alt={student.name}
-                    fill
-                    sizes="80px"
-                    className="object-cover"
-                  />
+                <div className="relative w-16 h-16 rounded-[18px] overflow-hidden ring-2 ring-[#164A83]/20 bg-[#142B50] text-white flex items-center justify-center text-xl font-black">
+                  {student.photoUrl ? (
+                    <Image
+                      src={student.photoUrl}
+                      alt={student.name || "Student"}
+                      fill
+                      sizes="80px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <span>{(fullName || student.name || student.email || "S")[0].toUpperCase()}</span>
+                  )}
                 </div>
                 <button
                   type="button"

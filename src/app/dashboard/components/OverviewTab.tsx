@@ -54,6 +54,7 @@ export default function OverviewTab({
     }
   }, [examData, activeSubject]);
 
+  const hasUnlockedSeries = examData.series.length > 0;
   const isCpa = examData.id === "us-cpa";
 
   const currentChapters = examData.chapters[activeSubject] || [];
@@ -61,10 +62,10 @@ export default function OverviewTab({
   const completedMocksCount =
     examData.mockPapers.filter((m) => m.status === "completed").length ||
     examData.stats.testsTaken ||
-    2;
+    0;
 
   const totalMockCount =
-    examData.stats.totalTests || examData.mockPapers.length || 8;
+    examData.stats.totalTests || examData.mockPapers.length || 0;
 
   const nextMockItem =
     [...examData.mockPapers]
@@ -72,22 +73,21 @@ export default function OverviewTab({
       .sort((a, b) => (a.testNumber || 0) - (b.testNumber || 0))[0] ||
     examData.nextMock;
 
-  const seriesProgressPercent = Math.min(
-    100,
-    Math.round((completedMocksCount / Math.max(1, totalMockCount)) * 100)
-  );
+  const seriesProgressPercent =
+    totalMockCount > 0
+      ? Math.min(100, Math.round((completedMocksCount / totalMockCount) * 100))
+      : 0;
 
-  const totalChaptersCount =
-    Object.values(examData.chapters).reduce(
-      (acc, arr) => acc + arr.length,
-      0
-    ) || 24;
+  const totalChaptersCount = Object.values(examData.chapters).reduce(
+    (acc, arr) => acc + arr.length,
+    0
+  );
 
   const subjectSummaryLabel =
     examData.subjects.slice(0, 3).join(" · ") || "All Subjects";
 
   const firstSeries = examData.series[0];
-  const primarySeriesId = firstSeries?.id || "mock-eng-1";
+  const primarySeriesId = firstSeries?.id || "";
 
   const getSeriesArtwork = (idx: number) => {
     const examLower = student.targetExam.toLowerCase();
@@ -112,46 +112,67 @@ export default function OverviewTab({
       : "/free_mock_diagnostic.png";
   };
 
-  const recentActivityItems = [
-    {
-      dotColor: "bg-[#FF7014]",
-      badge: "Ready",
-      badgeStyle:
-        "bg-[#FF7014]/10 text-[#E8600A] dark:bg-[#FF7014]/20 dark:text-orange-300 border border-[#FF7014]/25",
-      title: nextMockItem.title || `${examData.shortName} Mock Test`,
-      sub: `Next scheduled paper · ${nextMockItem.duration || "180 Mins"}`,
-      fn: () => onStartTest(nextMockItem.id),
-    },
-    {
-      dotColor: "bg-emerald-600",
-      badge: `${examData.stats.accuracy}% Accuracy`,
-      badgeStyle:
-        "bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 border border-emerald-500/25",
-      title:
-        examData.mockPapers.find((m) => m.status === "completed")?.title ||
-        `${examData.shortName} Diagnostic Test`,
-      sub: isCpa
-        ? `Completed · ${examData.stats.estimatedAir}`
-        : `Completed · ${examData.stats.percentile} percentile`,
-      fn: () => onSelectTab("perf"),
-    },
-    {
-      dotColor: "bg-[#164A83]",
-      badge: isCpa ? "AI Builder" : "Drill",
-      badgeStyle:
-        "bg-sky-500/10 text-[#164A83] dark:bg-sky-500/20 dark:text-sky-300 border border-sky-500/25",
-      title: isCpa
-        ? "US CPA Custom Blueprint Simulation"
-        : `${currentChapters[0]?.name || examData.subjects[0] || "Core Topic"}`,
-      sub: isCpa
-        ? "Custom MCQ + TBS practice · AICPA Blueprints"
-        : `Topic practice · ${examData.shortName}`,
-      fn: () =>
-        isCpa
-          ? router.push(`/series/${primarySeriesId}/ai-generator`)
-          : onSelectTab("chapterwise"),
-    },
-  ];
+  const recentActivityItems = hasUnlockedSeries
+    ? [
+        {
+          dotColor: "bg-[#FF7014]",
+          badge: "Ready",
+          badgeStyle:
+            "bg-[#FF7014]/10 text-[#E8600A] dark:bg-[#FF7014]/20 dark:text-orange-300 border border-[#FF7014]/25",
+          title: nextMockItem.title || `${examData.shortName} Mock Test`,
+          sub: `Next scheduled paper · ${nextMockItem.duration || "180 Mins"}`,
+          fn: () => onStartTest(nextMockItem.id),
+        },
+        {
+          dotColor: "bg-emerald-600",
+          badge: `${examData.stats.accuracy}% Accuracy`,
+          badgeStyle:
+            "bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 border border-emerald-500/25",
+          title:
+            examData.mockPapers.find((m) => m.status === "completed")?.title ||
+            `${examData.shortName} Diagnostic Test`,
+          sub: isCpa
+            ? `${examData.stats.testsTaken} attempts · ${examData.stats.estimatedAir}`
+            : `${examData.stats.testsTaken} attempts · ${examData.stats.percentile} percentile`,
+          fn: () => onSelectTab("perf"),
+        },
+        {
+          dotColor: "bg-[#164A83]",
+          badge: isCpa ? "AI Builder" : "Drill",
+          badgeStyle:
+            "bg-sky-500/10 text-[#164A83] dark:bg-sky-500/20 dark:text-sky-300 border border-sky-500/25",
+          title: isCpa
+            ? "US CPA Custom Blueprint Simulation"
+            : `${currentChapters[0]?.name || examData.subjects[0] || "Core Topic"}`,
+          sub: isCpa
+            ? "Custom MCQ + TBS practice · AICPA Blueprints"
+            : `Topic practice · ${examData.shortName}`,
+          fn: () =>
+            isCpa && primarySeriesId
+              ? router.push(`/series/${primarySeriesId}/ai-generator`)
+              : onSelectTab("chapterwise"),
+        },
+      ]
+    : [
+        {
+          dotColor: "bg-[#FF7014]",
+          badge: "Locked",
+          badgeStyle:
+            "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700",
+          title: "Explore Live Test Series Plans",
+          sub: "Unlock JEE Main, JEE Advanced, NEET UG, or US CPA series",
+          fn: () => router.push("/pricing"),
+        },
+        {
+          dotColor: "bg-emerald-600",
+          badge: "Free Sample",
+          badgeStyle:
+            "bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 border border-emerald-500/25",
+          title: "Try Free Diagnostic Mock",
+          sub: "Experience our real CBT / Prometric exam engine",
+          fn: () => router.push("/free-mock-tests"),
+        },
+      ];
 
   const seriesIcons = [Flame, Award, Compass];
 
@@ -185,23 +206,54 @@ export default function OverviewTab({
             </p>
 
             <div className="pt-1 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => onStartTest(nextMockItem.id)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[12px] bg-[#FF7014] hover:bg-[#E8600A] text-white text-xs sm:text-[13px] font-extrabold shadow-xs transition-colors"
-              >
-                <Zap className="w-4 h-4 fill-white" />
-                Resume: {nextMockItem.title || "Next Mock"}
-                <ArrowRight className="w-4 h-4" />
-              </button>
+              {hasUnlockedSeries ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onStartTest(nextMockItem.id)}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[12px] bg-[#FF7014] hover:bg-[#E8600A] text-white text-xs sm:text-[13px] font-extrabold shadow-xs transition-colors"
+                  >
+                    <Zap className="w-4 h-4 fill-white" />
+                    Resume: {nextMockItem.title || "Next Mock"}
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
 
-              <button
-                type="button"
-                onClick={() => onSelectTab(isCpa ? "series" : "mocks")}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[12px] bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[#142B50] dark:text-slate-200 text-xs sm:text-[13px] font-bold transition-colors"
-              >
-                {isCpa ? "My Test Series" : "All Mock Papers"}
-              </button>
+                  <button
+                    type="button"
+                    onClick={() => onSelectTab(isCpa ? "series" : "mocks")}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[12px] bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[#142B50] dark:text-slate-200 text-xs sm:text-[13px] font-bold transition-colors"
+                  >
+                    {isCpa ? "My Test Series" : "All Mock Papers"}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      router.push(
+                        /cpa/i.test(student.targetExam)
+                          ? "/exams/us-cpa"
+                          : /neet/i.test(student.targetExam)
+                            ? "/exams/medical-entrance"
+                            : "/exams/engineering-entrance"
+                      )
+                    }
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[12px] bg-[#FF7014] hover:bg-[#E8600A] text-white text-xs sm:text-[13px] font-extrabold shadow-xs transition-colors"
+                  >
+                    <Zap className="w-4 h-4 fill-white" />
+                    Explore &amp; Unlock Test Series
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => router.push("/free-mock-tests")}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[12px] bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[#142B50] dark:text-slate-200 text-xs sm:text-[13px] font-bold transition-colors"
+                  >
+                    Try Free Diagnostic Mock
+                  </button>
+                </>
+              )}
 
               {/* Sleek hand-drawn pointer accent matching ExamBoost Hero */}
               <svg
@@ -376,16 +428,20 @@ export default function OverviewTab({
 
         {/* Card 4: AI Practice (CPA) or Chapter Drills */}
         <div
-          onClick={() =>
-            isCpa
-              ? router.push(`/series/${primarySeriesId}/ai-generator`)
-              : onSelectTab("chapterwise")
-          }
+          onClick={() => {
+            if (!hasUnlockedSeries || !primarySeriesId) {
+              router.push("/pricing");
+              return;
+            }
+            if (isCpa) router.push(`/series/${primarySeriesId}/ai-generator`);
+            else onSelectTab("chapterwise");
+          }}
           role="button"
           tabIndex={0}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
-              if (isCpa) router.push(`/series/${primarySeriesId}/ai-generator`);
+              if (!hasUnlockedSeries || !primarySeriesId) router.push("/pricing");
+              else if (isCpa) router.push(`/series/${primarySeriesId}/ai-generator`);
               else onSelectTab("chapterwise");
             }
           }}
@@ -404,18 +460,22 @@ export default function OverviewTab({
 
           <div className="relative z-10">
             <p className="text-2xl sm:text-[28px] font-black text-[#142B50] dark:text-white leading-none">
-              {isCpa ? "20" : totalChaptersCount}
+              {hasUnlockedSeries ? (isCpa ? "20" : totalChaptersCount) : "0"}
               <span className="text-sm font-bold text-slate-400 dark:text-slate-500 ml-1">
                 {isCpa ? "AI credits" : "topics"}
               </span>
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 font-medium truncate">
-              {subjectSummaryLabel}
+              {hasUnlockedSeries ? subjectSummaryLabel : "Requires active package"}
             </p>
           </div>
 
           <span className="relative z-10 inline-flex items-center gap-1 text-xs font-extrabold text-emerald-700 dark:text-emerald-400 group-hover:translate-x-0.5 transition-transform">
-            {isCpa ? "Build Custom Test" : "Open Practice"}{" "}
+            {!hasUnlockedSeries
+              ? "View Eligible Plans"
+              : isCpa
+                ? "Build Custom Test"
+                : "Open Practice"}{" "}
             <ChevronRight className="w-3.5 h-3.5" />
           </span>
         </div>
@@ -441,6 +501,39 @@ export default function OverviewTab({
           </button>
         </div>
 
+        {examData.series.length === 0 ? (
+          <div className="rounded-[18px] border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0D1829] p-7 text-center space-y-3">
+            <p className="text-sm font-extrabold text-[#142B50] dark:text-white">
+              No Test Series Enrolled on This Account
+            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-lg mx-auto">
+              Once you purchase a plan or receive a ₹0 admin access grant for your email ({student.email}), your full test papers, solutions, and analytics will appear here automatically.
+            </p>
+            <div className="flex flex-wrap justify-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => router.push("/exams/us-cpa")}
+                className="px-4 py-2 rounded-xl bg-[#142B50] text-white text-xs font-extrabold hover:bg-[#164A83]"
+              >
+                US CPA Series
+              </button>
+              <button
+                type="button"
+                onClick={() => router.push("/exams/engineering-entrance")}
+                className="px-4 py-2 rounded-xl bg-[#FF7014] text-white text-xs font-extrabold hover:bg-[#E8600A]"
+              >
+                JEE Main &amp; Advanced
+              </button>
+              <button
+                type="button"
+                onClick={() => router.push("/exams/medical-entrance")}
+                className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold hover:bg-emerald-700"
+              >
+                NEET UG
+              </button>
+            </div>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {examData.series.slice(0, 3).map((ser, idx) => {
             const PackIcon = seriesIcons[idx % seriesIcons.length];
@@ -518,10 +611,11 @@ export default function OverviewTab({
             );
           })}
         </div>
+        )}
       </section>
 
       {/* ── 4. PRACTICE HUB SPLIT (Non-CPA Exams Only) ── */}
-      {!isCpa && (
+      {!isCpa && hasUnlockedSeries && (
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left: Mock Papers */}
         <div className="bg-white dark:bg-[#0D1829] rounded-[18px] border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs transition-colors flex flex-col">
@@ -757,13 +851,18 @@ export default function OverviewTab({
 
           <button
             type="button"
-            onClick={() =>
-              router.push(`/series/${primarySeriesId}/ai-generator`)
-            }
+            onClick={() => {
+              if (!hasUnlockedSeries || !primarySeriesId) {
+                router.push("/pricing");
+              } else {
+                router.push(`/series/${primarySeriesId}/ai-generator`);
+              }
+            }}
             className="relative z-10 w-full bg-[#FF7014] hover:bg-[#E8600A] text-white text-xs sm:text-[13px] font-extrabold px-5 py-3 rounded-[12px] flex items-center justify-center gap-1.5 transition-colors"
           >
             <Sparkles className="w-4 h-4" />
-            Generate Custom Paper <ArrowRight className="w-4 h-4" />
+            {hasUnlockedSeries ? "Generate Custom Paper" : "Unlock Elite for AI Builder"}{" "}
+            <ArrowRight className="w-4 h-4" />
           </button>
         </div>
       </section>
