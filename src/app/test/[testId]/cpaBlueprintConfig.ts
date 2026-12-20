@@ -148,7 +148,20 @@ function inferPlanAndCounts(testId: string): {
  * Resolves exact AICPA CPA Evolution paper layout, question count, testlets, and weightings
  * so Series List, Instructions, Engine, and Analysis stay 100% mathematically synced.
  */
-export function getCpaPaperConfig(testId: string): CpaPaperConfig {
+export function getSelectedCpaDiscipline(): 'BAR' | 'ISC' | 'TCP' {
+  if (typeof window !== 'undefined') {
+    const saved = window.localStorage.getItem('examboost_cpa_discipline');
+    if (saved === 'BAR' || saved === 'ISC' || saved === 'TCP') {
+      return saved;
+    }
+  }
+  return 'BAR';
+}
+
+export function getCpaPaperConfig(
+  testId: string,
+  selectedDiscipline?: 'BAR' | 'ISC' | 'TCP'
+): CpaPaperConfig {
   const { plan, globalIndex, explicitKind, explicitSection } = inferPlanAndCounts(testId);
 
   // Align counts per plan breakdown (full-mock first as sorted in series page)
@@ -175,8 +188,10 @@ export function getCpaPaperConfig(testId: string): CpaPaperConfig {
     }
   }
 
+  const activeDiscipline = selectedDiscipline || getSelectedCpaDiscipline();
+  const activeCycle: CpaSectionCode[] = ['FAR', 'AUD', 'REG', activeDiscipline];
   const sectionCode: CpaSectionCode =
-    explicitSection || FULL_CYCLE_SECTIONS[(localIdx - 1) % FULL_CYCLE_SECTIONS.length];
+    explicitSection || activeCycle[(localIdx - 1) % activeCycle.length];
   const spec = SECTION_CATALOG[sectionCode];
   const tierLabel = plan === 'elite' ? 'Elite' : plan === 'basic' ? 'Basic' : 'Premium';
 
