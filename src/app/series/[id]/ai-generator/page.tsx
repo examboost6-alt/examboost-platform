@@ -6,7 +6,9 @@ import { useTheme } from 'next-themes';
 import {
   ChevronLeft, Sparkles, BookOpen, Layers,
   ListChecks, Target, BrainCircuit, Activity, CheckCircle2,
-  AlertCircle, Moon, Sun, PlayCircle, LayoutDashboard
+  AlertCircle, Moon, Sun, PlayCircle, LayoutDashboard,
+  Trophy, TrendingUp, BookmarkCheck, CreditCard, Settings,
+  HelpCircle, Menu, X
 } from 'lucide-react';
 import { 
   getStreamQuestionDatabase, 
@@ -118,6 +120,7 @@ export default function AIGenerator() {
   const isCpaExam = courseData.exam === 'US CPA';
 
   const [isClient, setIsClient] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const { theme, setTheme } = useTheme();
 
   const [activeSubjectIndex, setActiveSubjectIndex] = useState(0);
@@ -354,16 +357,139 @@ export default function AIGenerator() {
 
   if (!isClient) return null;
 
+  const sidebarItems = [
+    { id: 'overview', label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard' },
+    { id: 'series', label: 'My Test Series', icon: Trophy, href: '/dashboard' },
+    { id: 'ai', label: 'AI Paper Generator', icon: Sparkles, badge: 'AI', active: true },
+    { id: 'perf', label: 'Results & Analysis', icon: TrendingUp, href: '/dashboard' },
+    { id: 'bookmarks', label: 'Bookmarks & Mistakes', icon: BookmarkCheck, href: '/dashboard' },
+    { id: 'purchases', label: 'My Purchases', icon: CreditCard, href: '/dashboard' },
+    { id: 'profile', label: 'Profile & Settings', icon: Settings, href: '/dashboard' },
+  ];
+
   return (
-    <div className="min-h-screen bg-slate-50/70 dark:bg-[#060D1A] font-sans text-[#142B50] dark:text-slate-100 pb-28 lg:pb-20">
+    <div className="min-h-screen bg-slate-50/70 dark:bg-[#060D1A] font-sans text-[#142B50] dark:text-slate-100 flex">
+      {/* Desktop Dashboard Sidebar */}
+      <aside className="hidden lg:flex lg:flex-col w-64 shrink-0 bg-white dark:bg-[#0B1528] border-r border-slate-200/80 dark:border-slate-800/80 sticky top-0 h-screen">
+        <div className="h-16 px-5 flex items-center gap-2.5 border-b border-slate-200/80 dark:border-slate-800/80">
+          <div className="w-8 h-8 rounded-lg bg-[#142B50] flex items-center justify-center text-white font-black text-sm">
+            EB
+          </div>
+          <span className="font-extrabold text-base tracking-tight text-[#142B50] dark:text-white">
+            EXAM<span className="text-[#FF7014]">BOOST</span>
+          </span>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-3 py-5 space-y-6">
+          <div>
+            <p className="px-3 mb-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+              Student Workspace
+            </p>
+            <nav className="space-y-1">
+              {sidebarItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => {
+                      if (!item.active && item.href) router.push(item.href);
+                    }}
+                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                      item.active
+                        ? 'bg-[#142B50] text-white shadow-sm'
+                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Icon className={`w-4 h-4 ${item.active ? 'text-[#FF7014]' : 'text-slate-400'}`} />
+                      {item.label}
+                    </span>
+                    {item.badge && (
+                      <span className="px-1.5 py-0.5 text-[10px] font-extrabold rounded-md bg-[#FF7014]/15 text-[#FF7014]">
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+
+          <div>
+            <p className="px-3 mb-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+              Quick Links
+            </p>
+            <nav className="space-y-1">
+              <button
+                onClick={() => router.push('/dashboard')}
+                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all"
+              >
+                <HelpCircle className="w-4 h-4 text-slate-400" />
+                Help & Support
+              </button>
+            </nav>
+          </div>
+        </div>
+      </aside>
+
+      {/* Mobile Sidebar Drawer */}
+      {mobileSidebarOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs" onClick={() => setMobileSidebarOpen(false)} />
+          <aside className="relative w-64 max-w-[80vw] bg-white dark:bg-[#0B1528] h-full flex flex-col border-r border-slate-200 dark:border-slate-800 z-10">
+            <div className="h-16 px-4 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
+              <span className="font-extrabold text-base text-[#142B50] dark:text-white">
+                EXAM<span className="text-[#FF7014]">BOOST</span>
+              </span>
+              <button onClick={() => setMobileSidebarOpen(false)} className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <nav className="p-3 space-y-1">
+              {sidebarItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => {
+                      setMobileSidebarOpen(false);
+                      if (!item.active && item.href) router.push(item.href);
+                    }}
+                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                      item.active
+                        ? 'bg-[#142B50] text-white'
+                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Icon className={`w-4 h-4 ${item.active ? 'text-[#FF7014]' : 'text-slate-400'}`} />
+                      {item.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </nav>
+          </aside>
+        </div>
+      )}
+
+      {/* Main Content Column */}
+      <div className="flex-1 min-w-0 flex flex-col pb-28 lg:pb-20">
       {/* Top Navbar */}
-      <header className="bg-white/95 dark:bg-[#0B1528]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 sticky top-0 z-50">
+      <header className="bg-white/95 dark:bg-[#0B1528]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 sm:gap-4 min-w-0">
             <button
+              onClick={() => setMobileSidebarOpen(true)}
+              aria-label="Open Menu"
+              className="lg:hidden w-9 h-9 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-[#142B50] dark:text-slate-300 shrink-0"
+            >
+              <Menu className="w-4 h-4" />
+            </button>
+            <button
               onClick={() => router.push('/dashboard')}
               aria-label="Back to Dashboard"
-              className="w-9 h-9 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-[#E5F3FC] dark:hover:bg-slate-800 transition-colors text-[#142B50] dark:text-slate-300 shrink-0"
+              className="hidden sm:flex w-9 h-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-[#E5F3FC] dark:hover:bg-slate-800 transition-colors text-[#142B50] dark:text-slate-300 shrink-0"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -904,6 +1030,7 @@ export default function AIGenerator() {
         </div>
       )}
 
+      </div>
     </div>
   );
 }
