@@ -937,9 +937,16 @@ function matchesCpaSection(qSubject: string, targetSec: CpaSectionCode): boolean
 
 export function getCpaMockQuestions(testId: string): QuestionType[] {
   const cfg = getCpaPaperConfig(testId);
-  const seedBase = hashTestSeed(testId);
+  const paperIdxMatch = cfg.paperTitle.match(/(\d+)\s*$/);
   const numMatch = testId.toLowerCase().match(/test-(\d+)/);
-  const gIdx = numMatch ? Math.max(1, parseInt(numMatch[1], 10)) : 1;
+  const gIdx = paperIdxMatch
+    ? Math.max(1, parseInt(paperIdxMatch[1], 10))
+    : numMatch
+      ? Math.max(1, parseInt(numMatch[1], 10))
+      : 1;
+  // Normalize seed by paperKind + section + local index so Basic/Premium share Elite's first N papers identically
+  const canonicalSeedKey = `cpa-${cfg.paperKind}-${cfg.sectionCode}-${gIdx}`;
+  const seedBase = hashTestSeed(canonicalSeedKey);
 
   // Normalize static curated bank to 1-based option IDs
   const normalizedStatic = CPA_QUESTION_BANK.map((q) => ({
