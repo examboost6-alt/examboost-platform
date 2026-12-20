@@ -6,7 +6,7 @@ import { useTheme } from 'next-themes';
 import {
   ChevronLeft, Sparkles, BookOpen, Layers,
   ListChecks, Target, BrainCircuit, Activity, CheckCircle2,
-  AlertCircle, Moon, Sun, PlayCircle
+  AlertCircle, Moon, Sun, PlayCircle, LayoutDashboard
 } from 'lucide-react';
 import { 
   getStreamQuestionDatabase, 
@@ -355,31 +355,59 @@ export default function AIGenerator() {
   if (!isClient) return null;
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#060D1A] font-sans text-[#142B50] dark:text-slate-100 pb-28 lg:pb-20">
+    <div className="min-h-screen bg-slate-50/70 dark:bg-[#060D1A] font-sans text-[#142B50] dark:text-slate-100 pb-28 lg:pb-20">
       {/* Top Navbar */}
-      <header className="bg-white/95 dark:bg-[#060D1A]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 sticky top-0 z-50">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <header className="bg-white/95 dark:bg-[#0B1528]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 sticky top-0 z-50">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 sm:gap-4 min-w-0">
             <button
-              onClick={() => router.back()}
-              aria-label="Go back"
-              className="w-10 h-10 flex items-center justify-center rounded-[12px] border border-slate-200 dark:border-slate-700 hover:bg-[#E5F3FC] dark:hover:bg-slate-800 transition-colors text-[#142B50] dark:text-slate-300 shrink-0"
+              onClick={() => router.push('/dashboard')}
+              aria-label="Back to Dashboard"
+              className="w-9 h-9 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-[#E5F3FC] dark:hover:bg-slate-800 transition-colors text-[#142B50] dark:text-slate-300 shrink-0"
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ChevronLeft className="w-4 h-4" />
             </button>
             <div className="min-w-0">
-              <h1 className="text-base sm:text-lg font-extrabold truncate text-[#142B50] dark:text-white">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400 dark:text-slate-500">
+                <button
+                  onClick={() => router.push('/dashboard')}
+                  className="hover:text-[#142B50] dark:hover:text-white transition-colors"
+                >
+                  Dashboard
+                </button>
+                <span>/</span>
+                <button
+                  onClick={() => router.push(`/series/${seriesId}`)}
+                  className="hover:text-[#142B50] dark:hover:text-white transition-colors truncate max-w-[140px] sm:max-w-none"
+                >
+                  {courseData.title}
+                </button>
+              </div>
+              <h1 className="text-sm sm:text-base font-extrabold truncate text-[#142B50] dark:text-white">
                 AI Chapter <span className="text-[#FF7014]">Generator</span>
               </h1>
-              <p className="text-[10px] sm:text-xs font-bold text-[#164A83] dark:text-sky-300 uppercase tracking-widest truncate">{courseData.title}</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             <button
+              onClick={() => router.push('/dashboard')}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold text-[#142B50] dark:text-slate-200 transition-colors"
+            >
+              <LayoutDashboard className="w-3.5 h-3.5 text-[#FF7014]" />
+              Dashboard
+            </button>
+            <button
+              onClick={() => router.push(`/series/${seriesId}`)}
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold text-[#142B50] dark:text-slate-200 transition-colors"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-[#164A83] dark:text-sky-400" />
+              Series Home
+            </button>
+            <button
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
               aria-label="Toggle Dark Mode"
-              className="p-2.5 rounded-[12px] border border-slate-200 dark:border-slate-700 hover:bg-[#E5F3FC] dark:hover:bg-slate-800 text-[#142B50] dark:text-slate-300 transition-colors"
+              className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-[#E5F3FC] dark:hover:bg-slate-800 text-[#142B50] dark:text-slate-300 transition-colors"
             >
               {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
@@ -388,7 +416,7 @@ export default function AIGenerator() {
       </header>
 
       {/* Main Container */}
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 lg:pt-10">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 lg:pt-8">
         {genError && (
           <div className="mb-6 rounded-2xl border border-rose-200 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 px-4 py-3 flex items-center justify-between gap-3 text-rose-700 dark:text-rose-300 text-sm font-semibold">
             <div className="flex items-center gap-2.5">
