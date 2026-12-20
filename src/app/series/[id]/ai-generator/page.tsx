@@ -242,15 +242,30 @@ export default function AIGenerator() {
         ? [...selected11thChapters, ...selected12thChapters]
         : selectedChapters;
 
+      const seenStorageKey = `examboost_ai_seen_${seriesId}`;
+      let seenIds: string[] = [];
+      if (typeof localStorage !== 'undefined') {
+        try {
+          const rawSeen = localStorage.getItem(seenStorageKey);
+          seenIds = rawSeen ? JSON.parse(rawSeen) : [];
+          if (!Array.isArray(seenIds)) seenIds = [];
+        } catch {
+          seenIds = [];
+        }
+      }
+      const seenSet = new Set(seenIds);
+
       const questionDB = isCpaExam ? [] : getStreamQuestionDatabase(stream as 'JEE' | 'NEET');
-      let filteredQuestions = questionDB.filter(q => q.subject === activeSubject.subject && flatChapters.includes(q.chapter));
+      let filteredQuestions = questionDB.filter(
+        q => q.subject === activeSubject.subject && flatChapters.includes(q.chapter) && !seenSet.has(q.id)
+      );
       let finalQuestions: any[] = getRandomQuestions(
         filteredQuestions,
         questionCount,
         difficulty === 'Mixed' ? undefined : difficulty as any
       );
 
-      // Use real AI generation endpoint for US CPA or whenever local bank has insufficient questions
+      // Use real AI generation endpoint for US CPA or whenever local bank has insufficient unseen questions
       if (isCpaExam || finalQuestions.length < Math.min(questionCount, 5)) {
         const aiRes = await fetch('/api/ai/generate-questions', {
           method: 'POST',
@@ -262,6 +277,8 @@ export default function AIGenerator() {
             difficulty,
             questionCount,
             stream,
+            excludeIds: seenIds.slice(-150),
+            syllabusYear: 2027,
           }),
         });
         if (!aiRes.ok) {
@@ -270,6 +287,19 @@ export default function AIGenerator() {
         const aiData = await aiRes.json();
         if (Array.isArray(aiData.questions) && aiData.questions.length > 0) {
           finalQuestions = aiData.questions;
+        }
+      }
+
+      // Record served question IDs so they are not repeated in future AI runs
+      if (typeof localStorage !== 'undefined' && finalQuestions.length > 0) {
+        try {
+          const newIds = finalQuestions
+            .map((q: any) => String(q?.id || q?.question?.slice(0, 60) || ''))
+            .filter(Boolean);
+          const merged = Array.from(new Set([...seenIds, ...newIds])).slice(-500);
+          localStorage.setItem(seenStorageKey, JSON.stringify(merged));
+        } catch {
+          // ignore storage quota errors
         }
       }
       
