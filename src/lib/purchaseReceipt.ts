@@ -91,6 +91,129 @@ function buildFallbackA4PdfBuffer(heading: string, lines: string[]): Buffer {
   return Buffer.from(body, 'utf8');
 }
 
+function buildFallbackReceiptPdfBuffer(payload: PurchaseReceiptPayload): Buffer {
+  const ops: string[] = [];
+  const text = (
+    str: string,
+    x: number,
+    y: number,
+    size = 9.5,
+    bold = false,
+    rgb = '0.118 0.161 0.231'
+  ) => {
+    ops.push(
+      `BT ${bold ? '/F2' : '/F1'} ${size} Tf ${rgb} rg ${x} ${y} Td (${pdfEscapeText(str)}) Tj ET`
+    );
+  };
+  const rect = (
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    fillRgb?: string,
+    strokeRgb?: string
+  ) => {
+    if (fillRgb) {
+      ops.push(`${fillRgb} rg ${x} ${y} ${w} ${h} re f`);
+    }
+    if (strokeRgb) {
+      ops.push(`0.6 w ${strokeRgb} RG ${x} ${y} ${w} ${h} re S`);
+    }
+  };
+  const line = (x1: number, y1: number, x2: number, y2: number, strokeRgb = '0.886 0.910 0.941') => {
+    ops.push(`0.6 w ${strokeRgb} RG ${x1} ${y1} m ${x2} ${y2} l S`);
+  };
+
+  // Header
+  rect(0, 756, 595, 86, '0.078 0.169 0.314');
+  rect(0, 751, 595, 5, '1 0.439 0.078');
+  text('EXAMBOOST', 40, 804, 20, true, '1 1 1');
+  text('OFFICIAL PAYMENT RECEIPT & TAX INVOICE', 40, 784, 9, false, '0.729 0.902 0.992');
+
+  // Status Pill on Header Right
+  rect(445, 792, 110, 22, '0.063 0.725 0.506');
+  text('PAID / ACTIVE', 466, 799, 9, true, '1 1 1');
+  text(`Receipt: ${payload.receiptNumber}`, 445, 774, 8.5, false, '0.886 0.910 0.941');
+
+  // Two-Column Metadata Cards
+  rect(40, 622, 248, 112, '0.973 0.980 0.988', '0.886 0.910 0.941');
+  rect(40, 712, 248, 22, '0.945 0.961 0.976', '0.886 0.910 0.941');
+  text('BILLED TO (STUDENT)', 50, 719, 8.5, true, '0.078 0.169 0.314');
+  text(String(payload.studentName || 'Student').slice(0, 36), 50, 694, 10, true, '0.059 0.090 0.165');
+  text(String(payload.studentEmail || '').slice(0, 40), 50, 678, 8.8, false, '0.278 0.333 0.412');
+  text(`Student ID: ${String(payload.studentId || 'N/A').slice(0, 28)}`, 50, 660, 8.5, false, '0.392 0.455 0.545');
+  text(`Validity: ${String(payload.validityLabel || '').slice(0, 34)}`, 50, 642, 8.5, false, '0.392 0.455 0.545');
+
+  rect(307, 622, 248, 112, '0.973 0.980 0.988', '0.886 0.910 0.941');
+  rect(307, 712, 248, 22, '0.945 0.961 0.976', '0.886 0.910 0.941');
+  text('RECEIPT DETAILS', 317, 719, 8.5, true, '0.078 0.169 0.314');
+  text(`Receipt No: ${payload.receiptNumber}`, 317, 694, 8.8, true, '0.059 0.090 0.165');
+  text(`Date: ${String(payload.purchasedAtFormatted || '').slice(0, 32)}`, 317, 678, 8.5, false, '0.278 0.333 0.412');
+  text(`Order ID: ${String(payload.orderId || '').slice(0, 30)}`, 317, 662, 8.2, false, '0.278 0.333 0.412');
+  text(`Payment ID: ${String(payload.paymentId || '').slice(0, 28)}`, 317, 646, 8.2, false, '0.278 0.333 0.412');
+  text(`Method: ${String(payload.paymentMethodLabel || '').slice(0, 30)}`, 317, 630, 8.2, false, '0.278 0.333 0.412');
+
+  // Plan Banner
+  rect(40, 560, 515, 48, '0.937 0.965 1', '0.749 0.859 0.996');
+  text('PURCHASED PLAN', 52, 591, 8, true, '0.145 0.388 0.922');
+  text(`${payload.planTitle} (${payload.examLabel} - ${payload.planTier})`.slice(0, 74), 52, 572, 11, true, '0.078 0.169 0.314');
+
+  // Breakdown Table
+  const tableTop = 538;
+  rect(40, tableTop - 22, 515, 22, '0.078 0.169 0.314');
+  text('INCLUDED TEST SERIES & RESOURCES', 52, tableTop - 15, 8.5, true, '1 1 1');
+  text('QUANTITY / ACCESS', 440, tableTop - 15, 8.5, true, '1 1 1');
+
+  const rows = (payload.breakdown || []).slice(0, 10);
+  let rowY = tableTop - 22;
+  rows.forEach((row, idx) => {
+    const h = 22;
+    rowY -= h;
+    const bg = idx % 2 === 0 ? '1 1 1' : '0.973 0.980 0.988';
+    rect(40, rowY, 515, h, bg, '0.886 0.910 0.941');
+    text(String(row.label || '').slice(0, 62), 52, rowY + 7, 9, false, '0.118 0.161 0.231');
+    text(String(row.count ?? ''), 440, rowY + 7, 9, true, '0.078 0.169 0.314');
+  });
+
+  // Payment Summary Box
+  const summaryY = Math.max(170, rowY - 82);
+  rect(307, summaryY, 248, 66, '0.973 0.980 0.988', '0.886 0.910 0.941');
+  text('Amount Paid:', 320, summaryY + 44, 9.5, false, '0.278 0.333 0.412');
+  text(formatInrPlain(payload.amountPaid), 450, summaryY + 44, 11, true, '0.078 0.169 0.314');
+  line(320, summaryY + 34, 542, summaryY + 34);
+  text('Status:', 320, summaryY + 16, 9, false, '0.278 0.333 0.412');
+  text('Verified & Active', 450, summaryY + 16, 9.5, true, '0.063 0.725 0.506');
+
+  // Footer
+  line(40, 92, 555, 92);
+  text('ExamBoost Education  |  https://www.examboost.in  |  support@examboost.in', 40, 74, 8.5, true, '0.278 0.333 0.412');
+  text('This is a computer-generated official receipt and does not require a physical signature.', 40, 58, 8, false, '0.392 0.455 0.545');
+
+  const stream = ops.join('\n');
+  const objects = [
+    '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+    '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+    '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>\nendobj\n',
+    `4 0 obj\n<< /Length ${Buffer.byteLength(stream, 'utf8')} >>\nstream\n${stream}\nendstream\nendobj\n`,
+    '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n',
+    '6 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n',
+  ];
+
+  let body = '%PDF-1.4\n';
+  const offsets: number[] = [0];
+  for (const obj of objects) {
+    offsets.push(Buffer.byteLength(body, 'utf8'));
+    body += obj;
+  }
+  const xrefPos = Buffer.byteLength(body, 'utf8');
+  body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (let i = 1; i <= objects.length; i++) {
+    body += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+  }
+  body += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF\n`;
+  return Buffer.from(body, 'utf8');
+}
+
 export interface ReceiptPlanBreakdownRow {
   label: string;
   count: number;
@@ -624,19 +747,7 @@ export async function generateReceiptPdfBuffer(
     });
   } catch (pdfErr) {
     console.error('PDFKit receipt fallback triggered:', pdfErr);
-    return buildFallbackA4PdfBuffer(`Receipt ${payload.receiptNumber} - ${payload.planTitle}`, [
-      `Receipt Number: ${payload.receiptNumber}`,
-      `Date: ${payload.purchasedAtFormatted}`,
-      `Student: ${payload.studentName} (${payload.studentEmail})`,
-      `Plan: ${payload.planTitle} (${payload.examLabel} - ${payload.planTier})`,
-      `Validity: ${payload.validityLabel}`,
-      `Amount Paid: ${formatInrPlain(payload.amountPaid)}`,
-      `Order ID: ${payload.orderId}`,
-      `Payment ID: ${payload.paymentId}`,
-      `Method: ${payload.paymentMethodLabel}`,
-      '',
-      ...payload.breakdown.map((b) => `- ${b.label}: ${b.count}`),
-    ]);
+    return buildFallbackReceiptPdfBuffer(payload);
   }
 }
 
