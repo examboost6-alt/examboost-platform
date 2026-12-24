@@ -4,7 +4,7 @@ import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
 import { resolveEngineeringSeriesId } from '@/lib/engineeringPlans';
 import { resolveMedicalSeriesId } from '@/lib/medicalPlans';
-import { resolveCpaSeriesId } from '@/lib/cpaPlans';
+import { CPA_PLAN_BY_SERIES_ID, resolveCpaSeriesId } from '@/lib/cpaPlans';
 
 function getSupabaseAdmin() {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -90,7 +90,7 @@ export async function POST(req: Request) {
             }
 
             // Independently fetch authoritative price and status from database
-            const { data: series, error: seriesErr } = await supabase
+            let { data: series, error: seriesErr } = await supabase
                 .from('test_series')
                 .select('id, title, price, price_inr, is_active')
                 .eq('id', numericSeriesId)
@@ -101,6 +101,32 @@ export async function POST(req: Request) {
                     { success: false, code: 'DB_ERROR', error: seriesErr.message },
                     { status: 500 }
                 );
+            }
+
+            const cpaSpec = CPA_PLAN_BY_SERIES_ID[String(numericSeriesId)];
+            if (!series && cpaSpec) {
+                const { data: upserted } = await supabase
+                    .from('test_series')
+                    .upsert({
+                        id: cpaSpec.dbSeriesId,
+                        title: cpaSpec.title,
+                        description: cpaSpec.tagline,
+                        price: cpaSpec.priceInr,
+                        price_inr: cpaSpec.priceInr,
+                        total_tests: cpaSpec.totalPapers,
+                        category: 'CPA / CMA / CIA / EA',
+                        exam: 'US CPA',
+                        is_active: true,
+                    })
+                    .select('id, title, price, price_inr, is_active')
+                    .maybeSingle();
+                series = upserted || {
+                    id: cpaSpec.dbSeriesId,
+                    title: cpaSpec.title,
+                    price: cpaSpec.priceInr,
+                    price_inr: cpaSpec.priceInr,
+                    is_active: true,
+                };
             }
 
             if (!series || !series.is_active) {

@@ -170,8 +170,8 @@ export default function TestInstructions({
             </div>
           </div>
 
-          <div className="mt-5 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <div>
+          <div className="mt-5 grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+            <div className="lg:col-span-7">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#142B50] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
                   {examFormat} Official Pattern
@@ -181,7 +181,7 @@ export default function TestInstructions({
                 </span>
               </div>
 
-              <h1 className="font-display mt-3 text-2xl font-extrabold tracking-[-0.025em] text-[#142B50] sm:text-4xl">
+              <h1 className="font-display mt-3 text-2xl font-extrabold leading-tight tracking-[-0.025em] text-[#142B50] sm:text-3xl lg:text-[2.1rem]">
                 {testTitle}
               </h1>
               <p className="mt-1.5 text-sm font-medium text-slate-600">
@@ -190,8 +190,8 @@ export default function TestInstructions({
               </p>
             </div>
 
-            {/* Clean 4-Metric Bar */}
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:shrink-0">
+            {/* Clean 2x2 Metric Grid */}
+            <div className="grid grid-cols-2 gap-3 lg:col-span-5">
               {[
                 { icon: Clock, label: "Duration", val: `${duration} Mins` },
                 {
@@ -208,13 +208,13 @@ export default function TestInstructions({
               ].map(({ icon: Icon, label, val }) => (
                 <div
                   key={label}
-                  className="rounded-xl border border-[#164A83]/15 bg-white px-3.5 py-2.5 shadow-xs"
+                  className="rounded-xl border border-[#164A83]/15 bg-white px-4 py-3 shadow-xs"
                 >
                   <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                     <Icon className="h-3.5 w-3.5 text-[#164A83]" />
                     <span>{label}</span>
                   </div>
-                  <p className="font-display mt-1 text-sm font-extrabold text-[#142B50]">
+                  <p className="font-display mt-1 text-sm font-extrabold text-[#142B50] sm:text-base">
                     {val}
                   </p>
                 </div>
@@ -248,37 +248,111 @@ export default function TestInstructions({
               </div>
             </div>
 
-              <div
-                className={`mt-4 grid grid-cols-1 gap-3 ${
-                  subjectBreakdown.length >= 5
-                    ? "sm:grid-cols-2 lg:grid-cols-3"
-                    : subjectBreakdown.length === 4
-                      ? "sm:grid-cols-2 lg:grid-cols-4"
-                      : "sm:grid-cols-3"
-                }`}
-              >
-                {subjectBreakdown.map((sec: { name: string; qs: number; marks: number; isTbs?: boolean }) => (
-                  <div
-                    key={sec.name}
-                    className="rounded-xl border border-slate-200 bg-[#F8FBFF] p-4"
-                  >
-                    <p className="font-display text-sm font-extrabold text-[#142B50]">
-                      {sec.name}
-                    </p>
-                    <p className="mt-1 text-xs font-bold text-[#164A83]">
-                      {sec.qs}{" "}
-                      {isCpa
-                        ? sec.isTbs
-                          ? "TBS Simulations"
-                          : "MCQs"
-                        : "Questions"}
-                    </p>
-                    <p className="text-[11px] font-medium text-slate-500">
-                      {isCpa ? `${sec.marks}% Weight` : `${sec.marks} Marks`}
-                    </p>
+              {isCpa && subjectBreakdown.length === 5 ? (
+                <div className="mt-4 space-y-4">
+                  {/* Part A: MCQ Testlets (2 balanced cards) */}
+                  <div className="rounded-2xl border border-slate-200 bg-[#F8FBFF] p-4">
+                    <div className="mb-3 flex items-center justify-between">
+                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#164A83]">
+                        Part A — Multiple-Choice Testlets
+                      </span>
+                      <span className="rounded-full bg-[#142B50] px-2.5 py-0.5 text-[10px] font-extrabold text-white">
+                        {cpaCfg?.mcqWeightPct || 50}% Score Weight
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {subjectBreakdown.slice(0, 2).map((sec: { name: string; qs: number; marks: number; isTbs?: boolean }, i: number) => (
+                        <div
+                          key={sec.name}
+                          className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs"
+                        >
+                          <div className="min-w-0">
+                            <span className="inline-block rounded-md bg-[#E5F3FC] px-2 py-0.5 text-[10px] font-extrabold text-[#164A83]">
+                              T{i + 1} • MCQ
+                            </span>
+                            <p className="font-display mt-1.5 truncate text-sm font-extrabold text-[#142B50]">
+                              {sec.name.replace(/^Testlet \d+\s*[—-]\s*/, "")}
+                            </p>
+                            <p className="text-xs font-bold text-slate-600">
+                              {sec.qs} MCQs
+                            </p>
+                          </div>
+                          <span className="shrink-0 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-extrabold text-[#142B50]">
+                            {sec.marks}%
+                          </span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                ))}
-              </div>
+
+                  {/* Part B: TBS Testlets (3 balanced cards) */}
+                  <div className="rounded-2xl border border-slate-200 bg-[#FFFBF7] p-4">
+                    <div className="mb-3 flex items-center justify-between">
+                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#C2410C]">
+                        Part B — Task-Based Simulations (TBS)
+                      </span>
+                      <span className="rounded-full bg-[#FF7014] px-2.5 py-0.5 text-[10px] font-extrabold text-white">
+                        {cpaCfg?.tbsWeightPct || 50}% Score Weight
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      {subjectBreakdown.slice(2, 5).map((sec: { name: string; qs: number; marks: number; isTbs?: boolean }, i: number) => (
+                        <div
+                          key={sec.name}
+                          className="flex flex-col justify-between rounded-xl border border-orange-200/80 bg-white p-3.5 shadow-2xs"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="rounded-md bg-orange-50 px-2 py-0.5 text-[10px] font-extrabold text-[#C2410C]">
+                              T{i + 3} • TBS
+                            </span>
+                            <span className="text-[11px] font-extrabold text-[#142B50]">
+                              {sec.marks}%
+                            </span>
+                          </div>
+                          <p className="font-display mt-2 text-xs font-extrabold text-[#142B50] sm:text-sm">
+                            {sec.name.replace(/^Testlet \d+\s*[—-]\s*/, "")}
+                          </p>
+                          <p className="mt-1 text-xs font-bold text-[#164A83]">
+                            {sec.qs} TBS {sec.qs === 1 ? "Sim" : "Sims"}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div
+                  className={`mt-4 grid grid-cols-1 gap-3 ${
+                    subjectBreakdown.length >= 4
+                      ? "sm:grid-cols-2 lg:grid-cols-4"
+                      : subjectBreakdown.length === 2
+                        ? "sm:grid-cols-2"
+                        : "sm:grid-cols-3"
+                  }`}
+                >
+                  {subjectBreakdown.map((sec: { name: string; qs: number; marks: number; isTbs?: boolean }) => (
+                    <div
+                      key={sec.name}
+                      className="rounded-xl border border-slate-200 bg-[#F8FBFF] p-4"
+                    >
+                      <p className="font-display text-sm font-extrabold text-[#142B50]">
+                        {sec.name}
+                      </p>
+                      <p className="mt-1 text-xs font-bold text-[#164A83]">
+                        {sec.qs}{" "}
+                        {isCpa
+                          ? sec.isTbs
+                            ? "TBS Simulations"
+                            : "MCQs"
+                          : "Questions"}
+                      </p>
+                      <p className="text-[11px] font-medium text-slate-500">
+                        {isCpa ? `${sec.marks}% Weight` : `${sec.marks} Marks`}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* 2. General Examination Rules */}
@@ -287,13 +361,13 @@ export default function TestInstructions({
                 2. General Examination Rules
               </h2>
 
-              <div className="mt-4 space-y-3">
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {(isCpa
                   ? [
                       `The Prometric-style countdown timer tracks remaining time out of ${duration} minutes across all CPA sections.`,
                       "Zero negative marking applies—answer every MCQ and Task-Based Numerical Simulation carefully.",
-                      "Open the built-in Excel Spreadsheet (with =SUM, =AVERAGE, =PV, =FV formulas) and floating Tape Calculator anytime from the top exam bar.",
-                      "When the timer expires, your saved answers and calculation progress submit automatically into your Scaled Score (0–99, Pass ≥ 75) report.",
+                      "Open the built-in Excel Spreadsheet (=SUM, =AVERAGE, =PV, =FV) and floating Tape Calculator anytime from the top bar.",
+                      "When the timer expires, your saved answers auto-submit into your Scaled Score (0–99, Pass ≥ 75) report.",
                     ]
                   : [
                       `The countdown timer at the top of the screen shows remaining time out of ${duration} minutes.`,
@@ -304,12 +378,12 @@ export default function TestInstructions({
                 ).map((rule, idx) => (
                   <div
                     key={idx}
-                    className="flex items-start gap-3 rounded-xl bg-[#F4F8FD] p-3.5"
+                    className="flex items-start gap-3 rounded-xl border border-slate-200/70 bg-[#F4F8FD] p-3.5"
                   >
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#164A83] text-xs font-bold text-white">
                       {idx + 1}
                     </span>
-                    <p className="text-xs leading-relaxed font-medium text-[#142B50] sm:text-sm">
+                    <p className="text-xs leading-relaxed font-medium text-[#142B50]">
                       {rule}
                     </p>
                   </div>
@@ -415,7 +489,7 @@ export default function TestInstructions({
           </div>
 
           {/* RIGHT COLUMN (5/12): Sticky Exam Setup & Launch Card */}
-          <div className="lg:sticky lg:top-24 lg:col-span-5">
+          <div className="lg:sticky lg:top-6 lg:col-span-5">
             <div className="overflow-hidden rounded-[22px] border border-slate-200 bg-white shadow-[0_14px_34px_-16px_rgba(20,43,80,0.14)]">
               {/* Top Navy Card Header */}
               <div className="bg-[#142B50] px-6 py-4 text-white">

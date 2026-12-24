@@ -23,6 +23,7 @@ import {
 import {
   CPA_PLAN_BY_SERIES_ID,
   ORDERED_CPA_PLANS,
+  ORDERED_CPA_SECTION_PACKS,
   resolveCpaSeriesId,
   type CpaPlanSpec,
 } from "@/lib/cpaPlans";
@@ -128,6 +129,18 @@ const MOCK_DB: Record<string, MockSeriesConfig> = {
   "70": buildPlanMockEntry(ORDERED_CPA_PLANS[0]),
   "55": buildPlanMockEntry(ORDERED_CPA_PLANS[1]),
   "56": buildPlanMockEntry(ORDERED_CPA_PLANS[2]),
+  "mock-cpa-far-pack": buildPlanMockEntry(ORDERED_CPA_SECTION_PACKS[0]),
+  "mock-cpa-aud-pack": buildPlanMockEntry(ORDERED_CPA_SECTION_PACKS[1]),
+  "mock-cpa-reg-pack": buildPlanMockEntry(ORDERED_CPA_SECTION_PACKS[2]),
+  "mock-cpa-bar-pack": buildPlanMockEntry(ORDERED_CPA_SECTION_PACKS[3]),
+  "mock-cpa-isc-pack": buildPlanMockEntry(ORDERED_CPA_SECTION_PACKS[4]),
+  "mock-cpa-tcp-pack": buildPlanMockEntry(ORDERED_CPA_SECTION_PACKS[5]),
+  "71": buildPlanMockEntry(ORDERED_CPA_SECTION_PACKS[0]),
+  "72": buildPlanMockEntry(ORDERED_CPA_SECTION_PACKS[1]),
+  "73": buildPlanMockEntry(ORDERED_CPA_SECTION_PACKS[2]),
+  "74": buildPlanMockEntry(ORDERED_CPA_SECTION_PACKS[3]),
+  "75": buildPlanMockEntry(ORDERED_CPA_SECTION_PACKS[4]),
+  "76": buildPlanMockEntry(ORDERED_CPA_SECTION_PACKS[5]),
 };
 
 const SERIES_FAQS = [
@@ -231,6 +244,7 @@ export default function SeriesPage() {
   const [selectedTierId, setSelectedTierId] = useState<string>("premium");
   const [activeTab, setActiveTab] = useState<"tests" | "syllabus">("tests");
   const [testFilter, setTestFilter] = useState<string>("all");
+  const [sectionFilter, setSectionFilter] = useState<string>("ALL");
   const [showAllTests, setShowAllTests] = useState<boolean>(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [isClient, setIsClient] = useState(false);
@@ -609,7 +623,7 @@ export default function SeriesPage() {
           const cpaSpec = isCpa ? getCpaPaperConfig(testId) : null;
 
           const catTitle = isCpa && cpaSpec
-            ? cpaSpec.paperTitle.replace(/^US CPA (Basic|Premium|Elite) — /, "")
+            ? cpaSpec.paperTitle.replace(/^US CPA (Basic|Premium|Elite|[A-Z]{3} Pack) — /, "")
             : cat.key === "full-mock"
               ? isAdv
                 ? `JEE Advanced Mock Session ${String(sessionNum).padStart(2, "0")} — Paper ${paperNum}`
@@ -706,13 +720,26 @@ export default function SeriesPage() {
     }));
   })();
 
-  const visibleTests =
-    testFilter === "all"
-      ? tests
-      : testFilter === "free"
-        ? tests.filter((t) => t.isFree)
-        : tests.filter((t) => t.categoryKey === testFilter);
+  const isJeeAdvancedSeries = /advanced/i.test(
+    `${courseData.title} ${courseData.exam}`
+  );
+  const isMedicalSeries = /neet|medical/i.test(
+    `${courseData.title} ${courseData.exam}`
+  );
+  const isCpaSeries = /us\s*cpa|\bcpa\b|far\s+practice|aud\s+practice|reg\s+practice|bar\s+practice|isc\s+practice|tcp\s+practice/i.test(
+    `${courseData.title} ${courseData.exam}`
+  );
 
+  const visibleTests = tests.filter((t) => {
+    if (testFilter === "free" && !t.isFree) return false;
+    if (testFilter !== "all" && testFilter !== "free" && t.categoryKey !== testFilter) {
+      return false;
+    }
+    if (isCpaSeries && sectionFilter !== "ALL") {
+      if (!t.title.toUpperCase().includes(sectionFilter)) return false;
+    }
+    return true;
+  });
   const discountPercent =
     activeOriginalPrice && activeOriginalPrice > activePrice
       ? Math.round(
@@ -720,15 +747,6 @@ export default function SeriesPage() {
         )
       : 0;
 
-  const isJeeAdvancedSeries = /advanced/i.test(
-    `${courseData.title} ${courseData.exam}`
-  );
-  const isMedicalSeries = /neet|medical/i.test(
-    `${courseData.title} ${courseData.exam}`
-  );
-  const isCpaSeries = /us\s*cpa|\bcpa\b/i.test(
-    `${courseData.title} ${courseData.exam}`
-  );
   const freeDiagnosticTestId = planSpec
     ? planSpec.freeMockTestId
     : isCpaSeries
@@ -801,7 +819,7 @@ export default function SeriesPage() {
                   {planSpec.examLabel}:
                 </span>
                 {(planSpec.examTrack === "us-cpa"
-                  ? ORDERED_CPA_PLANS
+                  ? ("isSectionPack" in planSpec && planSpec.isSectionPack ? ORDERED_CPA_SECTION_PACKS : ORDERED_CPA_PLANS)
                   : planSpec.examTrack === "neet-ug"
                     ? ORDERED_MEDICAL_PLANS
                     : planSpec.examTrack === "jee-advanced"
@@ -990,86 +1008,149 @@ export default function SeriesPage() {
           <div className="flex flex-col items-start gap-8 lg:flex-row">
             {/* LEFT COLUMN (7/12): Free Trial Card, Mock Tests & Syllabus */}
             <div className="w-full lg:w-7/12">
-              {/* Clean Tabs + Filter */}
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab("tests")}
-                    className={`cursor-pointer rounded-[10px] px-4 py-2 text-xs font-bold transition-colors sm:text-sm ${
-                      activeTab === "tests"
-                        ? "bg-[#142B50] text-white"
-                        : "text-slate-600 hover:bg-[#F4F8FD]"
-                    }`}
-                  >
-                    {courseData.testCount > 0
-                      ? `Mock Tests (${courseData.testCount})`
-                      : "Free Trial & AI Tests"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab("syllabus")}
-                    className={`cursor-pointer rounded-[10px] px-4 py-2 text-xs font-bold transition-colors sm:text-sm ${
-                      activeTab === "syllabus"
-                        ? "bg-[#142B50] text-white"
-                        : "text-slate-600 hover:bg-[#F4F8FD]"
-                    }`}
-                  >
-                    Syllabus &amp; Pattern
-                  </button>
+              {/* Structured Tabs + Organized Filter Toolbar */}
+              <div className="mb-6 space-y-3">
+                {/* Row 1: Primary Tabs + Count */}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+                  <div className="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 p-1">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("tests")}
+                      className={`cursor-pointer rounded-[10px] px-4 py-2 text-xs font-bold transition-colors sm:text-sm ${
+                        activeTab === "tests"
+                          ? "bg-[#142B50] text-white shadow-2xs"
+                          : "text-slate-600 hover:text-[#142B50]"
+                      }`}
+                    >
+                      {courseData.testCount > 0
+                        ? `Mock Tests (${courseData.testCount})`
+                        : "Free Trial & AI Tests"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("syllabus")}
+                      className={`cursor-pointer rounded-[10px] px-4 py-2 text-xs font-bold transition-colors sm:text-sm ${
+                        activeTab === "syllabus"
+                          ? "bg-[#142B50] text-white shadow-2xs"
+                          : "text-slate-600 hover:text-[#142B50]"
+                      }`}
+                    >
+                      Syllabus &amp; Pattern
+                    </button>
+                  </div>
+
+                  {activeTab === "tests" && hasFixedTests && (
+                    <span className="text-xs font-bold text-slate-500">
+                      Showing <strong className="text-[#142B50]">{visibleTests.length}</strong> of {tests.length} assessments
+                    </span>
+                  )}
                 </div>
 
+                {/* Row 2: Clean Structured Category Grid */}
                 {activeTab === "tests" && hasFixedTests && (
-                  <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-1.5 text-xs font-bold shadow-2xs">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setTestFilter("all");
-                        setShowAllTests(false);
-                      }}
-                      className={`cursor-pointer rounded-lg px-3 py-1.5 transition ${
-                        testFilter === "all"
-                          ? "bg-[#142B50] text-white"
-                          : "text-slate-600 hover:bg-[#EDF7FD]"
-                      }`}
-                    >
-                      All ({tests.length})
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setTestFilter("free")}
-                      className={`cursor-pointer rounded-lg px-3 py-1.5 transition ${
-                        testFilter === "free"
-                          ? "bg-emerald-600 text-white"
-                          : "text-emerald-700 hover:bg-emerald-50"
-                      }`}
-                    >
-                      Free Mock
-                    </button>
-                    {planSpec &&
-                      planSpec.breakdown.map((cat) => (
-                        <button
-                          key={cat.key}
-                          type="button"
-                          onClick={() => setTestFilter(cat.key)}
-                          className={`cursor-pointer rounded-lg px-2.5 py-1.5 transition ${
-                            testFilter === cat.key
-                              ? "bg-[#164A83] text-white"
-                              : "text-slate-600 hover:bg-[#EDF7FD]"
-                          }`}
-                        >
-                          {cat.key === "full-mock"
-                            ? "Full Mocks"
-                            : cat.key === "chapter"
-                              ? "Chapter-wise"
-                              : cat.key === "part-syllabus"
-                                ? "Part Syllabus"
-                                : cat.key === "pyq"
-                                  ? "Actual PYQs"
-                                  : cat.label}{" "}
-                          ({cat.count})
-                        </button>
-                      ))}
+                  <div className="rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-2xs space-y-2.5">
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTestFilter("all");
+                          setShowAllTests(false);
+                        }}
+                        className={`flex cursor-pointer items-center justify-between gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition ${
+                          testFilter === "all"
+                            ? "bg-[#142B50] text-white"
+                            : "bg-[#F8FBFF] text-slate-700 hover:bg-[#EDF7FD]"
+                        }`}
+                      >
+                        <span className="truncate">All Sets</span>
+                        <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-extrabold ${testFilter === "all" ? "bg-white/20 text-white" : "bg-white text-[#142B50]"}`}>
+                          {tests.length}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setTestFilter("free")}
+                        className={`flex cursor-pointer items-center justify-between gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition ${
+                          testFilter === "free"
+                            ? "bg-emerald-600 text-white"
+                            : "bg-emerald-50/80 text-emerald-800 hover:bg-emerald-100"
+                        }`}
+                      >
+                        <span className="truncate">Free Demo</span>
+                        <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-extrabold ${testFilter === "free" ? "bg-white/20 text-white" : "bg-white text-emerald-700"}`}>
+                          {tests.filter((t) => t.isFree).length}
+                        </span>
+                      </button>
+
+                      {planSpec &&
+                        [...planSpec.breakdown]
+                          .sort((a, b) => (a.key === "full-mock" ? -1 : b.key === "full-mock" ? 1 : 0))
+                          .map((cat) => {
+                            const shortLabel =
+                              cat.key === "full-mock"
+                                ? isCpaSeries
+                                  ? "4-Hr Mocks"
+                                  : "Full Mocks"
+                                : cat.key === "mcq-drill"
+                                  ? "MCQ Drills"
+                                  : cat.key === "tbs-set"
+                                    ? "TBS Sets"
+                                    : cat.key === "aicpa-released"
+                                      ? "AICPA Sets"
+                                      : cat.key === "chapter"
+                                        ? "Chapters"
+                                        : cat.key === "part-syllabus"
+                                          ? "Part Tests"
+                                          : cat.key === "pyq"
+                                            ? "PYQ Papers"
+                                            : cat.label;
+                            const active = testFilter === cat.key;
+                            return (
+                              <button
+                                key={cat.key}
+                                type="button"
+                                onClick={() => setTestFilter(cat.key)}
+                                className={`flex cursor-pointer items-center justify-between gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition ${
+                                  active
+                                    ? "bg-[#164A83] text-white"
+                                    : "bg-[#F8FBFF] text-slate-700 hover:bg-[#EDF7FD]"
+                                }`}
+                              >
+                                <span className="truncate">{shortLabel}</span>
+                                <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-extrabold ${active ? "bg-white/20 text-white" : "bg-white text-[#142B50]"}`}>
+                                  {cat.count}
+                                </span>
+                              </button>
+                            );
+                          })}
+                    </div>
+
+                    {/* Row 3 (CPA only): Section Pills */}
+                    {isCpaSeries && !(planSpec && "isSectionPack" in planSpec && planSpec.isSectionPack) && (
+                      <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2">
+                        <span className="px-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                          Section:
+                        </span>
+                        {["ALL", "FAR", "AUD", "REG", "BAR", "ISC", "TCP"].map((sec) => {
+                          const active = sectionFilter === sec;
+                          return (
+                            <button
+                              key={sec}
+                              type="button"
+                              onClick={() => setSectionFilter(sec)}
+                              className={`cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-extrabold transition ${
+                                active
+                                  ? "bg-[#FF7014] text-white"
+                                  : "bg-slate-100 text-[#142B50] hover:bg-[#EDF7FD]"
+                              }`}
+                            >
+                              {sec === "ALL" ? "All Sections" : sec}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -1293,62 +1374,88 @@ export default function SeriesPage() {
                           ? nonPairedTests.slice(0, 8)
                           : nonPairedTests
                         ).map((test) => {
+                          const cpaSecCode = isCpaSeries
+                            ? ["FAR", "AUD", "REG", "BAR", "ISC", "TCP"].find((s) =>
+                                test.title.toUpperCase().includes(s)
+                              ) || "CPA"
+                            : null;
+                          const catShortLabel =
+                            test.categoryKey === "full-mock"
+                              ? isCpaSeries
+                                ? "4-Hr Prometric Mock"
+                                : "Full Mock"
+                              : test.categoryKey === "mcq-drill"
+                                ? "Blueprint MCQ Drill"
+                                : test.categoryKey === "tbs-set"
+                                  ? "Exhibit TBS Set"
+                                  : test.categoryKey === "aicpa-released"
+                                    ? "AICPA Released"
+                                    : test.categoryKey === "pyq"
+                                      ? "Actual PYQ"
+                                      : test.categoryLabel;
+                          const cleanTitle = test.title.replace(
+                            /\s*•\s*Free Trial$/i,
+                            ""
+                          );
                           const catBadgeStyle = test.isFree
                             ? "bg-emerald-600 text-white"
                             : test.categoryKey === "full-mock"
                               ? "bg-[#142B50] text-white"
-                              : test.categoryKey === "pyq"
+                              : test.categoryKey === "tbs-set"
                                 ? "bg-[#FF7014] text-white"
-                                : test.categoryKey === "chapter"
-                                  ? "bg-[#E5F3FC] text-[#164A83]"
-                                  : "bg-slate-100 text-[#142B50]";
+                                : test.categoryKey === "aicpa-released"
+                                  ? "bg-[#164A83] text-white"
+                                  : test.categoryKey === "pyq"
+                                    ? "bg-[#FF7014] text-white"
+                                    : "bg-[#E5F3FC] text-[#142B50]";
                           return (
                           <div
                             key={test.id}
-                            className={`flex flex-col justify-between gap-4 rounded-[16px] border p-4 transition-all sm:flex-row sm:items-center sm:p-5 ${
+                            className={`flex flex-col justify-between gap-4 rounded-[16px] border p-4 transition-all sm:flex-row sm:items-center sm:px-5 sm:py-4 ${
                               test.isFree
                                 ? "border-emerald-500/60 bg-[#F4FBF7] shadow-xs"
-                                : "border-slate-200/90 bg-white hover:border-[#164A83]/40 shadow-2xs"
+                                : "border-slate-200/90 bg-white hover:border-[#164A83]/45 shadow-2xs"
                             }`}
                           >
-                            <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                            <div className="flex min-w-0 flex-1 items-center gap-4">
                               <div
-                                className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl font-bold ${catBadgeStyle}`}
+                                className={`flex h-[52px] w-[52px] shrink-0 flex-col items-center justify-center rounded-xl font-bold ${catBadgeStyle}`}
                               >
-                                <span className="text-[9px] font-bold uppercase tracking-wider opacity-85">
-                                  {test.categoryKey === "pyq" ? "PYQ" : "TEST"}
+                                <span className="text-[9px] font-extrabold uppercase tracking-wider opacity-90">
+                                  {cpaSecCode || (test.categoryKey === "pyq" ? "PYQ" : "TEST")}
                                 </span>
-                                <span className="text-base font-extrabold leading-none">
+                                <span className="mt-0.5 text-base font-extrabold leading-none">
                                   {String(test.number).padStart(2, "0")}
                                 </span>
                               </div>
 
-                              <div className="min-w-0 flex-1">
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <h3 className="font-display text-sm font-extrabold text-[#142B50] sm:text-base">
-                                    {test.title}
-                                  </h3>
+                              <div className="min-w-0 flex-1 space-y-1">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#164A83]">
+                                    {catShortLabel}
+                                  </span>
                                   {test.isFree && (
-                                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">
+                                    <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-emerald-800">
                                       100% Free Demo
-                                    </span>
-                                  )}
-                                  {test.freePaperNote && (
-                                    <span className="rounded-md bg-[#E5F3FC] px-2 py-0.5 text-[10px] font-bold text-[#164A83]">
-                                      {test.freePaperNote}
                                     </span>
                                   )}
                                 </div>
 
-                                <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs font-medium text-slate-500">
+                                <h3 className="font-display truncate text-sm font-extrabold text-[#142B50] sm:text-[15px]">
+                                  {cleanTitle}
+                                </h3>
+
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-slate-500">
                                   <span className="inline-flex items-center gap-1">
                                     <HelpCircle className="h-3.5 w-3.5 text-[#164A83]" />
-                                    {test.questions} Questions
+                                    {test.questions} Qs
                                   </span>
+                                  <span className="text-slate-300">•</span>
                                   <span className="inline-flex items-center gap-1">
                                     <Award className="h-3.5 w-3.5 text-[#FF7014]" />
-                                    {test.marks} Marks
+                                    {isCpaSeries ? "0–99 Scale (Pass 75)" : `${test.marks} Marks`}
                                   </span>
+                                  <span className="text-slate-300">•</span>
                                   <span className="inline-flex items-center gap-1">
                                     <Clock className="h-3.5 w-3.5 text-slate-400" />
                                     {test.duration}
@@ -1357,30 +1464,30 @@ export default function SeriesPage() {
                               </div>
                             </div>
 
-                            <div className="shrink-0">
+                            <div className="shrink-0 sm:w-[162px]">
                               {test.isFree ? (
                                 <button
                                   type="button"
                                   onClick={() => startTestDirectly(test.id)}
-                                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-emerald-700 sm:w-auto sm:text-sm"
+                                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white transition-colors hover:bg-emerald-700"
                                 >
-                                  <PlayCircle className="h-4 w-4" />
+                                  <PlayCircle className="h-4 w-4 shrink-0" />
                                   <span>Start Free Mock</span>
                                 </button>
                               ) : isPurchased ? (
                                 <button
                                   type="button"
                                   onClick={() => startTestDirectly(test.id)}
-                                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#164A83] px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#142B50] sm:w-auto sm:text-sm"
+                                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#164A83] px-4 py-2.5 text-xs font-extrabold text-white transition-colors hover:bg-[#142B50]"
                                 >
-                                  <PlayCircle className="h-4 w-4" />
+                                  <PlayCircle className="h-4 w-4 shrink-0" />
                                   <span>Start Test</span>
                                 </button>
                               ) : (
                                 <button
                                   type="button"
                                   onClick={initiatePayment}
-                                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-[#F8FBFF] px-4 py-2.5 text-xs font-bold text-[#142B50] transition-colors hover:border-[#164A83] hover:bg-[#E5F3FC] sm:w-auto sm:text-sm"
+                                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-[#F8FBFF] px-4 py-2.5 text-xs font-extrabold text-[#142B50] transition-colors hover:border-[#164A83] hover:bg-[#E5F3FC]"
                                 >
                                   <Lock className="h-3.5 w-3.5 text-[#FF7014]" />
                                   <span>Unlock Test</span>

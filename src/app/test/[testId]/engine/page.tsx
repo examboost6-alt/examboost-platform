@@ -1050,8 +1050,21 @@ function UltraModernTestEngine() {
                 <span>{formatTime(timeLeft)}</span>
               </div>
 
-              {/* Right: Save & Close + Submit (Matches Becker Header) */}
+              {/* Right: Exam Day Fullscreen + Save & Close + Submit (Matches Becker Header) */}
               <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={toggleFullscreen}
+                  className="hidden cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-bold text-[#0F294A] transition-colors hover:bg-[#EDF7FD] sm:inline-flex"
+                  title="Prometric Exam Day Simulator Fullscreen"
+                >
+                  {isFullscreen ? (
+                    <Minimize2 className="h-3.5 w-3.5 text-[#FF7014]" />
+                  ) : (
+                    <Maximize2 className="h-3.5 w-3.5 text-[#164A83]" />
+                  )}
+                  <span>{isFullscreen ? "Exit Sim" : "Exam Day Sim"}</span>
+                </button>
                 <button
                   type="button"
                   onClick={handleSaveAndClose}

@@ -497,16 +497,41 @@ function buildMockTestsForWorkspace(
       }
     }
   } else if (workspaceKey === 'finance-accounting') {
+    const titleLower = pkg.title.toLowerCase();
+    const sid = pkg.seriesId;
+    const sectionPackMatch =
+      sid === 71 || /\bfar\s+practice\s+pack\b/.test(titleLower)
+        ? { prefix: 'mock-cpa-far-pack', count: 15 }
+        : sid === 72 || /\baud\s+practice\s+pack\b/.test(titleLower)
+          ? { prefix: 'mock-cpa-aud-pack', count: 15 }
+          : sid === 73 || /\breg\s+practice\s+pack\b/.test(titleLower)
+            ? { prefix: 'mock-cpa-reg-pack', count: 15 }
+            : sid === 74 || /\bbar\s+practice\s+pack\b/.test(titleLower)
+              ? { prefix: 'mock-cpa-bar-pack', count: 12 }
+              : sid === 75 || /\bisc\s+practice\s+pack\b/.test(titleLower)
+                ? { prefix: 'mock-cpa-isc-pack', count: 12 }
+                : sid === 76 || /\btcp\s+practice\s+pack\b/.test(titleLower)
+                  ? { prefix: 'mock-cpa-tcp-pack', count: 12 }
+                  : null;
+
     const isBasicTier = /basic/i.test(pkg.planTier);
     const isEliteTier = /elite|ultimate/i.test(pkg.planTier);
-    const prefix = isEliteTier
-      ? 'mock-cpa-elite'
-      : isBasicTier
-        ? 'mock-cpa-basic'
-        : 'mock-cpa-premium';
-    const totalCount = isEliteTier ? 80 : isBasicTier ? 25 : 50;
+    const prefix = sectionPackMatch
+      ? sectionPackMatch.prefix
+      : isEliteTier
+        ? 'mock-cpa-elite'
+        : isBasicTier
+          ? 'mock-cpa-basic'
+          : 'mock-cpa-premium';
+    const totalCount = sectionPackMatch
+      ? sectionPackMatch.count
+      : isEliteTier
+        ? 80
+        : isBasicTier
+          ? 25
+          : 50;
 
-    // Generate all 25 / 50 / 80 active CPA assessments matching /series/mock-cpa-* IDs 1:1
+    // Generate all active CPA assessments matching /series/mock-cpa-* IDs 1:1
     for (let i = 1; i <= totalCount; i++) {
       const id = `${prefix}-test-${i}`;
       const cfg = getCpaPaperConfig(id);

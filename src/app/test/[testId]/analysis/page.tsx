@@ -3,18 +3,6 @@
 import React, { useEffect, useState, Suspense, useMemo } from "react";
 import { useSearchParams, useRouter, useParams } from "next/navigation";
 import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  PieChart,
-  Pie,
-  Cell,
-} from "recharts";
-import {
   Activity,
   AlertCircle,
   AlertTriangle,
@@ -36,6 +24,10 @@ import {
   X,
 } from "lucide-react";
 import QuestionDiagram from "../components/QuestionDiagram";
+import {
+  buildExplainMyAnswer,
+  categorizeCpaMistake,
+} from "@/lib/cpaFeatures";
 import {
   calculateCpaScaledScore,
   getCpaMockQuestions,
@@ -233,11 +225,7 @@ function AnalysisContent() {
   const [bookmarkedKeys, setBookmarkedKeys] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState<"overview" | "topics" | "solutions">("overview");
   const [solutionPage, setSolutionPage] = useState(1);
-  const [mountedCharts, setMountedCharts] = useState(false);
-
-  useEffect(() => {
-    setMountedCharts(true);
-  }, []);
+  const [compactSolutions, setCompactSolutions] = useState(false);
 
   useEffect(() => {
     const queryAttemptId = searchParams.get("attemptId");
@@ -500,9 +488,8 @@ function AnalysisContent() {
           ? "Passing Credit Standard Earned (75+ Scaled Score)"
           : `${Math.max(1, 75 - scaled)} scaled points below the 75 AICPA passing standard`,
         categoryBenchmarks: [
-          { label: "Credit Passing", value: "75 / 99 Scaled", dot: "bg-emerald-600" },
-          { label: "Target Safe Zone", value: "82+ / 99 Scaled", dot: "bg-[#164A83]" },
-          { label: "Elijah Watt Sells", value: "95.5+ Average", dot: "bg-[#FF7014]" },
+          { label: "Passing Standard", value: "75 / 99 Scaled", dot: "bg-emerald-600" },
+          { label: "Safe Zone Target", value: "82+ / 99 Scaled", dot: "bg-[#164A83]" },
         ],
       };
     }
@@ -766,34 +753,6 @@ function AnalysisContent() {
     [filteredQuestions, safeSolPage]
   );
 
-  const testletChartData = useMemo(
-    () =>
-      subjects.map((sub) => {
-        const s = subjectWiseStats[sub] || {
-          total: 0,
-          correct: 0,
-          incorrect: 0,
-          unattempted: 0,
-        };
-        return {
-          name: sub.replace(": ", " "),
-          Correct: s.correct,
-          Wrong: s.incorrect,
-          Skipped: s.unattempted,
-        };
-      }),
-    [subjects, subjectWiseStats]
-  );
-
-  const pieData = useMemo(() => {
-    const arr = [
-      { name: "Correct", value: stats.correct, color: "#10B981" },
-      { name: "Incorrect", value: stats.incorrect, color: "#F43F5E" },
-      { name: "Skipped", value: stats.unattempted, color: "#94A3B8" },
-    ].filter((d) => d.value > 0);
-    return arr.length > 0 ? arr : [{ name: "Pending", value: 1, color: "#CBD5E1" }];
-  }, [stats.correct, stats.incorrect, stats.unattempted]);
-
   const handleRetake = () => {
     router.push(`/test/${testId}/instructions`);
   };
@@ -852,11 +811,11 @@ function AnalysisContent() {
           </div>
         </div>
 
-        {/* 1. COMPACT 2-PANEL VISUAL SUMMARY (No Nested White Box Clutter) */}
+        {/* 1. CLEAN 2-PANEL SCORE HERO & 2x2 TELEMETRY SCORECARD */}
         <section className="grid grid-cols-1 overflow-hidden rounded-2xl border border-[#1E3A66] bg-[#142B50] text-white lg:grid-cols-12">
-          {/* Left Navy Score & Actions */}
+          {/* Left Navy Score, Section Split & Primary Actions */}
           <div className="flex flex-col justify-between gap-5 p-6 sm:p-7 lg:col-span-7">
-            <div className="space-y-3">
+            <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-sky-200">
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
@@ -871,35 +830,35 @@ function AnalysisContent() {
                 >
                   {stats.isCpa
                     ? examStanding.qualified
-                      ? "Credit Passed (75+)"
-                      : "Below 75 Credit"
+                      ? "Passed (75+ Credit)"
+                      : "Below 75 Pass Target"
                     : examStanding.qualified
                       ? "Cutoff Qualified"
                       : "Below Cutoff"}
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-baseline gap-4 pt-1">
+              <div className="flex flex-wrap items-center gap-5">
                 <div className="tabular-nums">
-                  <span className="text-4xl font-black text-white sm:text-5xl">
+                  <span className="text-5xl font-black tracking-tight text-white">
                     {stats.score}
                   </span>
-                  <span className="ml-1 text-base font-bold text-sky-200">
+                  <span className="ml-1.5 text-lg font-bold text-sky-200">
                     /{maxScore}
                   </span>
                 </div>
-                <div className="text-xs font-semibold text-sky-100/90">
-                  <p className="font-extrabold text-white">
+                <div className="border-l border-white/15 pl-4 text-xs font-semibold text-sky-100/90">
+                  <p className="text-sm font-extrabold text-white">
                     {stats.isCpa
                       ? `AICPA Band: ${examStanding.percentile}`
                       : `Estimated AIR: #${examStanding.rank.toLocaleString("en-IN")}`}
                   </p>
-                  <p>{examStanding.statusText}</p>
+                  <p className="mt-0.5 text-sky-200">{examStanding.statusText}</p>
                 </div>
               </div>
 
-              {/* Integrated Credit Meter Bar (Eliminates standalone Credit Box!) */}
-              <div className="space-y-1.5 pt-1">
+              {/* Integrated Scaled Target Meter */}
+              <div className="space-y-1.5">
                 <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-white/15">
                   <div
                     className={`h-full rounded-full ${
@@ -916,15 +875,38 @@ function AnalysisContent() {
                 </div>
                 <div className="flex justify-between text-[11px] font-bold text-sky-200">
                   <span>
-                    {stats.isCpa && cpaSplit
-                      ? `MCQ (50%): ${cpaSplit.mcqPct}%  •  TBS (50%): ${cpaSplit.tbsPct}%`
+                    {stats.isCpa
+                      ? "Current Scaled Progress"
                       : `Percentile: ${examStanding.percentile}%ile`}
                   </span>
                   <span>
-                    {stats.isCpa ? "Pass Standard: 75 / 99" : examStanding.cutoffTargetLabel}
+                    {stats.isCpa ? "Target: 75 / 99 Pass" : examStanding.cutoffTargetLabel}
                   </span>
                 </div>
               </div>
+
+              {stats.isCpa && cpaSplit && (
+                <div className="grid grid-cols-2 gap-2.5 pt-0.5">
+                  <div className="rounded-xl border border-white/12 bg-white/8 px-3.5 py-2.5">
+                    <div className="flex items-center justify-between text-[11px] font-bold text-sky-200">
+                      <span>MCQs (50% Weight)</span>
+                      <span className="text-white">{cpaSplit.mcqPct}%</span>
+                    </div>
+                    <p className="mt-0.5 text-xs font-extrabold text-white">
+                      {cpaSplit.mcqCorrect} / {cpaSplit.mcqTotal} Correct
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-white/12 bg-white/8 px-3.5 py-2.5">
+                    <div className="flex items-center justify-between text-[11px] font-bold text-sky-200">
+                      <span>TBS Exhibits (50% Weight)</span>
+                      <span className="text-white">{cpaSplit.tbsPct}%</span>
+                    </div>
+                    <p className="mt-0.5 text-xs font-extrabold text-white">
+                      {cpaSplit.tbsCorrect} / {cpaSplit.tbsTotal} Correct
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="flex flex-wrap gap-2.5">
@@ -954,101 +936,114 @@ function AnalysisContent() {
                 className="inline-flex items-center gap-2 rounded-xl bg-white/15 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-white/25"
               >
                 <Target className="h-4 w-4 text-[#FF9B57]" />
-                {weakTopics.length} Priority Topics
+                {weakTopics.length > 0
+                  ? `${weakTopics.length} Priority Topics`
+                  : `All ${topicStatsList.length} Topics`}
               </button>
             </div>
           </div>
 
-          {/* Right Rich Tinted Visual Chart & Core Telemetry (NO 5 White Boxes!) */}
-          <div className="flex flex-col justify-between gap-4 border-t border-white/15 bg-[#DCEEFF] p-5 text-[#142B50] sm:p-6 lg:col-span-5 lg:border-t-0 lg:border-l">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-[#164A83]">
-                Attempt Distribution
-              </span>
-              <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-[#142B50]">
+          {/* Right Clean 2x2 KPI Telemetry Grid & Benchmarks */}
+          <div className="flex flex-col justify-between gap-4 border-t border-white/15 bg-[#EAF3FD] p-5 text-[#142B50] sm:p-6 lg:col-span-5 lg:border-t-0 lg:border-l">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <span className="text-xs font-extrabold uppercase tracking-wider text-[#164A83]">
+                  Scorecard Summary
+                </span>
+                <p className="text-[11px] font-semibold text-slate-600">
+                  {stats.correct + stats.incorrect} of {totalQuestions} questions attempted
+                </p>
+              </div>
+              <span className="rounded-full border border-[#164A83]/15 bg-white px-3 py-1 text-xs font-extrabold text-[#142B50]">
                 {accuracy}% Accuracy
               </span>
             </div>
 
-            <div className="flex items-center gap-4">
-              <div className="h-32 w-32 shrink-0">
-                {mountedCharts ? (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={pieData}
-                        dataKey="value"
-                        innerRadius={34}
-                        outerRadius={54}
-                        paddingAngle={3}
-                        stroke="none"
-                      >
-                        {pieData.map((entry, idx) => (
-                          <Cell key={idx} fill={entry.color} />
-                        ))}
-                      </Pie>
-                      <Tooltip />
-                    </PieChart>
-                  </ResponsiveContainer>
-                ) : null}
-              </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => scrollToSolutions({ status: "correct", topic: "all" })}
+                className="rounded-xl border border-emerald-200/80 bg-white p-3 text-left transition-colors hover:border-emerald-400"
+              >
+                <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
+                  <span>Correct</span>
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                </div>
+                <p className="mt-1 text-xl font-black tabular-nums text-emerald-700">
+                  {stats.correct}
+                </p>
+              </button>
 
-              <div className="flex-1 space-y-2 text-xs">
-                <div className="flex items-center justify-between font-bold">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-                    Correct
-                  </span>
-                  <span className="font-black">{stats.correct}</span>
+              <button
+                type="button"
+                onClick={() => scrollToSolutions({ status: "incorrect", topic: "all" })}
+                className="rounded-xl border border-rose-200/80 bg-white p-3 text-left transition-colors hover:border-rose-400"
+              >
+                <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
+                  <span>Incorrect</span>
+                  <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
                 </div>
-                <div className="flex items-center justify-between font-bold">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
-                    Incorrect
-                  </span>
-                  <span className="font-black text-rose-700">{stats.incorrect}</span>
+                <p className="mt-1 text-xl font-black tabular-nums text-rose-700">
+                  {stats.incorrect}
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => scrollToSolutions({ status: "skipped", topic: "all" })}
+                className="rounded-xl border border-slate-200 bg-white p-3 text-left transition-colors hover:border-slate-400"
+              >
+                <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
+                  <span>Skipped</span>
+                  <span className="h-2.5 w-2.5 rounded-full bg-slate-400" />
                 </div>
-                <div className="flex items-center justify-between font-bold">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-slate-400" />
-                    Skipped
-                  </span>
-                  <span className="font-black text-slate-600">{stats.unattempted}</span>
+                <p className="mt-1 text-xl font-black tabular-nums text-slate-700">
+                  {stats.unattempted}
+                </p>
+              </button>
+
+              <div className="rounded-xl border border-slate-200 bg-white p-3 text-left">
+                <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
+                  <span>Time &amp; Pace</span>
+                  <Clock className="h-3.5 w-3.5 text-[#164A83]" />
                 </div>
-                <div className="flex items-center justify-between border-t border-[#164A83]/15 pt-1.5 font-bold">
-                  <span className="inline-flex items-center gap-1.5 text-[#164A83]">
-                    <Clock className="h-3.5 w-3.5" />
-                    Pace
-                  </span>
-                  <span className="font-black">
-                    {formatSeconds(stats.timeTaken)}
-                    {avgTimePerAttempted > 0 ? ` (${avgTimePerAttempted}s/Q)` : ""}
-                  </span>
-                </div>
+                <p className="mt-1 text-base font-black tabular-nums text-[#142B50]">
+                  {formatSeconds(stats.timeTaken)}
+                </p>
+                {avgTimePerAttempted > 0 && (
+                  <p className="text-[10px] font-bold text-slate-500">
+                    {avgTimePerAttempted}s per attempted Q
+                  </p>
+                )}
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-2 text-[11px] font-bold text-[#142B50]">
+            <div
+              className={`grid gap-2 ${
+                examStanding.categoryBenchmarks.length === 2 ? "grid-cols-2" : "grid-cols-3"
+              }`}
+            >
               {examStanding.categoryBenchmarks.map((cb: { label: string; value: string }) => (
-                <span
+                <div
                   key={cb.label}
-                  className="rounded-lg bg-white/80 px-2.5 py-1"
+                  className="rounded-xl border border-[#164A83]/10 bg-white/85 px-3 py-2 text-[11px]"
                 >
-                  {cb.label}: <strong>{cb.value}</strong>
-                </span>
+                  <p className="font-bold text-slate-500">{cb.label}</p>
+                  <p className="mt-0.5 font-black text-[#142B50]">{cb.value}</p>
+                </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* 2. CLEAN 3-TAB SECTION SWITCHER (Eliminates 6,000px Box Overload!) */}
+        {/* 2. CLEAN 3-TAB SECTION SWITCHER */}
         <div
           id="report-tabs-anchor"
           className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-2"
         >
           <div className="flex flex-wrap items-center gap-1.5">
             {[
-              { id: "overview" as const, label: `Overview & Charts` },
+              { id: "overview" as const, label: `Overview & Scorecard` },
               { id: "topics" as const, label: `Topics Breakdown (${topicStatsList.length})` },
               { id: "solutions" as const, label: `Step-by-Step Solutions (${filteredQuestions.length})` },
             ].map((tab) => {
@@ -1070,54 +1065,113 @@ function AnalysisContent() {
             })}
           </div>
           <span className="hidden px-3 text-[11px] font-bold text-slate-400 md:inline">
-            Click any section or topic to inspect its solutions directly
+            Click any row or topic below to inspect detailed solutions
           </span>
         </div>
 
-        {/* ── TAB 1: OVERVIEW & VISUAL TESTLET CHARTS ─────────────────────────── */}
+        {/* ── TAB 1: OVERVIEW & STRUCTURED SCORECARD ────────────────────────────── */}
         {activeTab === "overview" && (
           <div className="space-y-5">
-            {/* Visual Bar Chart + Clean 5-Row Summary Table */}
+            {/* Horizontal Progress Bars + Clean Aligned Scorecard Table */}
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-              {/* Left Recharts Bar Chart */}
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 lg:col-span-6">
-                <div className="mb-4 flex items-center justify-between">
-                  <div>
-                    <h3 className="text-sm font-black text-[#142B50] sm:text-base">
-                      {stats.isCpa ? "Testlet Item Breakdown (T1–T5)" : "Subject Accuracy Chart"}
-                    </h3>
-                    <p className="text-[11px] font-medium text-slate-500">
-                      Visual comparison of Correct, Wrong, and Skipped items
-                    </p>
+              {/* Left Section / Testlet Attempt Progress Bars */}
+              <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 lg:col-span-5">
+                <div>
+                  <div className="mb-4 flex items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-black text-[#142B50] sm:text-base">
+                        {stats.isCpa ? "Testlet Attempt Progress" : "Subject Progress"}
+                      </h3>
+                      <p className="text-[11px] font-medium text-slate-500">
+                        {stats.isCpa
+                          ? "Right, Wrong & Remaining items across Testlets 1–5"
+                          : "Correct, Wrong & Remaining items per subject"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3.5">
+                    {subjects.map((sub) => {
+                      const s = subjectWiseStats[sub] || {
+                        total: 0,
+                        correct: 0,
+                        incorrect: 0,
+                        unattempted: 0,
+                        score: 0,
+                      };
+                      const denom = Math.max(1, s.total);
+                      const rightPct = (s.correct / denom) * 100;
+                      const wrongPct = (s.incorrect / denom) * 100;
+
+                      return (
+                        <div key={sub} className="space-y-1.5">
+                          <div className="flex items-center justify-between text-xs font-bold">
+                            <span className="text-[#142B50]">{sub}</span>
+                            <span className="text-[11px] font-semibold tabular-nums text-slate-500">
+                              <strong className="text-emerald-700">{s.correct}R</strong>
+                              {" • "}
+                              <strong className="text-rose-600">{s.incorrect}W</strong>
+                              {" • "}
+                              <span>{s.unattempted} Skip</span>
+                            </span>
+                          </div>
+                          <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[#EEF3F8]">
+                            {rightPct > 0 && (
+                              <div
+                                className="h-full bg-emerald-500"
+                                style={{ width: `${rightPct}%` }}
+                              />
+                            )}
+                            {wrongPct > 0 && (
+                              <div
+                                className="h-full bg-rose-500"
+                                style={{ width: `${wrongPct}%` }}
+                              />
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
-                <div className="h-64 w-full">
-                  {mountedCharts ? (
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={testletChartData} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                        <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#475569", fontWeight: 700 }} />
-                        <YAxis tick={{ fontSize: 11, fill: "#64748B" }} />
-                        <Tooltip />
-                        <Bar dataKey="Correct" stackId="a" fill="#10B981" radius={[0, 0, 0, 0]} />
-                        <Bar dataKey="Wrong" stackId="a" fill="#F43F5E" radius={[0, 0, 0, 0]} />
-                        <Bar dataKey="Skipped" stackId="a" fill="#CBD5E1" radius={[4, 4, 0, 0]} />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  ) : null}
+
+                <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-slate-100 pt-3.5 text-[11px] font-bold text-slate-600">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                    Correct
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
+                    Wrong
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#DCE4EE]" />
+                    Remaining / Skipped
+                  </span>
                 </div>
               </div>
 
-              {/* Right Structured Clean Table (Zero Nested Card Piles!) */}
-              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white lg:col-span-6">
+              {/* Right Structured Clean Table With Explicit Column Headers */}
+              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white lg:col-span-7">
                 <div className="flex items-center justify-between border-b border-slate-200 bg-[#F8FAFC] px-5 py-3.5">
                   <h3 className="text-sm font-black text-[#142B50]">
-                    {stats.isCpa ? "Testlet Score & Band Table" : "Subject Score Table"}
+                    {stats.isCpa ? "Testlet Score & Band Breakdown" : "Subject Score & Accuracy Table"}
                   </h3>
                   <span className="text-[11px] font-bold text-slate-500">
                     Click row to inspect
                   </span>
                 </div>
+
+                {/* Column Header Row */}
+                <div className="grid grid-cols-12 items-center border-b border-slate-100 bg-slate-50/70 px-5 py-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                  <div className="col-span-5">{stats.isCpa ? "Testlet" : "Subject"}</div>
+                  <div className="col-span-3 text-right">Items (R / W / S)</div>
+                  <div className="col-span-2 text-right">Score</div>
+                  <div className="col-span-2 text-right">
+                    {stats.isCpa ? "Band" : "Acc"}
+                  </div>
+                </div>
+
                 <div className="divide-y divide-slate-100">
                   {subjects.map((sub) => {
                     const subStat = subjectWiseStats[sub] || {
@@ -1147,24 +1201,26 @@ function AnalysisContent() {
                             status: "all",
                           })
                         }
-                        className="flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors hover:bg-[#F4F8FD]"
+                        className="grid w-full grid-cols-12 items-center gap-2 px-5 py-3.5 text-left transition-colors hover:bg-[#F4F8FD]"
                       >
-                        <div className="min-w-0">
-                          <p className="text-xs font-extrabold text-[#142B50] sm:text-sm">
+                        <div className="col-span-5 min-w-0">
+                          <p className="truncate text-xs font-extrabold text-[#142B50] sm:text-sm">
                             {sub}
                           </p>
-                          <p className="text-[11px] font-semibold text-slate-500">
-                            {subStat.correct} Right &bull; {subStat.incorrect} Wrong &bull;{" "}
-                            {subStat.unattempted} Skip
+                          <p className="text-[11px] font-semibold text-slate-400">
+                            {subAttempted}/{subStat.total} Attempted
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-3 shrink-0">
-                          <div className="text-right">
-                            <p className="text-xs font-black tabular-nums text-[#142B50]">
-                              {subStat.score}/{maxSub} ({subAcc}%)
-                            </p>
-                          </div>
+                        <div className="col-span-3 text-right text-[11px] font-bold tabular-nums text-slate-600">
+                          {subStat.correct} / {subStat.incorrect} / {subStat.unattempted}
+                        </div>
+
+                        <div className="col-span-2 text-right text-xs font-black tabular-nums text-[#142B50]">
+                          {subStat.score}/{maxSub}
+                        </div>
+
+                        <div className="col-span-2 flex items-center justify-end gap-1.5">
                           <span
                             className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
                               band === "Stronger"
@@ -1176,7 +1232,7 @@ function AnalysisContent() {
                           >
                             {stats.isCpa ? band : `${subAcc}%`}
                           </span>
-                          <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
+                          <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                         </div>
                       </button>
                     );
@@ -1270,7 +1326,7 @@ function AnalysisContent() {
                   </div>
                 ) : (
                   <p className="text-xs font-semibold leading-relaxed text-emerald-900">
-                    Solve your remaining skipped items ({stats.unattempted}) and review wrong answers in the Solutions tab to raise your scaled score toward <strong>{stats.isCpa ? "75 / 99" : examStanding.cutoffTargetLabel}</strong>.
+                    Solve your remaining skipped items ({stats.unattempted}) and review wrong answers in Step-by-Step Solutions to raise your scaled score toward <strong>{stats.isCpa ? "75 / 99" : examStanding.cutoffTargetLabel}</strong>.
                   </p>
                 )}
               </div>
@@ -1404,7 +1460,7 @@ function AnalysisContent() {
           </section>
         )}
 
-        {/* ── TAB 3: STEP-BY-STEP SOLUTIONS (Clean Paginated View) ─────────────── */}
+        {/* ── TAB 3: STEP-BY-STEP SOLUTIONS (Structured Card + 2x2 Walkthrough) ── */}
         {activeTab === "solutions" && (
         <section id="solutions-section" className="space-y-4">
           <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
@@ -1490,6 +1546,18 @@ function AnalysisContent() {
                   ))}
                 </select>
 
+                <button
+                  type="button"
+                  onClick={() => setCompactSolutions((prev) => !prev)}
+                  className={`rounded-xl border px-3 py-1.5 text-xs font-extrabold transition-colors ${
+                    compactSolutions
+                      ? "border-[#142B50] bg-[#142B50] text-white"
+                      : "border-slate-200 bg-slate-50 text-[#142B50] hover:bg-[#E5F3FC]"
+                  }`}
+                >
+                  {compactSolutions ? "Show Walkthroughs" : "Compact View"}
+                </button>
+
                 {!stats.isCpa && (
                   <button
                     onClick={() =>
@@ -1504,19 +1572,38 @@ function AnalysisContent() {
               </div>
             </div>
 
-            {filterTopic !== "all" && (
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-[#164A83]/20 bg-[#E5F3FC]/60 px-3 py-2 text-xs font-bold text-[#142B50]">
-                <span>
-                  Topic: <strong className="text-[#164A83]">{filterTopic}</strong> ({filteredQuestions.length})
-                </span>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px] font-bold text-slate-500">
+              <span>
+                Showing{" "}
+                <strong className="text-[#142B50]">
+                  {filteredQuestions.length === 0
+                    ? 0
+                    : (safeSolPage - 1) * solPageSize + 1}
+                  –{Math.min(safeSolPage * solPageSize, filteredQuestions.length)}
+                </strong>{" "}
+                of <strong className="text-[#142B50]">{filteredQuestions.length}</strong>{" "}
+                questions
+                {filterTopic !== "all" && (
+                  <>
+                    {" • "}Topic: <strong className="text-[#164A83]">{filterTopic}</strong>
+                  </>
+                )}
+              </span>
+              {(filterStatus !== "all" || filterSubject !== "all" || filterTopic !== "all") && (
                 <button
-                  onClick={() => { setFilterTopic("all"); setSolutionPage(1); }}
-                  className="rounded-lg bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#142B50] border border-slate-200"
+                  type="button"
+                  onClick={() => {
+                    setFilterStatus("all");
+                    setFilterSubject("all");
+                    setFilterTopic("all");
+                    setSolutionPage(1);
+                  }}
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-extrabold text-[#142B50] hover:bg-slate-100"
                 >
-                  Clear Topic
+                  Clear All Filters
                 </button>
-              </div>
-            )}
+              )}
+            </div>
           </div>
 
           <div className="space-y-4">
@@ -1548,35 +1635,62 @@ function AnalysisContent() {
                   isAttempted,
                   isCorrect
                 );
+                const mistakeCategory =
+                  stats.isCpa && isAttempted && !isCorrect
+                    ? categorizeCpaMistake(
+                        q.textEn,
+                        insight.topic,
+                        q.type,
+                        String(userAns || "")
+                      )
+                    : null;
 
                 return (
                   <article
                     key={q.id}
-                    className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs sm:p-6"
+                    className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs"
                   >
-                    {/* Question Card Header */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#E5F3FC] text-xs font-black text-[#142B50]">
+                    {/* Zone 1: Clean Card Header */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-[#F8FAFD] px-5 py-3">
+                      <div className="flex flex-wrap items-center gap-2 min-w-0">
+                        <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg bg-[#142B50] px-2 text-xs font-black text-white">
                           Q{q.id}
                         </span>
-                        <span className="rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-extrabold text-[#142B50]">
+                        <span className="rounded-md border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-extrabold text-[#142B50]">
                           {q.subject}
                         </span>
-                        <span className="rounded-md border border-[#164A83]/15 bg-[#F4F8FD] px-2 py-0.5 text-[11px] font-bold text-[#164A83]">
+                        <span className="truncate rounded-md bg-[#E5F3FC] px-2.5 py-0.5 text-[11px] font-bold text-[#164A83]">
                           {insight.topic}
                         </span>
-                        <span className="text-[11px] font-semibold text-slate-400">
-                          {q.type === "MCQ" ? "Single Choice" : "Numerical"}
+                        <span className="text-[11px] font-bold text-slate-400">
+                          {q.type === "MCQ" ? "MCQ" : stats.isCpa ? "TBS Numerical" : "Numerical"}
                         </span>
-                        {q.diagramId && (
-                          <span className="rounded-md bg-amber-50 px-2 py-0.5 text-[10px] font-extrabold text-amber-800 border border-amber-200">
-                            Diagram Q
-                          </span>
-                        )}
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 shrink-0">
+                        {mistakeCategory && (
+                          <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-900">
+                            {mistakeCategory}
+                          </span>
+                        )}
+
+                        {!isAttempted ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-slate-200/70 px-2.5 py-0.5 text-xs font-bold text-slate-700">
+                            <AlertCircle className="h-3 w-3" />
+                            Skipped
+                          </span>
+                        ) : isCorrect ? (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                            <Check className="h-3 w-3 stroke-[3]" />
+                            {stats.isCpa ? "Correct (+1)" : "Correct (+4)"}
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-700">
+                            <X className="h-3 w-3 stroke-[3]" />
+                            {stats.isCpa ? "Incorrect (0)" : "Incorrect (-1)"}
+                          </span>
+                        )}
+
                         <button
                           type="button"
                           onClick={async () => {
@@ -1595,12 +1709,14 @@ function AnalysisContent() {
                                 bookmark: {
                                   questionKey: qKey,
                                   testId,
-                                  workspaceKey: stats.isNeet
+                                  workspaceKey: stats.isCpa
+                                    ? "us-cpa"
+                                    : stats.isNeet
                                     ? "neet"
                                     : testId.includes("mock-eng-2")
                                     ? "jee-advanced"
                                     : "jee-main",
-                                  examLabel: stats.isNeet ? "NEET UG" : "JEE",
+                                  examLabel: stats.isCpa ? "US CPA" : stats.isNeet ? "NEET UG" : "JEE",
                                   subject: q.subject,
                                   chapter: insight.topic,
                                   questionText: q.textEn,
@@ -1637,181 +1753,241 @@ function AnalysisContent() {
                             }`}
                           />
                         </button>
+                      </div>
+                    </div>
 
-                        {!isAttempted ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-600">
-                            <AlertCircle className="h-3 w-3" />
-                            Skipped (0)
-                          </span>
-                        ) : isCorrect ? (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
-                            <Check className="h-3 w-3 stroke-[3]" />
-                            {stats.isCpa ? "Correct (+1)" : "Correct (+4)"}
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-700">
-                            <X className="h-3 w-3 stroke-[3]" />
-                            {stats.isCpa ? "Incorrect (0)" : "Incorrect (-1)"}
-                          </span>
+                    {/* Zone 2: Prompt, Exhibit & Options / Answer Strip */}
+                    <div className="space-y-4 p-5 sm:p-6">
+                      <div className="select-text text-sm font-semibold leading-relaxed text-[#142B50] sm:text-[15px]">
+                        {formatFormulaText(
+                          language === "hindi" ? q.textHi : q.textEn
                         )}
                       </div>
-                    </div>
 
-                    {/* Question Stem */}
-                    <div className="select-text text-sm font-semibold leading-relaxed text-[#142B50] sm:text-base">
-                      {formatFormulaText(
-                        language === "hindi" ? q.textHi : q.textEn
-                      )}
-                    </div>
-                    <QuestionDiagram diagramId={q.diagramId} />
+                      {q.diagramId && <QuestionDiagram diagramId={q.diagramId} />}
 
-                    {/* Quick Side-by-Side Answer Comparison Strip */}
-                    <div className="grid grid-cols-1 gap-2.5 rounded-xl border border-slate-200/80 bg-[#F8FAFD] p-3 text-xs sm:grid-cols-2">
-                      <div className="flex items-start gap-2">
-                        <span className="mt-0.5 shrink-0 rounded bg-white px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 border border-slate-200">
-                          {language === "hindi" ? "आपका उत्तर" : "Your Answer"}
-                        </span>
-                        <span
-                          className={`font-bold ${
-                            !isAttempted
-                              ? "text-slate-500"
-                              : isCorrect
-                              ? "text-emerald-700"
-                              : "text-rose-600"
-                          }`}
-                        >
-                          {formatFormulaText(
-                            language === "hindi"
-                              ? insight.userAnswerLabelHi
-                              : insight.userAnswerLabelEn
-                          )}
-                        </span>
-                      </div>
+                      {/* MCQ Options Grid (Directly highlights Your Pick vs Correct Key) */}
+                      {q.type === "MCQ" && q.options ? (
+                        <div className="space-y-2">
+                          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                            {q.options.map((opt, oIdx) => {
+                              const letter = ["A", "B", "C", "D"][oIdx] || "";
+                              const isUserPick =
+                                isAttempted && Number(userAns) === opt.id;
+                              const isAnswerKey = q.correctOption === opt.id;
 
-                      <div className="flex items-start gap-2">
-                        <span className="mt-0.5 shrink-0 rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">
-                          {language === "hindi" ? "सही उत्तर" : "Correct Answer"}
-                        </span>
-                        <span className="font-extrabold text-emerald-700">
-                          {formatFormulaText(
-                            language === "hindi"
-                              ? insight.correctAnswerLabelHi
-                              : insight.correctAnswerLabelEn
-                          )}
-                        </span>
-                      </div>
-                    </div>
+                              let cardStyle =
+                                "bg-[#F8FAFC] border-slate-200/80 text-slate-700";
+                              let badgeStyle = "bg-slate-200 text-slate-700";
 
-                    {/* MCQ Options Grid */}
-                    {q.type === "MCQ" && q.options && (
-                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                        {q.options.map((opt, oIdx) => {
-                          const letter = ["A", "B", "C", "D"][oIdx] || "";
-                          const isUserPick =
-                            isAttempted && Number(userAns) === opt.id;
-                          const isAnswerKey = q.correctOption === opt.id;
+                              if (isAnswerKey) {
+                                cardStyle =
+                                  "bg-emerald-50/80 border-emerald-500 text-emerald-950";
+                                badgeStyle = "bg-emerald-600 text-white";
+                              } else if (isUserPick && !isCorrect) {
+                                cardStyle =
+                                  "bg-rose-50/80 border-rose-500 text-rose-950";
+                                badgeStyle = "bg-rose-600 text-white";
+                              }
 
-                          let cardStyle =
-                            "bg-slate-50 border-slate-200/80 text-slate-700";
-                          let badgeStyle = "bg-slate-200 text-slate-600";
-
-                          if (isAnswerKey) {
-                            cardStyle =
-                              "bg-emerald-50/80 border-emerald-500 text-emerald-950 ring-1 ring-emerald-500/20";
-                            badgeStyle = "bg-emerald-600 text-white";
-                          } else if (isUserPick && !isCorrect) {
-                            cardStyle =
-                              "bg-rose-50/80 border-rose-500 text-rose-950 ring-1 ring-rose-500/20";
-                            badgeStyle = "bg-rose-600 text-white";
-                          }
-
-                          return (
-                            <div
-                              key={opt.id}
-                              className={`flex items-center gap-3 rounded-xl border p-3 text-xs font-medium transition-all sm:text-sm ${cardStyle}`}
+                              return (
+                                <div
+                                  key={opt.id}
+                                  className={`flex items-center gap-3 rounded-xl border p-3 text-xs font-medium sm:text-sm ${cardStyle}`}
+                                >
+                                  <div
+                                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${badgeStyle}`}
+                                  >
+                                    {letter}
+                                  </div>
+                                  <div className="min-w-0 flex-1 break-words">
+                                    {formatFormulaText(
+                                      language === "hindi" ? opt.textHi : opt.textEn
+                                    )}
+                                  </div>
+                                  {isAnswerKey && (
+                                    <span className="shrink-0 rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-black uppercase text-emerald-800">
+                                      Correct Key
+                                    </span>
+                                  )}
+                                  {isUserPick && !isCorrect && (
+                                    <span className="shrink-0 rounded bg-rose-100 px-2 py-0.5 text-[10px] font-black uppercase text-rose-800">
+                                      Your Pick
+                                    </span>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ) : (
+                        /* Numerical / TBS Side-by-Side Comparison */
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                          <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-xs">
+                            <span className="font-bold uppercase tracking-wider text-slate-500">
+                              {language === "hindi" ? "आपका उत्तर" : "Your Answer"}
+                            </span>
+                            <span
+                              className={`font-black tabular-nums ${
+                                !isAttempted
+                                  ? "text-slate-500"
+                                  : isCorrect
+                                  ? "text-emerald-700"
+                                  : "text-rose-600"
+                              }`}
                             >
-                              <div
-                                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${badgeStyle}`}
-                              >
-                                {letter}
-                              </div>
-                              <div className="min-w-0 flex-1 break-words">
-                                {formatFormulaText(
-                                  language === "hindi" ? opt.textHi : opt.textEn
-                                )}
-                              </div>
-                              {isAnswerKey && (
-                                <span className="shrink-0 rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-black uppercase text-emerald-700">
-                                  Correct
-                                </span>
+                              {formatFormulaText(
+                                language === "hindi"
+                                  ? insight.userAnswerLabelHi
+                                  : insight.userAnswerLabelEn
                               )}
-                              {isUserPick && !isCorrect && (
-                                <span className="shrink-0 rounded bg-rose-100 px-2 py-0.5 text-[10px] font-black uppercase text-rose-700">
-                                  Picked
-                                </span>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
+                            </span>
+                          </div>
 
-                    {/* What Mistake You Made + Detailed Step-by-Step Solution */}
-                    <div className="space-y-3 rounded-2xl border border-slate-200/90 bg-[#F9FBFE] p-4">
-                      {/* Mistake Analysis */}
-                      <div
-                        className={`rounded-xl border p-3 text-xs sm:text-[13px] ${
-                          !isAttempted
-                            ? "border-amber-200 bg-amber-50/80 text-amber-950"
-                            : isCorrect
-                            ? "border-emerald-200 bg-emerald-50/70 text-emerald-950"
-                            : "border-rose-200 bg-rose-50/80 text-rose-950"
-                        }`}
-                      >
-                        <div className="mb-1 flex items-center gap-1.5 font-black">
-                          {isCorrect ? (
-                            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                          ) : !isAttempted ? (
-                            <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" />
+                          <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 text-xs">
+                            <span className="font-bold uppercase tracking-wider text-emerald-800">
+                              {language === "hindi" ? "सही उत्तर" : "Correct Answer"}
+                            </span>
+                            <span className="font-black tabular-nums text-emerald-800">
+                              {formatFormulaText(
+                                language === "hindi"
+                                  ? insight.correctAnswerLabelHi
+                                  : insight.correctAnswerLabelEn
+                              )}
+                            </span>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Zone 3: Organized Walkthrough Grid (Zero Redundant Boxes) */}
+                      {!compactSolutions && (
+                        <div className="border-t border-slate-100 pt-4">
+                          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#142B50]">
+                              <Lightbulb className="h-3.5 w-3.5 text-[#FF7014]" />
+                              {language === "hindi"
+                                ? "सही उत्तर और विस्तृत हल"
+                                : stats.isCpa
+                                  ? "Explain My Answer"
+                                  : "Step-by-Step Solution"}
+                            </span>
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                                !isAttempted
+                                  ? "bg-amber-50 text-amber-800 border border-amber-200"
+                                  : isCorrect
+                                  ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                                  : "bg-rose-50 text-rose-800 border border-rose-200"
+                              }`}
+                            >
+                              {language === "hindi"
+                                ? insight.mistakeHeadlineHi
+                                : insight.mistakeHeadlineEn}
+                            </span>
+                          </div>
+
+                          {stats.isCpa ? (
+                            (() => {
+                              const exp = buildExplainMyAnswer(q);
+                              const steps = [
+                                {
+                                  key: "correct",
+                                  title: "Why Correct Answer Is Right",
+                                  tone: "border-emerald-200/90 bg-emerald-50/45 text-emerald-950",
+                                  titleTone: "text-emerald-800",
+                                  content: <p className="font-medium">{exp.whyCorrectRight}</p>,
+                                },
+                                ...(exp.otherOptionsWrong.length > 0
+                                  ? [
+                                      {
+                                        key: "distractors",
+                                        title: "Why Other Options Are Wrong",
+                                        tone: "border-slate-200 bg-[#F8FAFC] text-slate-700",
+                                        titleTone: "text-[#142B50]",
+                                        content: (
+                                          <ul className="space-y-1">
+                                            {exp.otherOptionsWrong.map((o) => (
+                                              <li key={o.label}>
+                                                <strong className="text-rose-700">
+                                                  {o.label}:
+                                                </strong>{" "}
+                                                {o.reason}
+                                              </li>
+                                            ))}
+                                          </ul>
+                                        ),
+                                      },
+                                    ]
+                                  : []),
+                                {
+                                  key: "rule",
+                                  title: "Authoritative Rule (ASC / AU-C / IRC)",
+                                  tone: "border-[#164A83]/20 bg-[#EDF7FD]/70 text-[#142B50]",
+                                  titleTone: "text-[#164A83]",
+                                  content: <p className="font-bold">{exp.accountingRule}</p>,
+                                },
+                                {
+                                  key: "trap",
+                                  title: "CPA Exam Trap Alert",
+                                  tone: "border-amber-200/90 bg-amber-50/55 text-amber-950",
+                                  titleTone: "text-amber-900",
+                                  content: <p className="font-medium">{exp.examTrap}</p>,
+                                },
+                              ];
+
+                              return (
+                                <div
+                                  className={`grid grid-cols-1 gap-3 text-xs leading-relaxed ${
+                                    steps.length === 4 ? "md:grid-cols-2" : "md:grid-cols-3"
+                                  }`}
+                                >
+                                  {steps.map((step, sIdx) => (
+                                    <div
+                                      key={step.key}
+                                      className={`rounded-xl border p-3.5 ${step.tone}`}
+                                    >
+                                      <p className={`mb-1.5 font-extrabold ${step.titleTone}`}>
+                                        {sIdx + 1}. {step.title}
+                                      </p>
+                                      {step.content}
+                                    </div>
+                                  ))}
+                                </div>
+                              );
+                            })()
                           ) : (
-                            <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600" />
+                            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                              <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-3.5 md:col-span-2">
+                                <p className="mb-1 text-[11px] font-extrabold uppercase tracking-wider text-[#164A83]">
+                                  Solution Walkthrough
+                                </p>
+                                <p className="select-text text-xs font-medium leading-relaxed text-slate-700 sm:text-sm">
+                                  {formatFormulaText(
+                                    language === "hindi"
+                                      ? insight.solutionHi
+                                      : insight.solutionEn
+                                  )}
+                                </p>
+                              </div>
+                              <div className="rounded-xl border border-[#164A83]/15 bg-[#EDF7FD]/70 p-3.5">
+                                <p className="mb-1 text-[11px] font-extrabold uppercase tracking-wider text-[#164A83]">
+                                  Rule / Formula &amp; Tip
+                                </p>
+                                <p className="text-xs font-bold text-[#142B50]">
+                                  {formatFormulaText(insight.formula)}
+                                </p>
+                                <p className="mt-2 text-xs font-medium leading-relaxed text-slate-600">
+                                  {formatFormulaText(
+                                    language === "hindi"
+                                      ? insight.mistakeDetailHi
+                                      : insight.mistakeDetailEn
+                                  )}
+                                </p>
+                              </div>
+                            </div>
                           )}
-                          <span>
-                            {language === "hindi"
-                              ? insight.mistakeHeadlineHi
-                              : insight.mistakeHeadlineEn}
-                          </span>
                         </div>
-                        <p className="select-text leading-relaxed font-medium">
-                          {formatFormulaText(
-                            language === "hindi"
-                              ? insight.mistakeDetailHi
-                              : insight.mistakeDetailEn
-                          )}
-                        </p>
-                      </div>
-
-                      {/* Solution + Key Formula */}
-                      <div className="space-y-2">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#142B50]">
-                            <Lightbulb className="h-3.5 w-3.5 text-[#FF7014]" />
-                            {language === "hindi"
-                              ? "सही उत्तर और विस्तृत हल"
-                              : "Step-by-Step Solution"}
-                          </span>
-                          <span className="rounded-lg border border-[#164A83]/20 bg-[#E5F3FC] px-2.5 py-0.5 text-[11px] font-bold text-[#142B50]">
-                            Formula: {formatFormulaText(insight.formula)}
-                          </span>
-                        </div>
-                        <p className="select-text text-xs font-medium leading-relaxed text-slate-700 sm:text-sm">
-                          {formatFormulaText(
-                            language === "hindi"
-                              ? insight.solutionHi
-                              : insight.solutionEn
-                          )}
-                        </p>
-                      </div>
+                      )}
                     </div>
                   </article>
                 );

@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 import { GlassIcon3D } from "./GlassIcon3D";
 import { ExamData } from "../dashboardData";
+import CpaOverviewWidgets from "./CpaOverviewWidgets";
+import type { CpaSuiteSubTab } from "./CpaPrepSuiteTab";
 
 interface OverviewTabProps {
   examData: ExamData;
@@ -32,6 +34,9 @@ interface OverviewTabProps {
   examDropOpen: boolean;
   onSelectExam: (examName: string) => void;
   availableExams: string[];
+  onOpenCpaSuite?: (subTab: CpaSuiteSubTab) => void;
+  onDownloadCpaReport?: () => void;
+  isDownloadingCpaReport?: boolean;
 }
 
 export default function OverviewTab({
@@ -39,6 +44,9 @@ export default function OverviewTab({
   student,
   onStartTest,
   onSelectTab,
+  onOpenCpaSuite,
+  onDownloadCpaReport,
+  isDownloadingCpaReport = false,
 }: OverviewTabProps) {
   const router = useRouter();
   const [activeSubject, setActiveSubject] = useState<string>(
@@ -615,6 +623,15 @@ export default function OverviewTab({
       </section>
 
       {/* ── 4. PRACTICE HUB SPLIT (Non-CPA Exams Only) ── */}
+      {isCpa && hasUnlockedSeries && (
+        <CpaOverviewWidgets
+          examData={examData}
+          onOpenCpaSuite={(sub) => onOpenCpaSuite?.(sub)}
+          onDownloadReport={() => onDownloadCpaReport?.()}
+          isDownloadingReport={isDownloadingCpaReport}
+        />
+      )}
+
       {!isCpa && hasUnlockedSeries && (
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left: Mock Papers */}

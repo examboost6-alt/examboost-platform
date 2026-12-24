@@ -134,6 +134,24 @@ export async function POST(req: Request) {
       );
     }
 
+    if (!dbSeries && planSpec && planSpec.examTrack === 'us-cpa') {
+      await supabase
+        .from('test_series')
+        .upsert({
+          id: planSpec.dbSeriesId,
+          title: planSpec.title,
+          description: planSpec.tagline,
+          price: planSpec.priceInr,
+          price_inr: planSpec.priceInr,
+          total_tests: planSpec.totalPapers,
+          category: 'CPA / CMA / CIA / EA',
+          exam: 'US CPA',
+          is_active: true,
+        })
+        .select('id')
+        .maybeSingle();
+    }
+
     const authoritativeAmount = Number(
       dbSeries?.price_inr ?? dbSeries?.price ?? planSpec?.priceInr ?? 0
     );

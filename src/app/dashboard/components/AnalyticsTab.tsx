@@ -10,6 +10,8 @@ import {
   RotateCcw,
   Clock,
   CheckCircle2,
+  Download,
+  TrendingUp,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -27,6 +29,8 @@ import {
 import { GlassIcon3D } from "./GlassIcon3D";
 import { ExamData } from "../dashboardData";
 import { useRouter } from "next/navigation";
+import type { StoredTestAttempt } from "@/lib/studentEntitlements";
+import { buildMockComparison } from "@/lib/cpaFeatures";
 
 interface AnalyticsTabProps {
   examData: ExamData;
@@ -36,11 +40,17 @@ interface AnalyticsTabProps {
     targetExam: string;
   };
   onStartTest: (testId?: string) => void;
+  attempts?: StoredTestAttempt[];
+  onDownloadCpaReport?: () => void;
+  isDownloadingCpaReport?: boolean;
 }
 
 export default function AnalyticsTab({
   examData,
   onStartTest,
+  attempts = [],
+  onDownloadCpaReport,
+  isDownloadingCpaReport = false,
 }: AnalyticsTabProps) {
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
@@ -96,9 +106,97 @@ export default function AnalyticsTab({
                 {examData.stats.accuracy}%
               </p>
             </div>
+            {examData.id === "us-cpa" && onDownloadCpaReport && (
+              <>
+                <div className="w-px h-8 bg-white/20" />
+                <button
+                  type="button"
+                  disabled={isDownloadingCpaReport}
+                  onClick={onDownloadCpaReport}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#FF7014] px-3 py-2 text-xs font-extrabold text-white hover:bg-[#E8600A] disabled:opacity-60"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>{isDownloadingCpaReport ? "PDF..." : "Progress PDF"}</span>
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>
+
+      {/* Mock vs Mock Comparison (Mock 1 vs Mock 2 vs Mock 3) */}
+      {examData.id === "us-cpa" && (() => {
+        const rows = buildMockComparison(attempts);
+        return (
+          <div className="bg-white dark:bg-slate-900/95 rounded-[20px] border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-[0_8px_24px_-12px_rgba(20,43,80,0.08)]">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div className="flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-[#FF7014]" />
+                <div>
+                  <h3 className="text-sm font-extrabold text-[#142B50] dark:text-white">
+                    Mock vs Mock Comparison (Score, Accuracy, Time &amp; Skipped)
+                  </h3>
+                  <p className="text-[11px] text-slate-500">
+                    Side-by-side progression from Mock 1 → Mock 2 → Mock 3+
+                  </p>
+                </div>
+              </div>
+              <span className="rounded-full bg-[#E5F3FC] px-2.5 py-0.5 text-[10px] font-extrabold text-[#164A83]">
+                {rows.length} Attempt(s) Logged
+              </span>
+            </div>
+
+            {rows.length === 0 ? (
+              <p className="text-xs text-slate-500 py-4 text-center">
+                Attempt at least 1 CPA Mock to see Mock 1 vs Mock 2 vs Mock 3 progression metrics here.
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[600px] text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-[11px] font-extrabold uppercase text-slate-400">
+                      <th className="py-2 pr-3">Mock</th>
+                      <th className="py-2 pr-3">Scaled Score</th>
+                      <th className="py-2 pr-3">Improvement</th>
+                      <th className="py-2 pr-3">Accuracy</th>
+                      <th className="py-2 pr-3">Time Spent</th>
+                      <th className="py-2">Unanswered</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 font-semibold">
+                    {rows.map((r, i) => (
+                      <tr key={r.attemptId}>
+                        <td className="py-2.5 pr-3 font-extrabold text-[#142B50] dark:text-white">
+                          Mock #{i + 1}: {r.testTitle}
+                        </td>
+                        <td className="py-2.5 pr-3 font-black text-[#164A83]">
+                          {r.score} / 99
+                        </td>
+                        <td className="py-2.5 pr-3">
+                          {r.deltaFromPrev === null ? (
+                            <span className="text-slate-400">Baseline</span>
+                          ) : r.deltaFromPrev >= 0 ? (
+                            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800">
+                              +{r.deltaFromPrev} pts
+                            </span>
+                          ) : (
+                            <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-extrabold text-rose-800">
+                              {r.deltaFromPrev} pts
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-2.5 pr-3">{r.accuracy}%</td>
+                        <td className="py-2.5 pr-3">{r.timeTakenMinutes} mins</td>
+                        <td className="py-2.5">{r.unattempted} Qs</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {/* 4 Analytics Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">

@@ -24,6 +24,7 @@ import type { CatalogSeriesProduct } from "@/lib/testSeriesCatalog";
 import {
   CPA_FAQS,
   EDITABLE_CPA_PLANS,
+  EDITABLE_CPA_SECTION_PACKS,
   type EditableCpaPlanDefinition,
 } from "./cpaData";
 
@@ -494,15 +495,128 @@ export function PricingSection({ checkout }: PricingSectionProps) {
                   </td>
                 </tr>
                 <tr>
+                  <td className="px-6 py-3 font-bold text-white">Study Planner, Labs &amp; Flashcards</td>
+                  <td className="px-4 py-3 text-slate-300">Free Diagnostic + PDF Report</td>
+                  <td className="px-4 py-3 font-bold text-emerald-300">
+                    30-Day Planner + Heatmap + JE/TBS Labs + 1d–14d Flashcards
+                  </td>
+                  <td className="px-4 py-3 font-bold text-emerald-300">
+                    Everything in Premium + Verified CPA AI Tutor + Leaderboard
+                  </td>
+                </tr>
+                <tr>
                   <td className="px-6 py-3 font-bold text-white">AI Custom CPA Test Builder</td>
                   <td className="px-4 py-3 text-slate-400">Not Included</td>
                   <td className="px-4 py-3 text-slate-400">Not Included</td>
                   <td className="px-4 py-3 font-bold text-[#FF7014]">
-                    20 AI Credits (1 credit = 1 custom test)
+                    20 AI Credits + Weak-Topic Remediation
                   </td>
                 </tr>
               </tbody>
             </table>
+          </div>
+        </div>
+
+        {/* Section-Wise Purchase Option (FAR / AUD / REG / BAR / ISC / TCP ₹399–₹499) */}
+        <div id="section-packs" className="mt-14 scroll-mt-24">
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-white/10 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-sky-200">
+                Single-Section Focus • ₹399 – ₹499
+              </span>
+              <h3 className="font-display mt-2.5 text-2xl font-extrabold text-white sm:text-3xl">
+                Only Weak in One Section? Pick a{" "}
+                <span className="text-[#FF7014]">Section-Wise Practice Pack</span>
+              </h3>
+              <p className="mt-1.5 max-w-2xl text-xs text-slate-300 sm:text-sm">
+                6 months focused access for individual Core (FAR, AUD, REG — ₹499) or Discipline (BAR, ISC, TCP — ₹399) sections. Every pack includes the Free Diagnostic &amp; Downloadable Progress PDF.
+              </p>
+            </div>
+
+            <Link
+              href="/exams/us-cpa/readiness-assessment"
+              className="inline-flex shrink-0 items-center gap-2 rounded-[12px] border border-[#FF7014] bg-[#FF7014]/15 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-[#FF7014]"
+            >
+              <span>Check Weakest Section Free</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {EDITABLE_CPA_SECTION_PACKS.map((pack) => (
+              <div
+                key={pack.seriesId}
+                className="flex flex-col justify-between rounded-[20px] border border-white/15 bg-[#0C1D38] p-5 text-white transition hover:border-[#FF7014]/70"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-lg bg-[#164A83] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-sky-100">
+                      {pack.sectionFocus} • {pack.totalPapers} Sets
+                    </span>
+                    <span className="text-[11px] font-bold text-slate-300">
+                      6 Months
+                    </span>
+                  </div>
+
+                  <h4 className="font-display mt-3 text-lg font-extrabold text-white">
+                    {pack.title}
+                  </h4>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                    {pack.tagline}
+                  </p>
+
+                  <div className="mt-4 flex items-baseline gap-2 border-y border-white/10 py-3">
+                    <span className="font-display text-3xl font-extrabold text-[#FF7014]">
+                      {formatINR(pack.editablePriceInr)}
+                    </span>
+                    <span className="text-xs font-semibold line-through opacity-50">
+                      {formatINR(pack.originalPriceInr)}
+                    </span>
+                    <span className="ml-auto text-[11px] font-bold text-emerald-300">
+                      One-time
+                    </span>
+                  </div>
+
+                  <ul className="mt-3 space-y-1.5 text-[11px] text-slate-200">
+                    {pack.differencesHighlight.map((d) => (
+                      <li key={d} className="flex items-center gap-2">
+                        <Check className="h-3.5 w-3.5 shrink-0 text-[#FF7014]" />
+                        <span>{d}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="mt-5 flex items-center gap-2">
+                  {checkout.isOwned(pack.dbSeriesId) ? (
+                    <Link
+                      href="/dashboard?tab=test-series"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      <span>Owned</span>
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        checkout.handleBuyNow(resolveCheckoutProduct(pack))
+                      }
+                      className="flex-1 cursor-pointer rounded-xl bg-[#FF7014] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-[#E8600A]"
+                    >
+                      Unlock {pack.sectionFocus} • {formatINR(pack.editablePriceInr)}
+                    </button>
+                  )}
+
+                  <Link
+                    href={`/series/${pack.seriesId}`}
+                    className="rounded-xl border border-white/20 bg-white/5 px-3 py-2.5 text-xs font-bold text-sky-200 hover:bg-white/15"
+                  >
+                    View Sets
+                  </Link>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>

@@ -8,7 +8,6 @@ import {
   ArrowRight,
   Award,
   BookOpenCheck,
-  Calculator,
   ChevronRight,
   LineChart,
   MonitorCheck,
@@ -92,22 +91,30 @@ export function HeroSection({ onScrollTo }: HeroSectionProps) {
             </p>
 
             {/* Hero CTAs */}
-            <div className="mt-7 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-3.5">
+            <div className="mt-7 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
+              <Link
+                href="/exams/us-cpa/readiness-assessment"
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-[#FF7014] px-6 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_-10px_rgba(255,112,20,0.6)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#E8600A] hover:shadow-[0_14px_28px_-10px_rgba(255,112,20,0.7)] sm:w-auto xl:text-[15px]"
+              >
+                <Sparkles className="h-4 w-4" />
+                <span>Free CPA Readiness Diagnostic</span>
+              </Link>
+
               <button
                 type="button"
                 onClick={() => onScrollTo("pricing-plans")}
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-[#FF7014] px-7 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_-10px_rgba(255,112,20,0.6)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#E8600A] hover:shadow-[0_14px_28px_-10px_rgba(255,112,20,0.7)] sm:w-auto xl:text-[15px]"
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-[#142B50] px-6 py-3.5 text-sm font-bold text-white transition-all duration-200 hover:bg-[#164A83] sm:w-auto xl:text-[15px]"
               >
-                <span>Explore CPA Plans</span>
+                <span>Explore CPA Plans (From ₹399)</span>
                 <ChevronRight className="h-4 w-4" />
               </button>
 
               <Link
                 href="/series/mock-cpa-premium"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-[12px] border border-slate-200 bg-white px-6 py-3.5 text-sm font-bold text-[#142B50] transition-all duration-200 hover:border-[#164A83]/35 hover:bg-[#E5F3FC] sm:w-auto xl:text-[15px]"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-[12px] border border-slate-200 bg-white px-5 py-3.5 text-sm font-bold text-[#142B50] transition-all duration-200 hover:border-[#164A83]/35 hover:bg-[#E5F3FC] sm:w-auto xl:text-[15px]"
               >
                 <PlayCircle className="h-4 w-4 text-[#164A83]" />
-                <span>Preview CPA Assessments</span>
+                <span>Free Mock Trial</span>
               </Link>
             </div>
 
@@ -168,82 +175,43 @@ export function HeroSection({ onScrollTo }: HeroSectionProps) {
                 />
               </svg>
 
-              {/* Orbit Sticker */}
+              {/* Orbit Circle (Transparent inside circle, no floating box) */}
               <div
-                className="pointer-events-none absolute top-4 right-0 z-20 origin-top-right -rotate-10 scale-[0.84] select-none sm:top-8 sm:right-2 sm:scale-100"
+                className="pointer-events-none absolute top-4 right-0 z-20 origin-top-right -rotate-10 scale-[0.86] select-none sm:top-8 sm:right-2 sm:scale-100"
                 aria-hidden="true"
               >
-                <div className="relative flex items-center justify-center px-3 py-2 sm:px-4 sm:py-2.5">
+                <div className="relative flex h-[96px] w-[166px] items-center justify-center">
                   <svg
                     className="absolute inset-0 h-full w-full overflow-visible"
-                    viewBox="0 0 160 90"
+                    viewBox="0 0 170 96"
                     fill="none"
                   >
                     <ellipse
-                      cx="80"
-                      cy="45"
-                      rx="56"
-                      ry="38"
-                      transform="rotate(-24 80 45)"
+                      cx="85"
+                      cy="48"
+                      rx="66"
+                      ry="40"
+                      transform="rotate(-18 85 48)"
                       stroke="#FACC15"
-                      strokeWidth="2.4"
+                      strokeWidth="2.6"
+                      fill="transparent"
                     />
                     <path
-                      d="M 62 4 L 65.5 13 L 74 16.5 L 65.5 20 L 62 29 L 58.5 20 L 50 16.5 L 58.5 13 Z"
+                      d="M 62 3 L 65.5 12 L 74 15.5 L 65.5 19 L 62 28 L 58.5 19 L 50 15.5 L 58.5 12 Z"
                       fill="#FACC15"
                     />
                   </svg>
 
-                  <div className="relative z-10 rounded-[16px] border border-slate-200/90 bg-white px-3.5 py-2 text-center leading-[1.12] shadow-[0_8px_20px_-4px_rgba(20,43,80,0.16)]">
-                    <div className="text-[11px] font-extrabold tracking-tight text-[#142B50] sm:text-[13px]">
+                  <div className="relative z-10 bg-transparent px-3 py-1.5 text-center leading-[1.15]">
+                    <div className="text-[12px] font-extrabold tracking-tight text-[#142B50] sm:text-[13.5px]">
                       Target US CPA
                     </div>
-                    <div className="text-[11px] font-extrabold tracking-tight text-[#FF7014] sm:text-[13px]">
+                    <div className="text-[11.5px] font-extrabold tracking-tight text-[#FF7014] sm:text-[13px]">
                       75+ Scaled Score
                     </div>
                   </div>
                 </div>
               </div>
-
-              {/* Floating CPA Metric Pill */}
-              <motion.div
-                animate={{ y: [0, -5, 0] }}
-                transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-                className="pointer-events-none absolute bottom-10 left-1 z-20 hidden rounded-2xl border border-[#164A83]/15 bg-white/95 px-3.5 py-2.5 shadow-[0_12px_28px_-10px_rgba(20,43,80,0.2)] backdrop-blur-xs sm:block lg:left-0"
-              >
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#E5F3FC] font-display text-xs font-black text-[#164A83]">
-                    <Calculator className="h-4 w-4 text-[#164A83]" />
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-extrabold text-[#142B50]">
-                      50% MCQ + 50% TBS
-                    </p>
-                    <p className="text-[10px] font-semibold text-slate-500">
-                      FAR • AUD • REG • Disciplines
-                    </p>
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* Floating Pricing Pill */}
-              <motion.div
-                animate={{ y: [0, 5, 0] }}
-                transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-                className="pointer-events-none absolute right-1 bottom-12 z-20 hidden rounded-2xl border border-orange-200 bg-white/95 px-3.5 py-2.5 shadow-[0_12px_28px_-10px_rgba(20,43,80,0.2)] backdrop-blur-xs sm:block lg:right-0"
-              >
-                <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-[#FF7014]" />
-                  <div>
-                    <p className="text-[11px] font-extrabold text-[#142B50]">
-                      From ₹999
-                    </p>
-                    <p className="text-[10px] font-semibold text-slate-500">
-                      25 to 80 CPA Sets
-                    </p>
-                  </div>
-                </div>
-              </motion.div>
 
               {/* Clean Transparent Candidate Cutout */}
               <Image

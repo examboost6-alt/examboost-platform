@@ -127,22 +127,9 @@ export async function loadStudentEntitlementsFromDb(
   return { packages, workspaces, hasAllAccess };
 }
 
-export async function isTestAuthorizedForStudent(
-  supabase: SupabaseClient,
-  userId: string,
-  testId: string
-): Promise<{
-  authorized: boolean;
-  reason?: string;
-  isFreeTest?: boolean;
-}> {
+export function isKnownFreeTestId(testId: string): boolean {
   const cleanId = String(testId || '').trim();
-  if (!cleanId) {
-    return { authorized: false, reason: 'Invalid test identifier.' };
-  }
-
-  // Known free diagnostic tests on public series
-  if (
+  return (
     cleanId === 'mock-eng-1-test-1' ||
     cleanId === 'mock-eng-2-test-1' ||
     cleanId === 'mock-eng-2-test-2' ||
@@ -161,8 +148,33 @@ export async function isTestAuthorizedForStudent(
     cleanId === 'mock-cpa-basic-test-1' ||
     cleanId === 'mock-cpa-premium-test-1' ||
     cleanId === 'mock-cpa-elite-test-1' ||
+    cleanId === 'mock-cpa-far-pack-test-1' ||
+    cleanId === 'mock-cpa-aud-pack-test-1' ||
+    cleanId === 'mock-cpa-reg-pack-test-1' ||
+    cleanId === 'mock-cpa-bar-pack-test-1' ||
+    cleanId === 'mock-cpa-isc-pack-test-1' ||
+    cleanId === 'mock-cpa-tcp-pack-test-1' ||
+    cleanId === 'mock-cpa-diagnostic' ||
     cleanId.includes('daily-challenge')
-  ) {
+  );
+}
+
+export async function isTestAuthorizedForStudent(
+  supabase: SupabaseClient,
+  userId: string,
+  testId: string
+): Promise<{
+  authorized: boolean;
+  reason?: string;
+  isFreeTest?: boolean;
+}> {
+  const cleanId = String(testId || '').trim();
+  if (!cleanId) {
+    return { authorized: false, reason: 'Invalid test identifier.' };
+  }
+
+  // Known free diagnostic tests on public series
+  if (isKnownFreeTestId(cleanId)) {
     return { authorized: true, isFreeTest: true };
   }
 

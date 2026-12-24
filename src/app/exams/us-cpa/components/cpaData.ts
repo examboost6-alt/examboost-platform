@@ -1,8 +1,10 @@
 import {
   ORDERED_CPA_PLANS,
+  ORDERED_CPA_SECTION_PACKS,
   type CpaPlanCategoryCount,
   type CpaPlanKey,
   type CpaPlanSpec,
+  type CpaSectionPackKey,
 } from "@/lib/cpaPlans";
 
 export interface CpaSectionCategory {
@@ -423,7 +425,7 @@ export const CPA_BLUEPRINT_ACCURACY_SAMPLE = [
 ];
 
 export interface EditableCpaPlanDefinition {
-  tier: CpaPlanKey;
+  tier: CpaPlanKey | CpaSectionPackKey;
   examTrack: "us-cpa";
   examLabel: "US CPA";
   dbSeriesId: number;
@@ -443,6 +445,9 @@ export interface EditableCpaPlanDefinition {
   aiCreditExplanation?: string;
   hasAiBuilder: boolean;
   features: string[];
+  differencesHighlight: string[];
+  sectionFocus?: "FAR" | "AUD" | "REG" | "BAR" | "ISC" | "TCP";
+  isSectionPack?: boolean;
 }
 
 const mapCpaPlanSpec = (spec: CpaPlanSpec): EditableCpaPlanDefinition => ({
@@ -466,30 +471,36 @@ const mapCpaPlanSpec = (spec: CpaPlanSpec): EditableCpaPlanDefinition => ({
   aiCreditExplanation: spec.aiCreditExplanation,
   hasAiBuilder: spec.hasAiBuilder,
   features: spec.features,
+  differencesHighlight: spec.differencesHighlight,
+  sectionFocus: spec.sectionFocus,
+  isSectionPack: spec.isSectionPack,
 });
 
 export const EDITABLE_CPA_PLANS: EditableCpaPlanDefinition[] =
   ORDERED_CPA_PLANS.map(mapCpaPlanSpec);
 
+export const EDITABLE_CPA_SECTION_PACKS: EditableCpaPlanDefinition[] =
+  ORDERED_CPA_SECTION_PACKS.map(mapCpaPlanSpec);
+
 export const CPA_FAQS = [
+  {
+    q: "Can I try a Free CPA Exam Readiness Assessment before buying?",
+    a: "Yes! Our Free CPA Exam Readiness Diagnostic evaluates FAR, AUD, REG, and your chosen Discipline (BAR, ISC, or TCP) with zero login or payment required, giving you section-wise scores, your Weakest 10 Topics, Recommended Study Hours, and a personalized roadmap.",
+  },
   {
     q: "Do these US CPA plans follow the latest AICPA CPA Evolution format (FAR, AUD, REG + BAR/ISC/TCP)?",
     a: "Yes. Every ExamBoost US CPA tier covers all 3 compulsory Core sections (FAR, AUD, REG) and lets you practice your selected Discipline track (BAR, ISC, or TCP) with the exact 50% MCQ / 50% Task-Based Simulation (TBS) scoring calibration.",
   },
   {
-    q: "What is the difference between US CPA Basic (₹999), Premium (₹1,999), and Elite (₹2,999)?",
-    a: "Basic (₹999 • 12 Months) provides 25 assessments (10 Blueprint MCQ Drills + 5 TBS Sets + 6 Full 4-Hr Mocks + 4 AICPA Released Sets). Premium (₹1,999 • 18 Months) doubles your bank to 50 assessments and unlocks authoritative ASC/GAAS/IRC walkthroughs, Mistake Notebook, and Testlet 1–5 pacing analytics. Elite (₹2,999 • 24 Months) includes 80 assessments plus the AI Custom CPA Test Builder with 20 AI custom test credits.",
+    q: "What is the difference between US CPA Basic (₹999), Premium (₹1,999), Elite (₹2,999), and Section Packs (₹399–₹499)?",
+    a: "Basic (₹999 • 12 Months) gives 25 assessments + Free Diagnostic + PDF Progress Report. Premium (₹1,999 • 18 Months) gives 50 assessments + 30-Day Personalized Study Planner + Blueprint Heatmap + Smart Flashcards + Journal Entry & TBS Labs + Mistake Recovery. Elite (₹2,999 • 24 Months) gives 80 assessments + 20 AI Credits + Weak-Topic Remediation + Verified CPA AI Tutor. Only studying one section? Pick an individual FAR/AUD/REG Pack (₹499) or BAR/ISC/TCP Pack (₹399) for 6 months!",
   },
   {
-    q: "How are Task-Based Simulations (TBS) practiced on ExamBoost?",
-    a: "Dedicated TBS sets and simulated 4-hour exams test multi-exhibit financial adjustments, ASC/IRC tax basis calculations, audit opinion matrices, and spreadsheet computations with step-by-step authoritative explanations.",
+    q: "What makes ExamBoost different from normal MCQ-only test series?",
+    a: "ExamBoost includes a Prometric-style Exam Day Simulator with built-in Excel-formula Spreadsheet & Accounting Tape Calculator, Blueprint Heatmap (Green/Yellow/Red), 1d/3d/7d/14d Smart Revision Flashcards, 4-part Explain My Answer, Journal Entry Practice Lab, TBS Practice Lab, Mock vs Mock Comparison, and Downloadable Progress Report PDFs.",
   },
   {
-    q: "How do the 20 AI custom test credits work in US CPA Elite?",
-    a: "1 AI credit generates 1 complete customized CPA practice paper across your selected Core or Discipline Blueprint areas, custom MCQ/TBS question count, and Application/Analysis difficulty.",
-  },
-  {
-    q: "Does purchasing US CPA grant official AICPA/NASBA licensing or exam registration?",
-    a: "No. ExamBoost is an independent online practice assessment and analytics platform. Candidates must independently complete state board eligibility evaluation, NTS scheduling, and official Prometric exam registration with NASBA/AICPA.",
+    q: "Are ExamBoost Practice Certificates official AICPA certifications?",
+    a: "No. All section-wise completion certificates and performance summaries are ExamBoost-issued practice achievements—not AICPA or NASBA licensing. Candidates must independently complete state board eligibility, NTS scheduling, and official Prometric exam registration.",
   },
 ];

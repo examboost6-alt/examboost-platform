@@ -69,6 +69,12 @@ export const PACKAGE_METADATA_BY_TITLE_PUBLIC: Record<
   'US CPA Basic': { validity: '12 Months Access', planTier: 'Basic', pyqIncluded: true, pyqCount: 4 },
   'US CPA Premium': { validity: '18 Months Access', planTier: 'Premium', pyqIncluded: true, pyqCount: 6 },
   'US CPA Elite': { validity: '24 Months Access', planTier: 'Elite', pyqIncluded: true, pyqCount: 7 },
+  'FAR Practice Pack': { validity: '6 Months Access', planTier: 'Section Pack', pyqIncluded: true, pyqCount: 2 },
+  'AUD Practice Pack': { validity: '6 Months Access', planTier: 'Section Pack', pyqIncluded: true, pyqCount: 2 },
+  'REG Practice Pack': { validity: '6 Months Access', planTier: 'Section Pack', pyqIncluded: true, pyqCount: 2 },
+  'BAR Practice Pack': { validity: '6 Months Access', planTier: 'Section Pack', pyqIncluded: true, pyqCount: 1 },
+  'ISC Practice Pack': { validity: '6 Months Access', planTier: 'Section Pack', pyqIncluded: true, pyqCount: 1 },
+  'TCP Practice Pack': { validity: '6 Months Access', planTier: 'Section Pack', pyqIncluded: true, pyqCount: 1 },
 };
 
 export function inferCategorySlugFromText(haystack: string): InferenceCategorySlug {

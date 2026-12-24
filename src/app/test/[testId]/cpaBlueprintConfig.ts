@@ -112,34 +112,37 @@ const FULL_CYCLE_SECTIONS: CpaSectionCode[] = [
 ];
 
 function inferPlanAndCounts(testId: string): {
-  plan: 'basic' | 'premium' | 'elite';
+  plan: 'basic' | 'premium' | 'elite' | 'section-pack';
   globalIndex: number;
   explicitKind: 'full' | 'mcq' | 'tbs' | 'released' | null;
   explicitSection: CpaSectionCode | null;
 } {
   const lower = testId.toLowerCase();
-  const plan: 'basic' | 'premium' | 'elite' = lower.includes('elite')
-    ? 'elite'
-    : lower.includes('basic')
-      ? 'basic'
-      : 'premium';
+  const isSectionPack = lower.includes('-pack');
+  const plan: 'basic' | 'premium' | 'elite' | 'section-pack' = isSectionPack
+    ? 'section-pack'
+    : lower.includes('elite')
+      ? 'elite'
+      : lower.includes('basic')
+        ? 'basic'
+        : 'premium';
 
   const numMatch = lower.match(/test-(\d+)/);
   const globalIndex = numMatch ? Math.max(1, parseInt(numMatch[1], 10)) : 1;
 
   let explicitSection: CpaSectionCode | null = null;
-  if (lower.includes('-far-')) explicitSection = 'FAR';
-  else if (lower.includes('-aud-')) explicitSection = 'AUD';
-  else if (lower.includes('-reg-')) explicitSection = 'REG';
-  else if (lower.includes('-bar-') || lower.includes('-disc-')) explicitSection = 'BAR';
-  else if (lower.includes('-tcp-')) explicitSection = 'TCP';
-  else if (lower.includes('-isc-')) explicitSection = 'ISC';
+  if (lower.includes('-far-') || lower.includes('far-pack')) explicitSection = 'FAR';
+  else if (lower.includes('-aud-') || lower.includes('aud-pack')) explicitSection = 'AUD';
+  else if (lower.includes('-reg-') || lower.includes('reg-pack')) explicitSection = 'REG';
+  else if (lower.includes('-bar-') || lower.includes('-disc-') || lower.includes('bar-pack')) explicitSection = 'BAR';
+  else if (lower.includes('-tcp-') || lower.includes('tcp-pack')) explicitSection = 'TCP';
+  else if (lower.includes('-isc-') || lower.includes('isc-pack')) explicitSection = 'ISC';
 
   let explicitKind: 'full' | 'mcq' | 'tbs' | 'released' | null = null;
   if (lower.includes('-tbs-')) explicitKind = 'tbs';
   else if (lower.includes('-mcq-')) explicitKind = 'mcq';
   else if (lower.includes('-rel-')) explicitKind = 'released';
-  else if (explicitSection) explicitKind = 'mcq';
+  else if (explicitSection && !isSectionPack) explicitKind = 'mcq';
 
   return { plan, globalIndex, explicitKind, explicitSection };
 }
@@ -165,9 +168,14 @@ export function getCpaPaperConfig(
   const { plan, globalIndex, explicitKind, explicitSection } = inferPlanAndCounts(testId);
 
   // Align counts per plan breakdown (full-mock first as sorted in series page)
-  const fullLimit = plan === 'basic' ? 6 : plan === 'premium' ? 12 : 18;
-  const mcqLimit = plan === 'basic' ? 10 : plan === 'premium' ? 20 : 35;
-  const tbsLimit = plan === 'basic' ? 5 : plan === 'premium' ? 12 : 20;
+  const isCorePack =
+    explicitSection === 'FAR' || explicitSection === 'AUD' || explicitSection === 'REG';
+  const fullLimit =
+    plan === 'section-pack' ? 3 : plan === 'basic' ? 6 : plan === 'premium' ? 12 : 18;
+  const mcqLimit =
+    plan === 'section-pack' ? (isCorePack ? 6 : 5) : plan === 'basic' ? 10 : plan === 'premium' ? 20 : 35;
+  const tbsLimit =
+    plan === 'section-pack' ? (isCorePack ? 4 : 3) : plan === 'basic' ? 5 : plan === 'premium' ? 12 : 20;
 
   let kind: 'full' | 'mcq' | 'tbs' | 'released' = explicitKind || 'full';
   let localIdx = globalIndex;
@@ -193,7 +201,14 @@ export function getCpaPaperConfig(
   const sectionCode: CpaSectionCode =
     explicitSection || activeCycle[(localIdx - 1) % activeCycle.length];
   const spec = SECTION_CATALOG[sectionCode];
-  const tierLabel = plan === 'elite' ? 'Elite' : plan === 'basic' ? 'Basic' : 'Premium';
+  const tierLabel =
+    plan === 'section-pack'
+      ? `${sectionCode} Pack`
+      : plan === 'elite'
+        ? 'Elite'
+        : plan === 'basic'
+          ? 'Basic'
+          : 'Premium';
 
   if (kind === 'mcq') {
     return {

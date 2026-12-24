@@ -52,7 +52,9 @@ import PurchasesTab from "./components/PurchasesTab";
 import ProfileSettingsTab, {
   StudentProfileState,
 } from "./components/ProfileSettingsTab";
+import CpaPrepSuiteTab, { type CpaSuiteSubTab } from "./components/CpaPrepSuiteTab";
 import { EXAM_DATA, ExamData } from "./dashboardData";
+import type { StoredTestAttempt } from "@/lib/studentEntitlements";
 import {
   buildEmptyLockedExamData,
   buildLiveExamDataMap,
@@ -75,6 +77,9 @@ export default function StudentDashboard() {
   const [activeNav, setActiveNav] = useState<string>("dashboard");
   const [selectedExamKey, setSelectedExamKey] = useState<string>("");
   const [liveExams, setLiveExams] = useState<Record<string, ExamData>>({});
+  const [liveAttempts, setLiveAttempts] = useState<StoredTestAttempt[]>([]);
+  const [cpaSuiteSubTab, setCpaSuiteSubTab] = useState<CpaSuiteSubTab>("heatmap");
+  const [isDownloadingCpaReport, setIsDownloadingCpaReport] = useState(false);
   const [liveNotifications, setLiveNotifications] = useState<
     { id: string; title: string; message: string; createdAt: string }[]
   >([]);
@@ -261,6 +266,7 @@ export default function StudentDashboard() {
               liveMap = buildLiveExamDataMap(wsJson, templateChapters);
               if (mountedFlag) {
                 setLiveExams(liveMap);
+                setLiveAttempts(Array.isArray(wsJson.testAttempts) ? wsJson.testAttempts : []);
                 setLiveNotifications(wsJson.notifications || []);
               }
             }
@@ -346,6 +352,38 @@ export default function StudentDashboard() {
   };
 
   const isCpaMode = currentExamData.id === "us-cpa";
+
+  const handleDownloadCpaReport = async () => {
+    setIsDownloadingCpaReport(true);
+    try {
+      const sb = getSupabaseClient();
+      const s = sb ? (await sb.auth.getSession())?.data?.session : null;
+      const token = s?.access_token;
+      if (!token) {
+        setIsDownloadingCpaReport(false);
+        return;
+      }
+      const res = await fetch("/api/student/cpa-report", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error("Failed");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "ExamBoost-CPA-Progress-Report.pdf";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch {}
+    setIsDownloadingCpaReport(false);
+  };
+
+  const handleOpenCpaSuite = (sub: CpaSuiteSubTab) => {
+    setCpaSuiteSubTab(sub);
+    switchNav("cpa-suite");
+  };
 
   const handleSelectExam = (examName: string) => {
     setSelectedExamKey(examName);
@@ -498,12 +536,23 @@ export default function StudentDashboard() {
 
   // For US CPA, hide standalone Mock Papers & Chapter Practice options (all 80 CPA assessments live cleanly in My Test Series)
   const navItems = isCpaMode
-    ? allNavItems.filter((item) => item.id !== "mocks" && item.id !== "chapterwise")
+    ? [
+        ...allNavItems.filter((item) => item.id !== "mocks" && item.id !== "chapterwise").slice(0, 2),
+        {
+          id: "cpa-suite",
+          label: "CPA Prep Labs & Tutor",
+          icon: GraduationCap,
+          badge: "NEW",
+          fn: () => switchNav("cpa-suite"),
+        },
+        ...allNavItems.filter((item) => item.id !== "mocks" && item.id !== "chapterwise").slice(2),
+      ]
     : allNavItems;
 
   const activeSectionTitle: Record<string, string> = {
     dashboard: "Overview",
     series: "My Test Series",
+    "cpa-suite": "CPA Prep Labs & Tutor",
     mocks: "Mock Papers",
     chapterwise: "Chapter Practice",
     perf: "Results & Analysis",
@@ -1127,6 +1176,19 @@ export default function StudentDashboard() {
                 examDropOpen={examDropOpen}
                 onSelectExam={handleSelectExam}
                 availableExams={availableExams}
+                onOpenCpaSuite={handleOpenCpaSuite}
+                onDownloadCpaReport={handleDownloadCpaReport}
+                isDownloadingCpaReport={isDownloadingCpaReport}
+              />
+            )}
+
+            {activeNav === "cpa-suite" && isCpaMode && (
+              <CpaPrepSuiteTab
+                examData={currentExamData}
+                student={student}
+                initialSubTab={cpaSuiteSubTab}
+                onDownloadReport={handleDownloadCpaReport}
+                isDownloadingReport={isDownloadingCpaReport}
               />
             )}
 
@@ -1151,6 +1213,9 @@ export default function StudentDashboard() {
                 examData={currentExamData}
                 student={student}
                 onStartTest={handleStartTest}
+                attempts={liveAttempts}
+                onDownloadCpaReport={handleDownloadCpaReport}
+                isDownloadingCpaReport={isDownloadingCpaReport}
               />
             )}
 

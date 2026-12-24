@@ -4,7 +4,7 @@ import Razorpay from 'razorpay';
 import { createClient } from '@supabase/supabase-js';
 import { resolveEngineeringSeriesId } from '@/lib/engineeringPlans';
 import { resolveMedicalSeriesId } from '@/lib/medicalPlans';
-import { resolveCpaSeriesId } from '@/lib/cpaPlans';
+import { CPA_PLAN_BY_SERIES_ID, resolveCpaSeriesId } from '@/lib/cpaPlans';
 import {
     buildPurchaseReceiptPayload,
     sendPurchaseReceiptEmail,
@@ -168,6 +168,25 @@ export async function POST(req: Request) {
                     authoritativeAmountInr = dbPrice;
                     productTitle = series.title || productTitle;
                 }
+            } else if (CPA_PLAN_BY_SERIES_ID[String(numericSeriesId)]) {
+                const cpaSpec = CPA_PLAN_BY_SERIES_ID[String(numericSeriesId)];
+                authoritativeAmountInr = cpaSpec.priceInr;
+                productTitle = cpaSpec.title;
+                await supabase
+                    .from('test_series')
+                    .upsert({
+                        id: cpaSpec.dbSeriesId,
+                        title: cpaSpec.title,
+                        description: cpaSpec.tagline,
+                        price: cpaSpec.priceInr,
+                        price_inr: cpaSpec.priceInr,
+                        total_tests: cpaSpec.totalPapers,
+                        category: 'CPA / CMA / CIA / EA',
+                        exam: 'US CPA',
+                        is_active: true,
+                    })
+                    .select('id')
+                    .maybeSingle();
             }
         }
 
